@@ -1,10 +1,10 @@
 # Swiss Math Worksheets
 
-**[Make a worksheet](https://sbabicz.github.io/swiss-math-worksheets/)** · [Deutsch](https://sbabicz.github.io/swiss-math-worksheets/#l=de) · [Français](https://sbabicz.github.io/swiss-math-worksheets/#l=fr) · [Italiano](https://sbabicz.github.io/swiss-math-worksheets/#l=it) · [English](https://sbabicz.github.io/swiss-math-worksheets/#l=en)
+**[Make a worksheet](https://sbabicz-labs.github.io/swiss-math-worksheets/)** · [Deutsch](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=de) · [Français](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=fr) · [Italiano](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=it) · [English](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=en)
 
 Free maths practice for Swiss primary school, grades 1 to 6. Make worksheets, print the answers separately and explain a topic with pictures. No sign-up or installation needed.
 
-This project is **open source**. [Review the code](https://github.com/sbabicz/swiss-math-worksheets) or [suggest a change](https://github.com/sbabicz/swiss-math-worksheets/issues/new/choose).
+This project is **open source**. [Review the code](https://github.com/sbabicz-labs/swiss-math-worksheets) or [suggest a change](https://github.com/sbabicz-labs/swiss-math-worksheets/issues/new/choose).
 
 ## Your first worksheet
 
@@ -18,8 +18,8 @@ On a phone, tap **Preview** and use the magnifying glass to zoom in. Use the arr
 
 ## Grade 5 shortcuts
 
-- **[Decimal test · 100 points](https://sbabicz.github.io/swiss-math-worksheets/#l=en&g=5&t=decplace.n10,decforms.n4,decseq.n8,dec10.n16,decfrac.n24,decsum.n16,decline.n3&m=t&n=2)** covers place value, writing a number three ways, sequences, multiplication and division by 10, 100 and 1,000, fractions, sums and number lines.
-- **[Fraction practice](https://sbabicz.github.io/swiss-math-worksheets/#l=en&g=5&t=fracbar.n4,fracsimp.n6,fraccmp.n6,fracadd.n4,fracof.n4,fracstory.n2,fracopen.n3&m=p&n=2)** starts with shaded bars and finishes with word problems and open questions. For open questions, the key shows one possible answer.
+- **[Decimal test · 100 points](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=en&g=5&t=decplace.n10,decforms.n4,decseq.n8,dec10.n16,decfrac.n24,decsum.n16,decline.n3&m=t&n=2)** covers place value, writing a number three ways, sequences, multiplication and division by 10, 100 and 1,000, fractions, sums and number lines.
+- **[Fraction practice](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=en&g=5&t=fracbar.n4,fracsimp.n6,fraccmp.n6,fracadd.n4,fracof.n4,fracstory.n2,fracopen.n3&m=p&n=2)** starts with shaded bars and finishes with word problems and open questions. For open questions, the key shows one possible answer.
 
 ## Explain a topic
 
@@ -37,20 +37,20 @@ For a chart to keep by the desk, choose **For parents → Multiplication table**
 
 Open **Answer key** to see the answers, print them separately or [see how the optional photo check works](#how-do-i-check-a-photo).
 
-[![Grade 5 decimal test with difficulty and exercise counts on each topic and a page selector](screenshot.png)](https://sbabicz.github.io/swiss-math-worksheets/#l=en&g=5&t=decplace.n10,decforms.n4,decseq.n8,dec10.n16,decfrac.n24,decsum.n16,decline.n3&m=t&n=2&s=12345)
+[![Grade 5 decimal test with difficulty and exercise counts on each topic and a page selector](screenshot.png)](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=en&g=5&t=decplace.n10,decforms.n4,decseq.n8,dec10.n16,decfrac.n24,decsum.n16,decline.n3&m=t&n=2&s=12345)
 
 ## Try a ready-made worksheet
 
-- [Grade 1 — Addition and subtraction up to 20](https://sbabicz.github.io/swiss-math-worksheets/#l=en&g=1&t=add,sub&n=6)
-- [Grade 3 — Just the 6, 7 and 8 times tables](https://sbabicz.github.io/swiss-math-worksheets/#l=en&g=3&t=times.r6-7-8&n=12)
-- [Multiplication and division up to 200](https://sbabicz.github.io/swiss-math-worksheets/#l=en&g=3&t=times.x20,divide.x20&n=10)
-- [Grade 6 — A short test on fractions and percentages](https://sbabicz.github.io/swiss-math-worksheets/#l=en&g=6&t=fracadd,percent&n=4&m=t)
+- [Grade 1 — Addition and subtraction up to 20](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=en&g=1&t=add,sub&n=6)
+- [Grade 3 — Just the 6, 7 and 8 times tables](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=en&g=3&t=times.r6-7-8&n=12)
+- [Multiplication and division up to 200](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=en&g=3&t=times.x20,divide.x20&n=10)
+- [Grade 6 — A short test on fractions and percentages](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=en&g=6&t=fracadd,percent&n=4&m=t)
 
 The site starts in the first language your browser prefers among German, French, Italian and English. A worksheet link keeps its chosen language. Use the selector at the top to change it. The grade names follow local usage, from **1.–6. Klasse** to **3H–8H** and **1ª elementare–1ª media**.
 
 ## Missing a topic or spotted a mistake?
 
-[Request an exercise](https://github.com/sbabicz/swiss-math-worksheets/issues/new?template=content.yml), [suggest an improvement](https://github.com/sbabicz/swiss-math-worksheets/issues/new?template=suggestion.yml) or [report a problem](https://github.com/sbabicz/swiss-math-worksheets/issues/new?template=problem.yml) on GitHub. The [contributing guide](CONTRIBUTING.md) shows what to include. Requests are public, so please leave out personal details about children.
+[Request an exercise](https://github.com/sbabicz-labs/swiss-math-worksheets/issues/new?template=content.yml), [suggest an improvement](https://github.com/sbabicz-labs/swiss-math-worksheets/issues/new?template=suggestion.yml) or [report a problem](https://github.com/sbabicz-labs/swiss-math-worksheets/issues/new?template=problem.yml) on GitHub. The [contributing guide](CONTRIBUTING.md) shows what to include. Requests are public, so please leave out personal details about children.
 
 ## Common questions
 
@@ -107,7 +107,7 @@ Scanning opens the worksheet site. It never receives a photo or sends anything t
 
 Bookmark the page or copy the full address to share the same settings and problems. If you need an exact copy after an update, save a PDF.
 
-To work offline, [download the ZIP file](https://github.com/sbabicz/swiss-math-worksheets/archive/refs/heads/main.zip), unzip it and open `index.html` in your browser. Keep the files together. The app generates problems, guides and QR codes locally. Scanning a code opens the online version and needs an internet connection. Keep the printed key for use offline.
+To work offline, [download the ZIP file](https://github.com/sbabicz-labs/swiss-math-worksheets/archive/refs/heads/main.zip), unzip it and open `index.html` in your browser. Keep the files together. The app generates problems, guides and QR codes locally. Scanning a code opens the online version and needs an internet connection. Keep the printed key for use offline.
 
 </details>
 
@@ -140,10 +140,10 @@ A version is added to this table in the commit after its release, because a comm
 
 ### Get exactly one version
 
-The [hosted page](https://sbabicz.github.io/swiss-math-worksheets/) can change after an update. To keep a specific version, [download the v1.1.0 ZIP](https://github.com/sbabicz/swiss-math-worksheets/archive/8aa162ce316fb1844c51f3aa43e29ce308c39f08.zip), unzip it and open `index.html`. If you use Git, you can also check out the commit directly.
+The [hosted page](https://sbabicz-labs.github.io/swiss-math-worksheets/) can change after an update. To keep a specific version, [download the v1.1.0 ZIP](https://github.com/sbabicz-labs/swiss-math-worksheets/archive/8aa162ce316fb1844c51f3aa43e29ce308c39f08.zip), unzip it and open `index.html`. If you use Git, you can also check out the commit directly.
 
 ```sh
-git clone https://github.com/sbabicz/swiss-math-worksheets
+git clone https://github.com/sbabicz-labs/swiss-math-worksheets
 cd swiss-math-worksheets
 git checkout --detach 8aa162ce316fb1844c51f3aa43e29ce308c39f08   # v1.1.0
 open index.html                                                     # macOS. Linux: xdg-open index.html. Windows: start index.html
@@ -152,8 +152,8 @@ open index.html                                                     # macOS. Lin
 ### Check a version
 
 ```sh
-git ls-remote https://github.com/sbabicz/swiss-math-worksheets v1.1.0   # prints the commit the tag names: compare it with the table
-gh release verify v1.1.0 -R sbabicz/swiss-math-worksheets   # checks GitHub's signed record of that release
+git ls-remote https://github.com/sbabicz-labs/swiss-math-worksheets v1.1.0   # prints the commit the tag names: compare it with the table
+gh release verify v1.1.0 -R sbabicz-labs/swiss-math-worksheets   # checks GitHub's signed record of that release
 git rev-parse HEAD   # inside a clone: the commit you are on
 ```
 

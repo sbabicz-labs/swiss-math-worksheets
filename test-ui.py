@@ -108,7 +108,7 @@ with sync_playwright() as playwright, playwright.chromium.launch(channel="chrome
     assert page.locator(".sheet.active").get_attribute("data-number") == second
     answers = page.locator(f'.key[data-number="{second}"] .ans').all_text_contents()
     link = page.locator(".scan a").last.get_attribute("href")
-    assert link.startswith("https://sbabicz.github.io/swiss-math-worksheets/#") and "check=1" in link
+    assert link.startswith("https://sbabicz-labs.github.io/swiss-math-worksheets/#") and "check=1" in link
     page.click("#quickCheck")
     assert page.input_value("#checkSheet") == second
     expected = page.input_value("#prompt")

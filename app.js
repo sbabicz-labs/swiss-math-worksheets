@@ -224,7 +224,7 @@ function layout(S, docs) {
 
 // ---------- state: lives in the URL, so a link is a worksheet ----------
 const $ = id => document.getElementById(id);
-const site = 'https://sbabicz.github.io/swiss-math-worksheets/';
+const site = 'https://sbabicz-labs.github.io/swiss-math-worksheets/';
 const state = {};
 const recommendedCounts = [0, 12, 12, 6, 2, 2, 6];
 const newSeed = () => 10000 + Math.floor(Math.random() * 90000);
