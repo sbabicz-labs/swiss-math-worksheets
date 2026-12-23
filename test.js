@@ -8,6 +8,7 @@ const { TOPICS, DEFAULTS, PRESETS, AREAS, topicsFor, offer, normalize, formatPic
 // Formatters that print JavaScript expressions instead of HTML.
 const F = {
   n: (x, d) => (d == null ? String(x) : x.toFixed(d)),
+  valid: 'true', invalid: 'false', places: { 0: 1, '-1': 10, '-2': 100 },
   mul: '*', div: '/', minus: '-', of: '*', outOf: '/', per: 'U', gap: ' , ', br: ' | ',
   u: x => x,
   frac: (n, d) => `(${n}/${d})`,
@@ -63,6 +64,34 @@ function checkProblem(id, q, a, where) {
     const step = (right - left) / (y - x);
     assert(a.length === 6 && ticks.every((t, j) => t >= 0 && t <= 100 && (!j || ticks[j - 1] < t)
       && !labels.some(([tick]) => t === tick) && near(+a[j], +left + (t - x) * step)), where);
+  }
+  if (id === 'fracproof') {
+    const statement = q.slice('claim '.length, -4);
+    const holds = expr => {
+      const [left, op, right] = expr.split(/ ([<>=]) /);
+      return op === '=' ? near(value(left), value(right)) : op === '>' ? value(left) > value(right) : value(left) < value(right);
+    };
+    const [verdict, proof] = a[0].split(' · ');
+    assert.strictEqual(verdict, holds(statement) ? F.valid : F.invalid, where);
+    assert(holds(proof), where);
+  }
+  if (id === 'decopen') {
+    const [name, x, y] = q.split(' '), answer = a[0];
+    if (name === 'inside') {
+      const ns = answer.split(' < ').map(Number);
+      assert(ns.length === 4 && ns[0] === +x && ns[3] === +y && ns.every((n, i) => !i || ns[i - 1] < n), where);
+    } else if (name === 'ribbonPair') {
+      const [s, t, total] = answer.match(/[\d.]+/g).map(Number);
+      assert(s !== t && s > 0 && t > 0 && near(s + t, +x) && total === +x, where);
+    } else if (name === 'sameDistance') {
+      const [l, r, distance] = answer.split(' = ');
+      assert(l.startsWith(x + ' - ') && r.endsWith(' - ' + x) && +distance > 0 && near(value(l), +distance) && near(value(r), +distance), where);
+    } else {
+      assert.strictEqual(name, 'sameRound');
+      const pairs = answer.split(F.gap).map(pair => pair.split(' → ').map(Number));
+      assert(pairs.length === 2 && pairs[0][0] !== pairs[1][0], where);
+      for (const [n, result] of pairs) assert(near(Math.round(n * y) / y, +x) && result === +x, where);
+    }
   }
   if (['decstory', 'fracstory', 'fracopen'].includes(id)) {
     const [name, ...given] = q.split(' ').slice(0, -1), [x, y] = given.map(value);
@@ -170,20 +199,56 @@ for (let g = 1; g <= 6; g++) {
   }
 }
 
-const decimalTest = sheet(5, parsePicks(PRESETS.decimals, 5), 2, 12345, F);
-assert.strictEqual(decimalTest.reduce((sum, s) => sum + s.points * s.problems.length, 0), 100);
-for (const id of ['fracopen', 'fracstory', 'decstory', 'decline', 'decforms', 'decplace', 'decfrac']) {
-  const batches = new Set();
-  for (let seed = 10000; seed < 10100; seed++) {
-    const problems = sheet(5, [id], 40, seed, F)[0].problems;
-    const tasks = problems.map(p => id === 'decfrac' ? value(p.q.split(' = ')[0]) : p.q);
-    assert.strictEqual(new Set(tasks).size, 40, id);
-    batches.add(tasks.join(' '));
-  }
-  assert.strictEqual(batches.size, 100, id);
+// The calculation shown after a missed answer must match the printed exercise.
+const worked = ['fracsimp', 'fraccmp', 'fracadd', 'fracof', 'mixed', 'decseq', 'decline', 'decsum'];
+for (const level of [-1, 0, 1]) {
+  const picks = worked.map(id => ({ id, level }));
+  const printed = sheet(5, picks, 40, 53108, F);
+  sheet(5, picks, 40, 53108, { ...F, working: true }).forEach(({ id, problems }, i) => {
+    problems.forEach(({ working, ...problem }, j) => {
+      assert.deepStrictEqual(problem, printed[i].problems[j]);
+      const { q, a } = problem;
+      if (id === 'fraccmp') {
+        const [x, op, y] = working.split(/ ([<>=]) /);
+        assert.strictEqual(op, a[0]);
+        assert(op === '=' ? near(value(x), value(y)) : op === '<' ? value(x) < value(y) : value(x) > value(y));
+      } else {
+        const sides = working.split(' = ').map(value);
+        assert(sides.length >= 2 && sides.every(x => near(x, sides[0])), working);
+        if (id === 'decseq') assert(near(sides[0], +q.split(F.br).filter(x => x !== '{?}')[1]));
+        else if (id === 'decline') {
+          const [, ticks] = JSON.parse(q.split(' ')[0]);
+          assert(near(sides[0], (a[1] - a[0]) / (ticks[1] - ticks[0])));
+        } else assert(near(sides[0], value(a[0].split(' = ')[0])), working);
+      }
+    });
+  });
 }
 
-for (const [id, length] of [['fracstory', 5], ['fracopen', 4], ['decstory', 4]]) {
+const decimalTest = sheet(5, parsePicks(PRESETS.decimals, 5), 2, 12345, F);
+assert.strictEqual(decimalTest.reduce((sum, s) => sum + s.points * s.problems.length, 0), 100);
+for (const id of ['fracopen', 'fracstory', 'decstory', 'decopen', 'fracproof', 'decline', 'decforms', 'decplace', 'decfrac']) {
+  for (const level of TOPICS[id].kind === 'story' ? [-1, 0, 1] : [0]) {
+    const batches = new Set();
+    for (let seed = 10000; seed < 10100; seed++) {
+      const problems = sheet(5, [{ id, level, n: 40 }], 2, seed, F)[0].problems;
+      const tasks = problems.map(p => id === 'decfrac' ? value(p.q.split(' = ')[0]) : p.q);
+      assert.strictEqual(new Set(tasks).size, 40, id);
+      batches.add(tasks.join(' '));
+    }
+    assert.strictEqual(batches.size, 100, id);
+  }
+}
+
+const oldEasy = 'fracopen.n40.easy', extended = normalize([{ id: 'fracopen', n: 40, level: -1 }], 5);
+assert.strictEqual(formatPicks(parsePicks(oldEasy, 5)), oldEasy);
+assert.deepStrictEqual(parsePicks(formatPicks(extended), 5), extended);
+const previous = sheet(5, parsePicks(oldEasy, 5), 2, 53108, F)[0].problems;
+assert.deepStrictEqual(previous.slice(-4).map(p => p.q),
+  ['equivalent (3/5) {?}', 'sum (3/4) {?}', 'between (1/6) (2/6) {?}', 'groups (4/6) {?}']);
+assert.deepStrictEqual(sheet(5, extended, 2, 53108, F)[0].problems.slice(0, 36), previous.slice(0, 36));
+
+for (const [id, length] of [['fracstory', 5], ['fracopen', 4], ['decstory', 4], ['decopen', 4]]) {
   const questions = sheet(5, [id], length, 12345, F)[0].problems;
   assert.strictEqual(new Set(questions.map(p => p.q.split(' ')[0])).size, length, id + ' repeats a scenario');
 }

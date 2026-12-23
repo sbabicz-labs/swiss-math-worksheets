@@ -2,30 +2,45 @@
 
 **[Make a worksheet](https://sbabicz-labs.github.io/swiss-math-worksheets/)** · [Deutsch](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=de) · [Français](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=fr) · [Italiano](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=it) · [English](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=en)
 
-Free maths practice for Swiss primary school, grades 1 to 6. Make worksheets, print the answers separately and explain a topic with pictures. No sign-up or installation needed.
+Free maths practice for Swiss primary school, grades 1 to 6. Print a worksheet, check it on paper or on your phone, then practise what was tricky. No sign-up or installation needed.
 
 This project is **open source**. [Review the code](https://github.com/sbabicz-labs/swiss-math-worksheets) or [suggest a change](https://github.com/sbabicz-labs/swiss-math-worksheets/issues/new/choose).
 
 ## Your first worksheet
 
 1. **Choose your child’s grade.** A worksheet is ready straight away. You can print it as it is.
-2. **Pick your topics.** Choose **Easy**, **Medium** or **Hard** on each topic. Tap **−** or **+** to change the number of problems, or type a number. The bin removes a topic and **Undo** puts it back. Choose **Edit topics** to add more.
+2. **Adjust the worksheet.** Choose **Easy**, **Medium** or **Hard** on each topic. Tap **−** or **+** to change the number of problems, or type a number. Tap the bin to remove a topic. **Undo** restores it with its settings.
 3. **Choose Print / PDF.** Choose **Exercises only** for your child and **Answer key only** for yourself. To print both in one go, choose **Exercises and answer key**. Then pick a printer or **Save as PDF**.
+
+**Looking for a topic?** Open **Edit topics**. Search by name, choose a subject or choose **Selected** to see just what’s on the sheet. **Add shown** and **Remove shown** change only the filtered list. Tap **Apply** to keep your changes.
 
 **Printing on both sides?** The combined PDF starts the answers on a fresh sheet. If the exercises end on page 3, page 4 is for rough work and answers start on page 5. Print the full file in order, one page per side.
 
 On a phone, tap **Preview** and use the magnifying glass to zoom in. Use the arrows or tap the page number to jump to a page. **Edit worksheet** takes you back. **Shuffle** makes new questions. The Swiss flag takes you home.
 
+## Check the answers
+
+Open **Answer key** in the preview to see the matching answer. For a paper copy, match the sheet number at the bottom. You can also [check a photo with your own AI app](#how-do-i-check-a-photo).
+
+1. Choose **Check by hand**. On a practice sheet, tap **✓** for a correct answer or **↻** to practise it again. For a test, tap the points earned. Tap the same choice again to clear it.
+2. Tap **Rest of topic correct** to finish a section quickly. The final mark appears when you’ve checked the whole test. Some missed fraction and decimal questions show the calculation with the numbers from your sheet.
+3. Choose **Show a method** to explain the topic, or **Practise missed topics** for three fresh problems per topic in a new tab. The original sheet stays open.
+
+Scores stay in the current tab. Changing the exercises or reloading clears them. Write down any marks you want to keep.
+
 ## Grade 5 shortcuts
 
 - **[Decimal test · 100 points](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=en&g=5&t=decplace.n10,decforms.n4,decseq.n8,dec10.n16,decfrac.n24,decsum.n16,decline.n3&m=t&n=2)** covers place value, writing a number three ways, sequences, multiplication and division by 10, 100 and 1,000, fractions, sums and number lines.
 - **[Fraction practice](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=en&g=5&t=fracbar.n4,fracsimp.n6,fraccmp.n6,fracadd.n4,fracof.n4,fracstory.n2,fracopen.n3&m=p&n=2)** starts with shaded bars and finishes with word problems and open questions. For open questions, the key shows one possible answer.
+- **[Explain your thinking](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=en&g=5&t=decopen.n3,fracproof.n3&m=p&n=2)** has three open decimal puzzles and three true-or-false fraction questions. Each page has space for drawings and calculations.
 
 ## Explain a topic
 
-Tap the **book** beside a topic or choose **Explain a topic** at the top. Each of the 12 illustrated guides shows three ways to explain an example, a question to try together and a tip for when your child gets stuck.
+Tap the **book** beside a topic or choose **Explain a topic** at the top. Each of the 39 illustrated guides gives you three ways to explain one example and a tip for when your child gets stuck. Try the question together, then tap **Show answer**. The answer always prints. Choose **3 problems** to practise in a new tab.
 
-Under **Add pages**, choose **Squared paper** (5 mm), a **Cut-out ruler** (15 cm) with measuring exercises or **Geometric shapes**. Use **Print / PDF** inside the guide to print only those pages and the guide. Print cut-outs **single-sided** so you can keep the guide intact. Use A4 at **100% / Actual size** and check the 5 cm line with a real ruler.
+Under **Add pages**, choose **Fraction strips**, **Squared paper** (5 mm), a **Cut-out ruler** (15 cm) or **Geometric shapes**. Try covering a half strip with quarters, then with eighths. How many pieces do you need each time?
+
+Use **Print / PDF** inside the guide to print the guide and the pages you chose. Print cut-outs **single-sided** on A4 at **100% / Actual size**. Check the 5 cm line with a real ruler.
 
 ## Practise times tables
 
@@ -33,13 +48,9 @@ Choose a limit on **Times tables** or **Division (times tables)**. **Up to 100**
 
 For a chart to keep by the desk, choose **For parents → Multiplication table**. The chart starts with the selected range and can be printed separately.
 
-## Check the answers
-
-Open **Answer key** to see the answers, print them separately or [see how the optional photo check works](#how-do-i-check-a-photo).
-
-[![Grade 5 decimal test with difficulty and exercise counts on each topic and a page selector](screenshot.png)](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=en&g=5&t=decplace.n10,decforms.n4,decseq.n8,dec10.n16,decfrac.n24,decsum.n16,decline.n3&m=t&n=2&s=12345)
-
 ## Try a ready-made worksheet
+
+[![Grade 5 decimal test with running totals, difficulty, exercise counts and page navigation](screenshot.png)](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=en&g=5&t=decplace.n10,decforms.n4,decseq.n8,dec10.n16,decfrac.n24,decsum.n16,decline.n3&m=t&n=2&s=12345)
 
 - [Grade 1 — Addition and subtraction up to 20](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=en&g=1&t=add,sub&n=6)
 - [Grade 3 — Just the 6, 7 and 8 times tables](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=en&g=3&t=times.r6-7-8&n=12)
@@ -68,7 +79,7 @@ A long worksheet can use several pages. Reduce **Problems per topic** or choose 
 <details>
 <summary>What can my child practise?</summary>
 
-Choose from 51 topics. Under **Edit topics**, you can also find earlier topics for revision. Each topic shows a sample problem.
+Choose from 53 topics. Under **Edit topics**, you can also find earlier topics for revision. Each topic shows a sample problem.
 
 | Grade | Examples |
 | --- | --- |
@@ -116,7 +127,7 @@ To work offline, [download the ZIP file](https://github.com/sbabicz-labs/swiss-m
 
 The original examples and drawings use teaching methods described in public guides. The US Institute of Education Sciences recommends [number lines for fractions](https://ies.ed.gov/ncee/wwc/PracticeGuide/15/Published) and [visual models and different ways to solve a problem](https://ies.ed.gov/ncee/wwc/PracticeGuide/16/Published).
 
-The National Centre for Excellence in the Teaching of Mathematics explains [hundredths and thousandths](https://ncetm.org.uk/classroom-resources/primm-124-composition-and-calculation-hundredths-and-thousandths/), [grouping and sharing](https://www.ncetm.org.uk/classroom-resources/primm-206-structures-quotitive-and-partitive-division/) and [area and perimeter](https://www.ncetm.org.uk/classroom-resources/primm-216-multiplicative-contexts-area-and-perimeter-1/). Each guide links to further reading in English.
+The National Centre for Excellence in the Teaching of Mathematics explains [hundredths and thousandths](https://ncetm.org.uk/classroom-resources/primm-124-composition-and-calculation-hundredths-and-thousandths/), [grouping and sharing](https://www.ncetm.org.uk/classroom-resources/primm-206-structures-quotitive-and-partitive-division/) and [area and perimeter](https://www.ncetm.org.uk/classroom-resources/primm-216-multiplicative-contexts-area-and-perimeter-1/). For examples of the methods, see [column subtraction](https://ncetm.org.uk/classroom-resources/primm-121-algorithms-column-subtraction) and [adding fractions with different denominators](https://www.ncetm.org.uk/classroom-resources/primm-308-common-denomination-more-adding-and-subtracting/). Each guide links to further reading in English.
 
 </details>
 
@@ -125,7 +136,7 @@ The National Centre for Excellence in the Teaching of Mathematics explains [hund
 
 The app runs directly in a browser with no build step. `index.html` and `app.js` handle the editor, print layout and checking workflow. `languages.js` and `explain.js` contain the translated content and illustrations. `generators.js` creates problems and handles worksheet links and marks. Run `node test.js` to check the maths. Run `python3 test-ui.py` with Chrome and Playwright for Python to test the interface.
 
-The site loads its scripts, styles, font and images locally. QR codes use a vendored copy of [qrcode-generator 2.0.4](https://www.npmjs.com/package/qrcode-generator/v/2.0.4) by Kazuhiko Arase under its [MIT licence](assets/qrcode-LICENSE.txt). The QR destination is the published worksheet site. A fork should update `site` in `app.js` to its own HTTPS address before printing. A code contains the settings and sheet number for one worksheet. Keep old checking links reproducible. Older `.e` and `.h` settings use the neighbouring grade only. New `.easy` and `.hard` settings can also adapt the numbers within a grade. A flag such as `.x20` sets the multiplication or division range.
+The site loads its scripts, styles, font and images locally. QR codes use a vendored copy of [qrcode-generator 2.0.4](https://www.npmjs.com/package/qrcode-generator/v/2.0.4) by Kazuhiko Arase under its [MIT licence](assets/qrcode-LICENSE.txt). The QR destination is the published worksheet site. A fork should update `site` in `app.js` to its own HTTPS address before printing. A code contains the settings and sheet number for one worksheet. Keep old checking links reproducible. Older `.e` and `.h` settings use the neighbouring grade only. New `.easy` and `.hard` settings can also adapt the numbers within a grade. A flag such as `.x20` sets the multiplication or division range. On Easy sets with more than 36 open fraction questions, `.more` adds eighths so each question is different. Older links retain their original answers.
 
 ### Versions
 

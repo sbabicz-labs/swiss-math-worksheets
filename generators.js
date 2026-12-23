@@ -4,7 +4,8 @@
    Every generator is called as make(g, R, F, o): grade, seeded random helpers, formatters,
    and what the parent narrowed down (o.rows: the times tables to use).
    It returns { q, a }: q is the task with one {?} per blank, a the answers in order.
-   F decides how things look (HTML in the page, plain expressions in test.js). */
+   F decides how things look (HTML in the page, plain expressions in test.js).
+   F.working adds optional calculation steps for parents checking by hand. */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.MathGen = factory();
@@ -316,9 +317,12 @@
       const step = R.pick(o.easy ? [10, 20, 50] : o.hard ? [4, 7, 15, 25, 35, 45] : [1, 2, 4, 5, 10, 20, 25, 50, 60]);
       const start = o.easy ? R.int(0, 75) * 10 : R.int(0, 750);
       const terms = Array.from({ length: 6 }, (_, i) => F.n((start + i * step) / 100));
-      if (R.chance(.5)) terms.reverse();
+      const descending = R.chance(.5);
+      if (descending) terms.reverse();
       const first = o.easy ? 0 : R.int(0, 4), shown = i => i === first || i === first + 1;
-      return P(F.cells(terms.map((term, i) => shown(i) ? term : '{?}')), ...terms.filter((_, i) => !shown(i)));
+      const task = P(F.cells(terms.map((term, i) => shown(i) ? term : '{?}')), ...terms.filter((_, i) => !shown(i)));
+      if (F.working) task.working = `${terms[first]} ${descending ? F.minus : '+'} ${F.n(step / 100)} = ${terms[first + 1]}`;
+      return task;
     } },
 
     decfrac: { g: [5, 6], tune: true, cols: 3, kind: 'convert', make(g, R, F, o) {
@@ -333,8 +337,15 @@
     decsum: { g: [5, 6], tune: true, cols: 2, make(g, R, F, o) {
       const scale = o.easy ? 100 : o.hard ? 1 : R.pick([1, 10, 100]);
       const a = R.int(1, o.easy ? 99 : 399) * 100, b = R.int(1, o.easy ? 99 : 999) * scale;
-      if (a === b || R.chance(.5)) return eq(`${F.n(a / 1000)} + ${F.n(b / 1000)}`, F.n((a + b) / 1000));
-      return eq(`${F.n(Math.max(a, b) / 1000)} ${F.minus} ${F.n(Math.min(a, b) / 1000)}`, F.n(Math.abs(a - b) / 1000));
+      const plus = a === b || R.chance(.5), op = plus ? '+' : F.minus;
+      const x = plus ? a : Math.max(a, b), y = plus ? b : Math.min(a, b), total = plus ? x + y : x - y;
+      const task = eq(`${F.n(x / 1000)} ${op} ${F.n(y / 1000)}`, F.n(total / 1000));
+      if (F.working) {
+        const unit = b % 10 ? 1 : b % 100 ? 10 : 100, denominator = F.n(1000 / unit);
+        const sum = `(${F.n(x / unit)} ${op} ${F.n(y / unit)})`;
+        task.working = `${F.frac(sum, denominator)} = ${F.frac(F.n(total / unit), denominator)} = ${task.a[0]}`;
+      }
+      return task;
     } },
 
     decline: { g: [5, 6], tune: true, cols: 1, kind: 'line', points: 6, make(g, R, F, o) {
@@ -347,9 +358,22 @@
         const x = t + R.int(0, 6);
         return labels.some(([tick]) => tick === x) ? x - 1 : x;
       });
-      return P(F.line(labels, ticks), ...ticks.map(at));
+      const task = P(F.line(labels, ticks), ...ticks.map(at));
+      if (F.working) task.working = `(${at(marks[1])} ${F.minus} ${at(marks[0])}) ${F.div} ${marks[1] - marks[0]} = ${F.n(step / 1000)}`;
+      return task;
     } },
 
+    decopen: { g: [5, 6], tune: true, cols: 1, kind: 'story', open: true, points: 2, make(g, R, F, o) {
+      const digits = o.easy ? 1 : o.hard ? 3 : 2;
+      const num = x => F.n(x / 10 ** digits);
+      const x = R.int(11, 98) * 10, a = R.int(1, 4), b = R.int(5, 9);
+      return story(R, o, [
+        () => P(F.story('inside', num(x), num(x + 10)), [x, x + a, x + b, x + 10].map(num).join(' < ')),
+        () => P(F.story('ribbonPair', num(x + b)), `${num(x - a)} + ${num(a + b)} = ${num(x + b)} m`),
+        () => P(F.story('sameDistance', num(x + b)), `${num(x + b)} ${F.minus} ${num(x + b - a)} = ${num(x + b + a)} ${F.minus} ${num(x + b)} = ${num(a)}`),
+        () => P(F.story('sameRound', F.n(x / 10 ** digits, digits - 1), F.places[1 - digits]), `${num(x - a)} → ${num(x)}${F.gap}${num(x + a)} → ${num(x)}`),
+      ]);
+    } },
     decstory: { g: [5, 6], tune: true, cols: 1, kind: 'story', points: 2, make(g, R, F, o) {
       const a = R.int(15, 95), b = o.easy ? 10 * R.int(1, 14) : R.int(1, 145), n = R.int(o.hard ? 6 : 2, 9);
       const total = 10 * a + (o.hard ? R.int(1, 9) : 0);
@@ -414,8 +438,26 @@
       ]);
     } },
 
-    fracopen: { g: [5, 6], tune: true, cols: 1, kind: 'story', points: 2, make(g, R, F, o) {
-      const d = R.int(o.hard ? 9 : 4, o.easy ? 6 : 12), n = R.int(2, d - 1), part = F.frac(n, d);
+    fracproof: { g: [5, 6], tune: true, cols: 1, kind: 'story', points: 2, make(g, R, F, o) {
+      const d = R.int(o.hard ? 8 : 3, o.easy ? 8 : 12), n = o.easy ? 1 : proper(d, R);
+      const m = R.int(1, d - n), f = R.int(2, o.easy ? 4 : 9);
+      const part = F.frac(n, d), right = R.chance(.5);
+      const claim = (statement, proof) => P(F.story('claim', statement), (right ? F.valid : F.invalid) + ' · ' + proof);
+      return story(R, o, [
+        () => claim(`${part} + ${F.frac(m, d)} = ${F.frac(n + m, right ? d : 2 * d)}`,
+          `${F.frac(`(${n} + ${m})`, d)} = ${F.frac(n + m, d)}`),
+        () => claim(`${part} = ${F.frac(n * f, d * f + (right ? 0 : 1))}`,
+          `${F.frac(`(${n} ${F.mul} ${f})`, `(${d} ${F.mul} ${f})`)} = ${F.frac(n * f, d * f)}`),
+        () => claim(`${part} ${right ? '>' : '<'} ${F.frac(n, d + 1)}`,
+          `${F.frac(n * (d + 1), d * (d + 1))} > ${F.frac(n * d, d * (d + 1))}`),
+        () => claim(`${part} ${F.of} ${d * f} = ${n * f + (right ? 0 : 1)}`,
+          `${d * f} ${F.div} ${d} ${F.mul} ${n} = ${n * f}`),
+      ]);
+    } },
+    fracopen: { g: [5, 6], open: true, tune: true, cols: 1, kind: 'story', points: 2, make(g, R, F, o) {
+      // Four settings with nine easy fractions each. Use eighths for any further questions.
+      const d = o.easy && o.index >= 36 && !o.legacyOpen ? 8 : R.int(o.hard ? 9 : 4, o.easy ? 6 : 12);
+      const n = R.int(2, d - 1), part = F.frac(n, d);
       const f = R.int(2, 4);
       return story(R, o, [
         () => P(F.story('equivalent', part), F.frac(n * f, d * f) + ' = ' + F.frac(n * (f + 1), d * (f + 1))),
@@ -429,7 +471,12 @@
       const d = R.pick(g === 5 ? DEN : DEN.concat(12)), f = R.int(o.hard ? 6 : 2, o.easy ? 3 : g === 5 ? 5 : 9);
       let n = proper(d, R);
       while (gcd(n, d) > 1) n = proper(d, R);
-      return eq(F.frac(n * f, d * f), F.frac(n, d));
+      const task = eq(F.frac(n * f, d * f), F.frac(n, d));
+      if (F.working) {
+        const divide = x => `(${x * f} ${F.div} ${f})`;
+        task.working = `${F.frac(divide(n), divide(d))} = ${task.a[0]}`;
+      }
+      return task;
     } },
 
     fraccmp: { g: [5, 6], cols: 3, kind: 'cmp', make(g, R, F, o) {
@@ -437,7 +484,14 @@
       if (o.easy || (g === 5 && R.chance(0.5))) { b = d = R.pick(DEN.slice(1)); a = proper(b, R); c = proper(d, R); }   // same denominator
       else if (g === 5) { a = c = 1; b = R.pick(DEN); d = R.pick(DEN); }                                    // unit fractions
       else { b = R.pick(DEN); d = R.pick(o.hard ? DEN.filter(k => k !== b) : DEN); a = proper(b, R); c = proper(d, R); }
-      return P(`${F.frac(a, b)} {?} ${F.frac(c, d)}`, a * d < c * b ? '<' : a * d > c * b ? '>' : '=');
+      const relation = a * d < c * b ? '<' : a * d > c * b ? '>' : '=';
+      const task = P(`${F.frac(a, b)} {?} ${F.frac(c, d)}`, relation);
+      if (F.working) {
+        const common = b * d / gcd(b, d);
+        task.working = b === d ? `${a} ${relation} ${c}` :
+          `${F.frac(a * common / b, common)} ${relation} ${F.frac(c * common / d, common)}`;
+      }
+      return task;
     } },
 
     // A fraction above one as a mixed number, and back.
@@ -446,7 +500,9 @@
       let n = proper(d, R);
       while (gcd(n, d) > 1) n = proper(d, R);
       const fraction = F.frac(whole * d + n, d), number = F.mixed(whole, n, d);
-      return R.chance(0.5) ? eq(fraction, number) : eq(number, fraction);
+      const task = R.chance(0.5) ? eq(fraction, number) : eq(number, fraction);
+      if (F.working) task.working = `${F.frac(`(${whole} ${F.mul} ${d} + ${n})`, d)} = ${fraction}`;
+      return task;
     } },
 
     fracadd: { g: [5, 6], cols: 2, make(g, R, F, o) {
@@ -461,14 +517,27 @@
         else if (c > 1) c -= 1;
         else a += 1;
       }
-      return eq(`${F.frac(a, b)} ${plus ? '+' : F.minus} ${F.frac(c, d)}`,
-        fracAnswer(plus ? a * d + c * b : a * d - c * b, b * d, F));
+      const op = plus ? '+' : F.minus, common = b * d / gcd(b, d);
+      const x = a * common / b, y = c * common / d, sum = plus ? x + y : x - y;
+      const task = eq(`${F.frac(a, b)} ${op} ${F.frac(c, d)}`, fracAnswer(sum, common, F));
+      if (F.working) {
+        const start = b === d ? '' : `${F.frac(x, common)} ${op} ${F.frac(y, common)} = `;
+        task.working = start + F.frac(`(${x} ${op} ${y})`, common) + ' = ' + F.frac(sum, common);
+        if (gcd(sum, common) > 1) task.working += ' = ' + task.a[0];
+      }
+      return task;
     } },
 
     fracof: { g: [5, 6], cols: 2, make(g, R, F, o) {
       const d = R.pick([2, 3, 4, 5, 8, 10]), n = o.easy || (g === 5 && R.chance(0.6)) ? 1 : proper(d, R);
       const whole = d * R.int(o.hard ? 21 : 2, g === 5 ? 12 : 40);
-      return eq(`${F.frac(n, d)} ${F.of} ${F.n(whole)}`, F.n(n * whole / d));
+      const task = eq(`${F.frac(n, d)} ${F.of} ${F.n(whole)}`, F.n(n * whole / d));
+      if (F.working) {
+        const multiply = n === 1 ? '' : ` ${F.mul} ${n}`;
+        task.working = `${F.n(whole)} ${F.div} ${d}${multiply} = ${F.n(whole / d)}${multiply}`;
+        if (n > 1) task.working += ' = ' + task.a[0];
+      }
+      return task;
     } },
 
     fracdec: { g: [6], cols: 3, make(g, R, F, o) {
@@ -605,6 +674,7 @@
 
   const PRESETS = {
     decimals: 'decplace.n10,decforms.n4,decseq.n8,dec10.n16,decfrac.n24,decsum.n16,decline.n3',
+    reasoning: 'decopen.n3,fracproof.n3',
     fractions: 'fracbar.n4,fracsimp.n6,fraccmp.n6,fracadd.n4,fracof.n4,fracstory.n2,fracopen.n3',
   };
 
@@ -615,8 +685,8 @@
     num: ['compare', 'seq', 'neighbours', 'place', 'round', 'divisors'],
     mental: ['add', 'sub', 'bonds', 'missing', 'chain', 'double', 'times', 'divide', 'divrem', 'tens', 'mul10', 'order'],
     written: ['coladd', 'colsub', 'colmul', 'coldiv'],
-    dec: ['decplace', 'decforms', 'decseq', 'decadd', 'dec10', 'decfrac', 'decsum', 'decline', 'decstory', 'decmul'],
-    frac: ['fracbar', 'fracsimp', 'fraccmp', 'mixed', 'fracadd', 'fracof', 'fracstory', 'fracopen', 'fracdec', 'percent', 'pctof'],
+    dec: ['decplace', 'decforms', 'decseq', 'decadd', 'dec10', 'decfrac', 'decsum', 'decline', 'decstory', 'decopen', 'decmul'],
+    frac: ['fracbar', 'fracsimp', 'fraccmp', 'mixed', 'fracadd', 'fracof', 'fracstory', 'fracopen', 'fracproof', 'fracdec', 'percent', 'pctof'],
     measure: ['units', 'money', 'clock', 'duration', 'prop', 'mean'],
     geo: ['rect', 'cuboid'],
   };
@@ -652,6 +722,7 @@
         n: n >= 2 ? Math.min(n, 40) : 0,
         level: pick.gradeOnly && !gradeOnly ? 0 : level,
         ...(gradeOnly && level ? { gradeOnly: true } : {}),
+        ...(pick.legacyOpen && o.id === 'fracopen' && n > 36 && level < 0 ? { legacyOpen: true } : {}),
         ...(table ? { upto } : {}),
         rows: [...new Set(rows)].sort((a, b) => a - b),
       });
@@ -662,7 +733,9 @@
   // The link form of a selection: add,times.n20.hard.r6-7-8.x20
   const formatPicks = picks => picks.map(p => {
     const level = p.level < 0 ? '.easy' : p.level > 0 ? '.hard' : '';
-    return p.id + (p.n ? '.n' + p.n : '') + (p.gradeOnly ? level.slice(0, 2) : level) +
+    // Older keys for long Easy sets must reproduce the repeated questions they printed.
+    const extra = p.id === 'fracopen' && p.n > 36 && p.level < 0 && !p.gradeOnly && !p.legacyOpen;
+    return p.id + (p.n ? '.n' + p.n : '') + (p.gradeOnly ? level.slice(0, 2) : level) + (extra ? '.more' : '') +
       (p.rows.length ? '.r' + p.rows.join('-') : '') + (p.upto ? '.x' + p.upto : '');
   }).join(',');
 
@@ -677,6 +750,7 @@
         else if (/^n\d{1,3}$/.test(flag)) pick.n = Number(flag.slice(1));
         else if (/^r[\d-]{1,40}$/.test(flag)) pick.rows = flag.slice(1).split('-');
       }
+      if (id === 'fracopen' && flags.includes('easy') && !flags.includes('more')) pick.legacyOpen = true;
       return pick;
     }), g);
   }
@@ -709,6 +783,7 @@
       const tune = grade === o.base || topic.rows || topic.tune;
       const level = !pick.gradeOnly && tune ? pick.level : 0;
       const options = { rows: pick.rows.length ? pick.rows : null, upto: pick.upto || 10, easy: level < 0, hard: level > 0 };
+      if (pick.legacyOpen) options.legacyOpen = true;
       const R = random(seed ^ hash(o.id)), seen = new Set(), problems = [];
       // shortcut: allow repeats after bounded retries, enumerate small tables if uniqueness becomes mandatory.
       for (let tries = 0; problems.length < want; tries++) {

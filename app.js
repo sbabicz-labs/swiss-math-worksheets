@@ -3,14 +3,6 @@ const { TOPICS, DEFAULTS, PRESETS, offer, normalize, formatPicks, parsePicks, ma
 
 const frac = (n, d) => `<span class="frac"><span>${n}</span><span>${d}</span></span>`;
 
-function clock(h, m) {
-  const at = (deg, r) => [50 + r * Math.sin(deg * Math.PI / 180), 50 - r * Math.cos(deg * Math.PI / 180)].map(v => v.toFixed(1));
-  const hand = (deg, r, w) => { const [x, y] = at(deg, r); return `<line x1="50" y1="50" x2="${x}" y2="${y}" stroke="#14171c" stroke-width="${w}" stroke-linecap="round"/>`; };
-  let numbers = '';
-  for (let i = 1; i <= 12; i++) { const [x, y] = at(i * 30, 37); numbers += `<text x="${x}" y="${y}">${i}</text>`; }
-  return `<svg class="clock" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#fff" stroke="#14171c" stroke-width="3"/>${numbers}${hand((h % 12 + m / 60) * 30, 22, 4.5)}${hand(m * 6, 31, 2.6)}<circle cx="50" cy="50" r="3.2"/></svg>`;
-}
-
 // A rectangle or, with a third side, a cuboid in oblique view: drawn to scale, each side labelled once.
 function shape([a, b, c = 0], [width, height, depth]) {
   const s = Math.min(70 / (a + c / 3), 42 / (b + c / 3)), w = a * s, h = b * s, d = c * s / 3;
@@ -47,7 +39,7 @@ function formatters(S) {
   const fixed = d => new Intl.NumberFormat(S.locale, { minimumFractionDigits: d, maximumFractionDigits: d });
   const n = (x, d) => (d == null ? plain : fixed(d)).format(x);
   return {
-    n, mul: S.mul, div: S.div, minus: '−', of: S.of, outOf: S.outOf, per: S.per, gap: '<i class="gap"></i>', br: '<br>',
+    n, mul: S.mul, div: S.div, places: S.places, valid: S.valid, invalid: S.invalid, minus: '−', of: S.of, outOf: S.outOf, per: S.per, gap: '<i class="gap"></i>', br: '<br>',
     u: x => S.units[x] || x,
     cells, line: decimalLine, bar,
     underline: (before, digits, after) => `${before}<u>${digits}</u>${after}`,
@@ -71,23 +63,28 @@ const heading = (S, section) => S.t[section.id] + (section.rows.length ? ` (${se
 const unitLabel = name => state.l === 'de' ? name : name.toLowerCase();
 const sheetLabel = (S, number) => `${state.m === 't' ? S.test : S.sheet} #${number}`;
 
-// Measure at print size, independently of the phone preview's scale.
+function questionText(S, id, { q, a }, isKey) {
+  let i = 0;
+  const label = TOPICS[id].open ? S.example + (S.colon || ':') + ' ' : '';
+  return q.replace(/\{\?\}/g, () => isKey
+    ? `<span class="ans">${label}${a[i++]}</span>`
+    : '<span class="blank"></span>');
+}
+
 function paper(S, F, sections, number, isKey, count, points) {
   const test = state.m === 't', colon = S.colon || ':';
   const selection = formatPicks(state.t.map(pick => ({ ...pick, level: 0 })));
   const decimalTest = selection === PRESETS.decimals && !isKey;
   const fractions = selection === PRESETS.fractions;
+  const reasoning = selection === PRESETS.reasoning && !isKey;
   let index = 0;
   const body = sections.map(section => {
     const { id, problems, kind } = section;
     const limit = section.cols + (isKey && section.cols > 1 && kind !== 'bar' ? 1 : 0);
     const cols = Math.ceil(problems.length / Math.ceil(problems.length / limit));
-    const tasks = problems.map(({ q, a }) => {
-      let i = 0;
-      const text = q.replace(/\{\?\}/g, () => isKey
-        ? `<span class="ans">${id === 'fracopen' ? S.example + colon + ' ' : ''}${a[i++]}</span>`
-        : '<span class="blank"></span>');
-      return `<div class="p"><span class="index">${++index}.</span><span class="q">${text}</span>${kind === 'work' && !isKey ? '<span class="work"></span>' : ''}</div>`;
+    const tasks = problems.map(problem => {
+      const text = questionText(S, id, problem, isKey);
+      return `<div class="p" data-item="${++index}"><span class="index">${index}.</span><span class="q">${text}</span>${kind === 'work' && !isKey ? '<span class="work"></span>' : ''}</div>`;
     });
     let rows = '';
     for (let i = 0; i < tasks.length; i += cols) {
@@ -96,7 +93,8 @@ function paper(S, F, sections, number, isKey, count, points) {
     const worth = test ? `<small>${problems.length} × ${section.points} ${S.pt}</small>` : '';
     const tip = !isKey && (S.tips[id] || S.tips[kind]);
     const labels = id === 'decforms' ? `<div class="columns">${cells(S.columns)}</div>` : '';
-    const pageBreak = (decimalTest && ['decseq', 'decfrac', 'decline'].includes(id)) || (fractions && id === 'fracstory');
+    const pageBreak = (decimalTest && ['decseq', 'decfrac', 'decline'].includes(id)) || (fractions && id === 'fracstory') ||
+      (reasoning && id === 'fracproof');
     return `<section data-section="${id}" class="part kind-${kind}${section.grade > state.g ? ' n' + section.grade : ''}"${pageBreak ? ' data-break' : ''}>
       <div class="section-title"><h2><span>${heading(S, section)}</span>${worth}</h2>${tip ? `<p>${tip}</p>` : ''}${labels}</div>${rows}</section>`;
   }).join('');
@@ -104,7 +102,7 @@ function paper(S, F, sections, number, isKey, count, points) {
     ? `<div class="result">${S.points}${colon} <i></i> / ${points}<span class="mark">${S.mark}${colon} <i></i></span></div>`
     : `<div class="result">${S.correct}${colon} <i></i> / ${count}${FACES}</div>`;
   const title = isKey ? S.answers : S.math, label = sheetLabel(S, number);
-  return `<article class="sheet g${state.g}${isKey ? ' key' : ''}${decimalTest ? ' decimal-test' : fractions ? ' fraction-set' : ''}" data-number="${number}">
+  return `<article class="sheet g${state.g}${isKey ? ' key' : ''}${decimalTest ? ' decimal-test' : fractions ? ' fraction-set' : reasoning ? ' reasoning-set' : ''}" data-number="${number}">
     <div class="paper">
     <header>
       <div><h1>${title}</h1><small>${S.gradeLong(state.g)} · ${label}</small></div>
@@ -126,7 +124,9 @@ function paper(S, F, sections, number, isKey, count, points) {
   </article>`;
 }
 
-const needsScoringNote = sections => sections.some(s => ['forms', 'line', 'sequence', 'story'].includes(s.kind));
+const needsScoringNote = sections => sections.some(s => ['forms', 'line', 'sequence', 'story', 'work'].includes(s.kind));
+
+const markingTip = (S, id) => TOPICS[id].open ? S.markOpen : id === 'decforms' ? S.markForms : '';
 
 function review(S, F, sections, points, number) {
   const test = state.m === 't';
@@ -134,10 +134,12 @@ function review(S, F, sections, points, number) {
     const like = section.grade === state.g ? '' : ` <small>(${S.like(S.gradeLong(section.grade))})</small>`;
     return `<tr><td>${heading(S, section)}${like}</td><td><i></i> / ${section.problems.length * (test ? section.points : 1)}</td><td><span class="box"></span>${S.again}</td></tr>`;
   });
+  const tips = [...new Set(sections.map(s => markingTip(S, s.id)).filter(Boolean))].join(' ');
   let tally = '';
   for (let i = 0; i < lines.length; i += 8) {
     tally += `<div class="block"><h2>${S.tally}</h2>
-      <table class="tally"><tr><th>${S.topics}</th><th>${test ? S.points : S.correct}</th><td></td></tr>${lines.slice(i, i + 8).join('')}</table></div>`;
+      <table class="tally"><tr><th>${S.topics}</th><th>${test ? S.points : S.correct}</th><td></td></tr>${lines.slice(i, i + 8).join('')}</table>
+      ${tips && i + 8 >= lines.length ? `<p class="note">${tips}</p>` : ''}</div>`;
   }
   const marks = markScale(points);
   const scale = test ? `<div class="block"><h2>${S.scale}</h2>
@@ -199,6 +201,7 @@ function paginate(S, source) {
   return pages;
 }
 
+// Measure at print size, independently of the phone preview’s scale.
 function layout(S, docs) {
   const batch = document.createElement('div');
   batch.className = 'measure';
@@ -262,6 +265,11 @@ function parameters() {
 const worksheetTitle = S => `${S.app} – ${S.gradeLong(state.g)} – ${sheetLabel(S, state.s)}`;
 
 function paintSheets(topic) {
+  const version = [state.s, state.g, state.m, state.n, formatPicks(state.t)].join('/');
+  if (markVersion !== version) {
+    assessments.clear();
+    markVersion = version;
+  }
   const S = L[state.l], F = formatters(S), pages = [], keys = [];
   const count = state.t.reduce((sum, pick) => sum + (pick.n || state.n), 0);
   // Bound rendering work even when a shared link selects every topic and ten copies.
@@ -282,7 +290,7 @@ function paintSheets(topic) {
   $('s-none').hidden = !!count;
   $('total').textContent = state.t.length;
   $('s-qrHelp').hidden = $('qrRow').hidden = !state.k;
-  $('check').disabled = $('print').disabled = $('fresh').disabled = $('mobile').disabled = !count || tooLarge;
+  $('byHand').disabled = $('check').disabled = $('print').disabled = $('fresh').disabled = $('mobile').disabled = !count || tooLarge;
   for (const input of $('panel').querySelectorAll('[type=number]')) {
     const value = +(input.value || state.n);
     input.previousElementSibling.disabled = value <= +input.min;
@@ -326,11 +334,12 @@ function displayPage(index) {
   const pages = $('sheets').querySelectorAll('.sheet, .duplex');
   current = Math.max(0, Math.min(index, pages.length - 1));
   const active = pages[current], answers = !!active?.classList.contains('key');
+  $('sheets').querySelector('.matched')?.classList.remove('matched');
   $('sheets').querySelector('.active')?.classList.remove('active');
   active?.classList.add('active');
   $('worksheet').setAttribute('aria-pressed', !answers);
   $('answers').setAttribute('aria-pressed', answers);
-  $('quickCheck').hidden = !answers;
+  $('keyActions').hidden = !answers;
   $('pager').hidden = !active;
   $('activeNumber').textContent = active ? sheetLabel(L[state.l], active.dataset.number) : '';
   updatePager($('current'), current, pages.length);
@@ -367,7 +376,7 @@ function symbol(id) {
     bonds: ['+', 'green'], chain: ['±', 'green'], double: ['×2', 'violet'], seq: ['…', ''], neighbours: ['↔', 'violet'],
     place: ['10', 'rose'], mul10: ['×', 'violet'], divisors: ['÷', 'green'], dec10: ['10', 'rose'],
     decplace: ['.1', 'green'], decforms: ['≡', 'violet'], decseq: ['…', 'orange'], decsum: ['±', ''],
-    decline: ['↦', 'green'], decstory: ['?', 'violet'], fracstory: ['?', 'green'], fracopen: ['?', 'orange'],
+    decline: ['↦', 'green'], decopen: ['?', 'orange'], fracproof: ['≟', 'green'], decstory: ['?', 'violet'], fracstory: ['?', 'green'], fracopen: ['?', 'orange'],
     prop: [':', 'green'], units: ['m', 'orange'], duration: ['◷', 'green'], mean: ['x̄', 'rose'],
   })[id] || ['½', 'violet'];
   return `<span class="symbol ${color}" aria-hidden="true">${text}</span>`;
@@ -438,6 +447,9 @@ function paint() {
   $('home').setAttribute('aria-label', S.app + ' – ' + S.home);
   $('helpTitle').textContent = S.help;
   $('checkTitle').textContent = S.check;
+  $('markTitle').textContent = $('quickMark').querySelector('span').textContent = S.byHand;
+  $('markPrev').setAttribute('aria-label', S.prevGroup);
+  $('markNext').setAttribute('aria-label', S.nextGroup);
   $('prompt').setAttribute('aria-label', S.inspect);
   $('reviewCode').textContent = S.source;
   $('guides').setAttribute('aria-label', S.explain);
@@ -460,69 +472,135 @@ function paint() {
   paintTopics();
 }
 
+// A compact key can cover several exercise pages. Follow the visible question in both views.
+function visibleQuestion(page) {
+  const bounds = $('canvas').getBoundingClientRect();
+  const top = Math.max(bounds.top, $('pager').getBoundingClientRect().bottom);
+  const bottom = Math.min(bounds.bottom, innerHeight);
+  const visible = question => {
+    const box = question.getBoundingClientRect();
+    return box.bottom > top && box.top < bottom;
+  };
+  const match = page.querySelector('.matched');
+  if (match && visible(match)) return match;
+  return [...page.querySelectorAll('.p')].find(visible) || page.querySelector('.p');
+}
+
 function showAnswers(on, topic) {
   const pages = [...$('sheets').querySelectorAll('.sheet, .duplex')];
-  const number = $('sheets').querySelector('.active')?.dataset.number;
-  const section = topic && $('sheets').querySelector(`.sheet${on ? '.key' : ':not(.key)'} [data-section="${topic}"]`);
-  if (!section) {
-    displayPage(pages.findIndex(page => page.classList.contains('key') === on && (!number || page.dataset.number === number)));
-    return;
+  const active = $('sheets').querySelector('.active'), number = active?.dataset.number;
+  const side = `.sheet${on ? '.key' : ':not(.key)'}${number ? `[data-number="${number}"]` : ''}`;
+  const canvas = $('canvas');
+  let target;
+  if (topic) target = $('sheets').querySelector(`${side} [data-section="${topic}"]`);
+  else if (active?.matches('.sheet')) {
+    if (active.matches(side)) return;
+    const question = visibleQuestion(active);
+    if (question) target = $('sheets').querySelector(`${side} [data-item="${question.dataset.item}"]`);
   }
-  displayPage(pages.indexOf(section.closest('.sheet')));
-  const canvas = $('canvas'), bounds = canvas.getBoundingClientRect(), box = section.getBoundingClientRect();
+  displayPage(target ? pages.indexOf(target.closest('.sheet')) : pages.findIndex(page => page.matches(side)));
+  if (!target) return;
+  if (!topic) target.classList.add('matched');
+  const bounds = canvas.getBoundingClientRect(), box = target.getBoundingClientRect();
   if (box.bottom > bounds.bottom) canvas.scrollTop = box.top - bounds.top - 18;
+  if (!topic && (box.bottom > innerHeight - 76 || box.top < $('pager').getBoundingClientRect().bottom)) {
+    target.scrollIntoView({ block: 'center', inline: 'nearest' });
+  }
 }
 
 function selectionCount() {
   const count = $('choices').querySelectorAll(':checked').length;
   $('selection').textContent = '(' + count + ')';
+  $('areaFilter').options[1].textContent = `${L[state.l].selected} (${count})`;
   $('apply').disabled = !count;
 }
 
 // The dialog is a draft. Closing it or pressing Escape leaves the sheet untouched.
 function editTopics() {
   const S = L[state.l], chosen = new Map(state.t.map(pick => [pick.id, pick]));
+  const offered = offer(state.g);
+  $('areaFilter').replaceChildren(new Option(S.everyTopic, ''), new Option(S.selected, 'selected'),
+    ...Object.entries(S.areas).filter(([area]) => offered.some(o => area === 'rev' ? o.revision : o.area === area))
+      .map(([key, title]) => new Option(title, key)));
   let html = '', area = '';
-  for (const o of offer(state.g)) {
+  for (const o of offered) {
     const key = o.revision ? 'rev' : o.area;
     if (key !== area) html += `<h3 class="area">${S.areas[area = key]}</h3>`;
     const pick = chosen.get(o.id);
     html += `<label class="choice">
-      <input type="checkbox" data-topic value="${o.id}"${pick ? ' checked' : ''}${o.revision ? ' data-revision' : ''}>
+      ${symbol(o.id)}
       <span class="tn">${S.t[o.id]}${o.revision ? ` <small>${S.like(S.gradeLong(o.base))}</small>` : ''}
-      <span class="ex">${sample(S, pick || { id: o.id })}</span></span></label>`;
+      <span class="ex">${sample(S, pick || { id: o.id })}</span></span>
+      <input type="checkbox" data-topic data-area="${o.area}" value="${o.id}"${pick ? ' checked' : ''}${o.revision ? ' data-revision' : ''}></label>`;
   }
   $('choices').innerHTML = html;
   $('search').value = '';
-  $('s-noResults').hidden = true;
   selectionCount();
+  filterTopics();
   $('picker').showModal();
   $('choices').scrollTop = 0;
 }
 
-$('choices').addEventListener('change', selectionCount);
-$('search').addEventListener('input', () => {
+function filterTopics() {
+  const S = L[state.l], area = $('areaFilter').value;
   const fold = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
   const term = fold($('search').value.trim());
-  let heading, any = false;
+  const scoped = area || term;
+  let heading, visible = 0, selected = 0;
   for (const el of $('choices').children) {
     if (el.matches('.area')) { heading = el; heading.hidden = true; continue; }
-    const name = L[state.l].t[el.querySelector('input').value];
-    el.hidden = !fold(heading.textContent + ' ' + name).includes(term);
-    if (!el.hidden) { heading.hidden = false; any = true; }
+    const input = el.querySelector('input'), group = input.dataset.area;
+    const matches = !area || group === area || (area === 'rev' && input.hasAttribute('data-revision')) || (area === 'selected' && input.checked);
+    el.hidden = !matches || !fold(S.areas[group] + ' ' + S.t[input.value]).includes(term);
+    if (!el.hidden) {
+      heading.hidden = false;
+      visible++;
+      if (input.checked) selected++;
+    }
   }
-  $('s-noResults').hidden = any;
+  $('s-noResults').hidden = !!visible;
+  $('s-rec').textContent = scoped ? S.everyTopic : S.rec;
+  $('s-all').textContent = scoped ? S.addShown : S.all;
+  $('s-clear').textContent = scoped ? S.removeShown : S.clear;
+  $('s-all').disabled = !!scoped && visible === selected;
+  $('s-clear').disabled = !selected;
+}
+
+$('choices').addEventListener('change', event => {
+  const choice = event.target.closest('.choice');
+  selectionCount();
+  filterTopics();
+  if (choice.hidden) {
+    const remaining = [...$('choices').querySelectorAll('.choice:not([hidden]) input')];
+    const next = remaining.find(input => input.compareDocumentPosition(choice) & Node.DOCUMENT_POSITION_PRECEDING);
+    (next || remaining.at(-1) || $('areaFilter')).focus();
+  }
 });
+for (const id of ['search', 'areaFilter']) {
+  $(id).addEventListener('input', () => {
+    filterTopics();
+    $('choices').scrollTop = 0;
+  });
+}
 $('search').addEventListener('keydown', event => {
   if (event.key === 'Enter') event.preventDefault();
 });
 $('picker').querySelector('.quick').addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button) return;
-  for (const input of $('choices').querySelectorAll('input')) {
-    input.checked = button.id === 's-rec' ? DEFAULTS[state.g].includes(input.value) : button.id === 's-all' && !input.hasAttribute('data-revision');
+  const scoped = $('areaFilter').value || $('search').value.trim();
+  if (scoped && button.id === 's-rec') {
+    $('areaFilter').value = $('search').value = '';
+  } else {
+    for (const input of $('choices').querySelectorAll('input')) {
+      if (scoped && input.closest('label').hidden) continue;
+      input.checked = button.id === 's-rec' ? DEFAULTS[state.g].includes(input.value) :
+        button.id === 's-all' && (!!scoped || !input.hasAttribute('data-revision'));
+    }
   }
   selectionCount();
+  filterTopics();
+  $('choices').scrollTop = 0;
 });
 $('picker').addEventListener('submit', event => {
   if (event.submitter !== $('apply')) return;
@@ -549,8 +627,11 @@ function sync(input) {
     if (upto && upto !== 10) pick.upto = upto;
     else delete pick.upto;
     if (input.type === 'number') pick.n = +input.value;
+    delete pick.legacyOpen;
     if (input.hasAttribute('data-reset')) pick.n = 0;
     pick.rows = [...row.querySelectorAll('[data-row]:checked')].map(el => +el.value);
+    const book = row.querySelector('[data-lesson]');
+    if (book) book.dataset.lesson = lessonFor(pick.id);
     row.querySelector('.tn').innerHTML = topicCaption(L[state.l], pick);
     row.querySelector('[data-reset]').hidden = !customized(pick);
   }
@@ -606,7 +687,7 @@ $('panel').addEventListener('click', event => {
     input.stepUp(+step);
     sync(input);
   }
-  if (button.dataset.lesson) openGuide(button.dataset.lesson);
+  if (button.dataset.lesson) openGuide(button.dataset.lesson, null, button.closest('.topic').dataset.id);
   if (button.hasAttribute('data-chart')) openGuide('table', +button.closest('.topic').querySelector('[data-upto]').value);
   if (remove !== undefined) {
     const row = button.closest('.topic');
@@ -622,14 +703,32 @@ $('panel').addEventListener('click', event => {
 });
 
 function lessonFor(id) {
+  const level = state.t.find(p => p.id === id)?.level || 0;
+  if (id === 'fracadd' && state.g + level >= 6) return 'unlike';
+  if (id === 'compare' && Math.min(state.g, 5) + level >= 5) return 'betweenDecimals';
   return Object.keys(guideLessons).find(key => guideLessons[key].topics.includes(id));
 }
 
-function openGuide(preferred, upto) {
-  const S = L[state.l];
-  const choices = [...new Set([...state.t.map(p => lessonFor(p.id)), ...Object.keys(guideLessons)].filter(Boolean))];
-  $('lesson').replaceChildren(...choices.map(key => new Option(guideLessons[key][state.l][0], key)), new Option(S.tables, 'table'));
-  if (preferred) $('lesson').value = preferred;
+function openGuide(preferred, upto, topic) {
+  const S = L[state.l], lessons = Object.keys(guideLessons);
+  const selected = [...new Set(state.t.map(p => lessonFor(p.id)))];
+  const options = $('lesson');
+  options.replaceChildren();
+  function group(title, keys) {
+    if (!keys.length) return;
+    const category = document.createElement('optgroup');
+    category.label = title;
+    for (const key of keys) category.append(new Option(guideLessons[key][state.l][0], key));
+    options.append(category);
+  }
+  const first = selected.length <= 8 ? selected : [];
+  group(S.onYourSheet, first);
+  for (const [area, ids] of Object.entries(MathGen.AREAS)) {
+    group(S.areas[area], lessons.filter(key => !first.includes(key) && ids.includes(guideLessons[key].topics[0])));
+  }
+  options.append(new Option(S.tables, 'table'));
+  options.value = preferred || selected[0] || lessons[0];
+  options.dataset.origin = topic || '';
   const table = state.t.find(p => TOPICS[p.id].rows);
   $('chartRange').innerHTML = tableRanges(S, upto || table?.upto);
   for (const box of $('extras').querySelectorAll('input')) box.checked = false;
@@ -640,20 +739,41 @@ function openGuide(preferred, upto) {
   $('coach').showModal();
 }
 
+function practiceURL(grade, picks) {
+  let seed = newSeed();
+  while ((seed - state.s + 90000) % 90000 < state.c) seed = newSeed();
+  const topics = normalize(picks.map(p => ({ ...p, n: 0 })), grade);
+  return '#' + new URLSearchParams({ l: state.l, g: grade, t: formatPicks(topics), n: 3, s: seed, k: state.k ? 1 : 0, qr: state.qr ? 1 : 0 });
+}
+
+function guidePractice(S, key, lesson) {
+  const link = $('guidePractice');
+  link.hidden = !lesson;
+  if (!lesson) return;
+  const topic = $('lesson').dataset.origin;
+  const pick = state.t.find(p => p.id === topic && lessonFor(p.id) === key) || state.t.find(p => lessonFor(p.id) === key);
+  const id = lesson.topics[0];
+  const grade = pick ? state.g : key === 'unlike' ? 6 : id === 'fracadd' ? 5 : Math.max(state.g, TOPICS[id].g[0]);
+  link.href = practiceURL(grade, [pick || { id }]);
+  link.textContent = `${S.shortPractice} · ${S.gradeLong(grade)}\u00a0↗`;
+  link.title = S.practiceLink;
+}
+
 function drawGuide(event) {
   const S = L[state.l], key = $('lesson').value;
   const lesson = guideLessons[key];
-  const number = $('sheets').querySelector('.active')?.dataset.number || state.s;
+  const number = $('marker').open ? $('markSheet').value : $('sheets').querySelector('.active')?.dataset.number || state.s;
   const title = lesson ? lesson[state.l][0] : S.tables;
   const upto = +$('chartRange').value;
   document.title = `${S.parent} – ${title} – ${sheetLabel(S, number)}`;
   $('chartSetting').hidden = !!lesson;
+  if (!event || event.target === $('lesson')) guidePractice(S, key, lesson);
   $('sourceNotes').hidden = $('s-guideHelp').hidden = !lesson;
   const extras = [...$('extras').querySelectorAll(':checked')].map(input => input.value);
   const primary = lesson ? explanation(S, lesson) :
     `<header><small>1 – 10 × 1 – ${upto}</small><h2>${S.tables} · ${S.upTo} ${10 * upto}</h2></header>` + multiplicationTable(S, upto);
   const pages = [primary, ...extras.map(id => {
-    const content = id === 'grid' ? squaredPaper(S, 215) : id === 'ruler' ? rulerPage(S) : figurePage(S);
+    const content = id === 'grid' ? squaredPaper(S, 215) : id === 'ruler' ? rulerPage(S) : id === 'strips' ? fractionStrips(S) : figurePage(S);
     return `<header><h2>${S[id]}${id === 'grid' ? ' · 5 mm' : ''}</h2>
       <div class="calibrate"><p>${S.sizeHint}</p>
       <svg viewBox="0 0 54 12" width="54mm" height="12mm" text-anchor="middle" aria-hidden="true"><path d="M2 8h50M2 5v6M52 5v6" stroke="currentColor" stroke-width=".4"/>${diagramLabel('5 cm', 27, 5, 3.6)}</svg></div>
@@ -679,7 +799,7 @@ function explanation(S, lesson) {
   const copy = `<header><small>${S.parent} · ${title}</small><h2>${question}</h2></header>
     ${methods}
     <div class="slip"><b>${S.slip}</b><p>${steps[8]}</p></div>
-    <div class="try"><div><b>${S.tryIt}</b><p>${steps[6]}</p></div><strong>${steps[7]}</strong></div>`;
+    <div class="try"><div><b>${S.tryIt}</b><p>${steps[6]}</p></div><button type="button" class="reveal" aria-expanded="false" aria-controls="exampleAnswer">${S.reveal}</button><strong id="exampleAnswer">${steps[7]}</strong></div>`;
   // Only change visible notation. SVG coordinates use decimal points in every locale.
   const template = document.createElement('template');
   template.innerHTML = copy;
@@ -704,6 +824,13 @@ $('guides').addEventListener('click', () => openGuide());
 $('explain').addEventListener('click', () => openGuide());
 $('tables').addEventListener('click', () => openGuide('table'));
 $('lesson').addEventListener('change', drawGuide);
+$('guidePages').addEventListener('click', event => {
+  const button = event.target.closest('.reveal');
+  if (!button) return;
+  const show = button.getAttribute('aria-expanded') !== 'true';
+  button.setAttribute('aria-expanded', show);
+  button.textContent = show ? L[state.l].conceal : L[state.l].reveal;
+});
 $('chartRange').addEventListener('change', drawGuide);
 $('extras').addEventListener('change', drawGuide);
 $('guidePrev').addEventListener('click', () => showGuidePage(+$('guideCurrent').value - 1));
@@ -763,9 +890,10 @@ function checkingPrompt() {
     const points = state.m === 't' ? ` · ${section.problems.length} × ${section.points} ${S.pt}` : '';
     lines.push('', heading(S, section) + points);
     if (S.tips[section.id]) lines.push(S.tips[section.id]);
+    if (section.id === 'decforms') lines.push(S.markForms);
     for (const { q, a } of section.problems) {
       const question = section.kind === 'story' ? plainAnswer(q.replace('{?}', '')) + ' → ' : '';
-      const label = section.id === 'fracopen' ? S.example + ' – ' : '';
+      const label = TOPICS[section.id].open ? S.example + ' – ' : '';
       lines.push(`${++index}. ${question}${label}${a.map(plainAnswer).join(' | ')}`);
     }
   }
@@ -776,15 +904,160 @@ function checkingPrompt() {
 
 function openChecker(number) {
   if ($('check').disabled) return;
-  const S = L[state.l];
-  $('checkSheet').replaceChildren(...Array.from({ length: state.c }, (_, i) =>
-    new Option(sheetLabel(S, sheetNumber(i)), sheetNumber(i))));
-  $('checkSheet').value = number;
-  $('checkSheet').disabled = state.c === 1;
+  chooseSheet($('checkSheet'), number);
   checkingPrompt();
   $('checker').showModal();
   $('checker').querySelector('form').scrollTop = 0;
 }
+
+// Keep scores in this tab only. Each copy has its own answers and marks.
+const assessments = new Map();
+let assessment, markVersion, markedTogether = [];
+
+function chooseSheet(select, number) {
+  select.replaceChildren(...Array.from({ length: state.c }, (_, i) =>
+    new Option(sheetLabel(L[state.l], sheetNumber(i)), sheetNumber(i))));
+  select.value = number;
+  select.disabled = state.c === 1;
+}
+
+function openMarker(number) {
+  if ($('byHand').disabled) return;
+  chooseSheet($('markSheet'), number);
+  $('markProgress').setAttribute('aria-label', L[state.l].reviewed);
+  startMarking();
+  $('marker').showModal();
+}
+
+function startMarking() {
+  const number = +$('markSheet').value, S = L[state.l];
+  const previous = assessments.get(number);
+  if (previous?.lang !== state.l) {
+    const sections = sheet(state.g, state.t, state.n, number, { ...formatters(S), working: true });
+    let count = 0;
+    for (const s of sections) {
+      s.first = count + 1;
+      s.max = state.m === 't' ? s.points : 1;
+      s.scores = previous?.sections.find(last => last.id === s.id).scores || s.problems.map(() => null);
+      count += s.problems.length;
+    }
+    const page = $('sheets').querySelector(`.active[data-number="${number}"]`);
+    const topic = page && visibleQuestion(page)?.closest('[data-section]').dataset.section;
+    const current = previous?.current ?? Math.max(0, sections.findIndex(s => s.id === topic));
+    assessments.set(number, { sections, count, current, lang: state.l });
+  }
+  assessment = assessments.get(number);
+  $('markTopic').replaceChildren(...assessment.sections.map(s =>
+    new Option(`${s.first}–${s.first + s.problems.length - 1} · ${heading(S, s)}`, s.id)));
+  markGroup(assessment.current);
+}
+
+function markGroup(index) {
+  const S = L[state.l], s = assessment.sections[index];
+  markedTogether = [];
+  assessment.current = index;
+  $('markTopic').selectedIndex = index;
+  $('markPrev').disabled = !index;
+  $('markNext').disabled = index === assessment.sections.length - 1;
+  $('markGuide').hidden = !lessonFor(s.id);
+  const rubric = s.max === 1 ? S.markIntro : S.pointsIntro + ' ' + (s.kind === 'story' || s.kind === 'work' ? S.markStory : S.markPart);
+  $('markNote').textContent = [rubric, markingTip(S, s.id)].filter(Boolean).join(' ');
+  $('markRows').className = 'kind-' + s.kind;
+  $('markRows').innerHTML = s.problems.map((problem, i) => {
+    const n = s.first + i;
+    const options = Array.from({ length: s.max + 1 }, (_, points) => {
+      const label = s.max > 1 ? points + ' ' + S.pt : points ? S.good : S.again;
+      return `<button type="button" data-credit="${points}" aria-label="${n}. ${label}" title="${label}">${s.max > 1 ? points : points ? '✓' : '↻'}</button>`;
+    }).join('');
+    const answer = questionText(S, s.id, problem, true);
+    const label = s.kind === 'line' || s.kind === 'sequence' ? S.oneStep : S.calculation;
+    const working = problem.working ? `<div class="calculation"><b>${label}</b> ${problem.working}</div>` : '';
+    return `<div class="mark-row" data-row-index="${i}">
+      <b>${n}</b><div class="solution">${answer}</div>
+      <div class="credits" role="group" aria-label="${S.reviewQuestion} ${n}">${options}</div>${working}
+    </div>`;
+  }).join('');
+  $('markScroll').scrollTop = 0;
+  tallyMarks();
+}
+
+const nextUncheckedTopic = () => assessment.sections.findIndex((s, i) => i > assessment.current && s.scores.includes(null));
+
+function tallyMarks() {
+  const S = L[state.l], { sections, current, count } = assessment, group = sections[current];
+  let checked = 0, earned = 0, total = 0;
+  const repeat = [];
+  for (const [i, s] of sections.entries()) {
+    total += s.max * s.scores.length;
+    for (const points of s.scores) if (points !== null) { checked++; earned += points; }
+    const missed = s.scores.some(p => p !== null && p < s.max);
+    if (missed) repeat.push(s.id);
+    const option = $('markTopic').options[i];
+    option.label = (missed ? '↻ ' : s.scores.includes(null) ? '' : '✓ ') + option.text;
+  }
+  for (const [i, row] of Array.from($('markRows').children).entries()) {
+    const score = group.scores[i];
+    row.classList.toggle('missed', score !== null && score < group.max);
+    row.classList.toggle('passed', score === group.max);
+    for (const option of row.querySelectorAll('button')) option.setAttribute('aria-pressed', score === +option.dataset.credit);
+  }
+  const test = state.m === 't', done = count === checked;
+  const grade = done && test ? ` · ${S.mark} ${formatters(S).n(MathGen.mark(earned, total))}` : '';
+  $('markStatus').innerHTML = `<span>${S.reviewed} ${checked}/${count}</span><b>${test ? S.points : S.correct} ${earned}${done ? '/' + total : ''}${grade}</b>`;
+  $('markProgress').max = count;
+  $('markProgress').value = checked;
+  $('markRest').textContent = markedTogether.length ? S.undoRest : S.rest;
+  $('markRest').title = markedTogether.length ? S.undoRest : S.others;
+  $('markRest').disabled = !markedTogether.length && !group.scores.includes(null);
+  $('markContinue').textContent = done ? S.done : nextUncheckedTopic() < 0 ? S.unfinished : S.nextGroup;
+  $('practiceAgain').hidden = $('s-opensSheet').hidden = !repeat.length;
+  if (repeat.length) {
+    $('practiceAgain').href = practiceURL(state.g, state.t.filter(p => repeat.includes(p.id)));
+  } else $('practiceAgain').removeAttribute('href');
+}
+
+$('markRows').addEventListener('click', event => {
+  const button = event.target.closest('[data-credit]');
+  if (!button) return;
+  const scores = assessment.sections[assessment.current].scores;
+  const i = +button.closest('.mark-row').dataset.rowIndex, points = +button.dataset.credit;
+  scores[i] = scores[i] === points ? null : points;
+  markedTogether = [];
+  tallyMarks();
+});
+$('markRest').addEventListener('click', () => {
+  const s = assessment.sections[assessment.current];
+  if (markedTogether.length) {
+    for (const i of markedTogether) s.scores[i] = null;
+    markedTogether = [];
+  } else {
+    s.scores.forEach((score, i) => {
+      if (score === null) { markedTogether.push(i); s.scores[i] = s.max; }
+    });
+  }
+  tallyMarks();
+});
+$('markContinue').addEventListener('click', () => {
+  const next = nextUncheckedTopic();
+  if (next >= 0) return markGroup(next);
+  const { sections } = assessment;
+  const first = sections.findIndex(s => s.scores.includes(null));
+  if (first < 0) return $('marker').close();
+  markGroup(first);
+  $('markRows').children[sections[first].scores.indexOf(null)].querySelector('button').focus();
+});
+$('markSheet').addEventListener('change', startMarking);
+$('markTopic').addEventListener('change', () => markGroup($('markTopic').selectedIndex));
+$('markNext').addEventListener('click', () => markGroup(assessment.current + 1));
+$('markPrev').addEventListener('click', () => markGroup(assessment.current - 1));
+$('markGuide').addEventListener('click', () => openGuide(lessonFor($('markTopic').value), null, $('markTopic').value));
+for (const id of ['byHand', 'quickMark']) {
+  $(id).addEventListener('click', () => openMarker(+$('sheets').querySelector('.active').dataset.number));
+}
+$('s-noAI').addEventListener('click', () => {
+  $('checker').close();
+  openMarker(+$('checkSheet').value);
+});
 
 function selectPrompt() {
   $('prompt').focus();
@@ -857,6 +1130,7 @@ $('fresh').addEventListener('click', () => {
   const previous = state.s;
   do state.s = newSeed(); while (state.s === previous);
   for (const pick of state.t) {
+    delete pick.legacyOpen;
     const row = $('topics').querySelector(`[data-id="${pick.id}"] .tn`);
     row.innerHTML = topicCaption(L[state.l], pick);
   }
@@ -919,7 +1193,7 @@ new ResizeObserver(([entry]) => {
   if (width) $('sheets').style.zoom = Math.min(1, width / 794);
 }).observe($('paperWidth'));
 function openWorksheet() {
-  document.querySelector('dialog[open]')?.close();
+  for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
   $('maker').classList.remove('show-preview');
   $('canvas').classList.remove('enlarged');
   $('zoom').setAttribute('aria-pressed', false);
@@ -928,6 +1202,7 @@ function openWorksheet() {
   showAnswers(false);
   paint();
   if (check) {
+    if ($('mobile').offsetWidth) $('mobile').click();
     showAnswers(true);
     openChecker(state.s);
   }

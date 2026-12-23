@@ -112,7 +112,7 @@ with sync_playwright() as playwright, playwright.chromium.launch(channel="chrome
     page.click("#quickCheck")
     assert page.input_value("#checkSheet") == second
     expected = page.input_value("#prompt")
-    assert second in expected and "81." in expected
+    assert second in expected and "81." in expected and "0,50" in expected
     expect(page.locator("#prompt")).to_be_visible()
     page.click("#s-selectText")
     assert page.locator("#prompt").evaluate("p => p.selectionStart === 0 && p.selectionEnd === p.value.length")
@@ -127,6 +127,9 @@ with sync_playwright() as playwright, playwright.chromium.launch(channel="chrome
     assert page.locator(".providers a").evaluate_all("links => links.map(a => a.hostname)") == [
         "chatgpt.com", "claude.ai", "gemini.google.com"]
     page.keyboard.press("Escape")
+    expect(page.locator(".sheet.active.key")).to_be_visible()
+    expect(page.locator("#quickMark")).to_be_visible()
+    page.click("#mobile")
     page.click("[data-set=fractions]")
     page.click("#explain")
     expect(page.locator("#lesson")).to_have_value("pieces")
@@ -146,6 +149,120 @@ with sync_playwright() as playwright, playwright.chromium.launch(channel="chrome
     assert page.locator(".lesson-card .drawing svg").count() == 3
     page.emulate_media(media="screen")
     page.keyboard.press("Escape")
+
+    # Filtering makes bulk edits local to the results. Unchecked items leave the Selected list.
+    page.goto(base + "#l=en&g=5&t=fracbar.n2,fracopen.n3,colmul.n4&n=6&s=12450")
+    page.click("#edit")
+    page.select_option("#areaFilter", "selected")
+    expect(page.locator("#choices .choice:visible")).to_have_count(3)
+    page.uncheck("[data-topic][value=fracbar]")
+    expect(page.locator("[data-topic][value=fracopen]")).to_be_focused()
+    page.select_option("#areaFilter", "frac")
+    page.click("#s-clear")
+    expect(page.locator("[data-topic]:checked")).to_have_count(1)
+    page.fill("#search", "true")
+    expect(page.locator("#choices .choice:visible")).to_have_count(1)
+    page.click("#s-all")
+    page.click("#apply")
+    expect(page.locator(".topic")).to_have_count(2)
+    expect(page.locator("#count-colmul")).to_have_value("4")
+    expect(page.locator("#count-fracproof")).to_have_value("6")
+
+    # Every topic has an illustrated guide. A harder fraction sheet needs unlike denominators.
+    assert page.evaluate("""() => Object.keys(TOPICS).every(id => lessonFor(id))
+        && Object.values(guideLessons).every(g => teachingSources[g.source] && g.diagrams.length === 3
+            && LANGS.every(lang => g[lang].length === 11 && g[lang].every(Boolean)))""")
+    page.goto(base + "#l=en&g=5&t=fracadd.n5&n=5&s=12345&qr=0")
+    page.click('[data-id=fracadd] [data-level="1"]')
+    page.click("[data-id=fracadd] [data-lesson]")
+    expect(page.locator("#lesson")).to_have_value("unlike")
+    assert page.locator("#lesson option").count() == page.evaluate("Object.keys(guideLessons).length + 1")
+    expect(page.locator("#exampleAnswer")).to_be_hidden()
+    page.click(".reveal")
+    expect(page.locator("#exampleAnswer")).to_be_visible()
+    page.click(".reveal")
+    page.click("#s-extra")
+    page.check("#extras [value=strips]")
+    page.emulate_media(media="print")
+    expect(page.locator("#exampleAnswer")).to_be_visible()
+    expect(page.locator(".guide-page:visible")).to_have_count(2)
+    page.emulate_media(media="screen")
+    with page.expect_popup() as opened:
+        page.click("#guidePractice")
+    practice = opened.value
+    expect(practice.locator("#count-fracadd")).to_have_value("3")
+    expect(practice.locator('[data-level="1"]')).to_have_attribute("aria-pressed", "true")
+    assert not practice.locator(".scan").count()
+    practice.close()
+    page.keyboard.press("Escape")
+    page.click("#byHand")
+    step = page.locator('[data-row-index="0"] .calculation')
+    expect(step).to_be_hidden()
+    page.click('[data-row-index="0"] [data-credit="0"]')
+    expect(step).to_be_visible()
+    page.click('[data-row-index="0"] [data-credit="1"]')
+    expect(step).to_be_hidden()
+    page.keyboard.press("Escape")
+
+    # A single answer page pairs with questions on both exercise pages.
+    page.click("[data-set=reasoning]")
+    expect(page.locator(".sheet:not(.key)")).to_have_count(2)
+    expect(page.locator(".sheet.key")).to_have_count(1)
+    page.click("#mobile")
+    page.click("#next")
+    page.click("#answers")
+    expect(page.locator(".key.active .matched")).to_have_attribute("data-item", "4")
+    page.click("#quickMark")
+    expect(page.locator("#markTopic")).to_have_value("fracproof")
+    page.keyboard.press("Escape")
+    page.click("#worksheet")
+    expect(page.locator("#current")).to_have_value("1")
+    page.click("#mobile")
+
+    # Manual checking is per copy and never goes into the link. Partial credit counts.
+    page.goto(base + "#l=en&g=5&t=decopen.n3,fracproof.n3&m=t&c=2&s=99999")
+    page.wait_for_url("**/*&c=2&k=1&s=99999")
+    original = page.url
+    page.click("#mobile")
+    page.click("#answers")
+    page.click("#quickMark")
+    expect(page.locator("#markRows .ans")).to_have_count(3)
+    expect(page.locator("#markNote")).to_contain_text("Other solutions")
+    page.click('[data-row-index="1"] [data-credit="1"]')
+    page.click("#markRest")
+    expect(page.locator("#markStatus")).to_contain_text("Points 5")
+    assert "Mark" not in page.inner_text("#markStatus")
+    page.click("#markRest")
+    expect(page.locator("#markStatus")).to_contain_text("Points 1")
+    page.click("#markRest")
+    page.click("#markContinue")
+    page.click("#markRest")
+    expect(page.locator("#markStatus")).to_contain_text("11/12 · Mark 5.5")
+    with page.expect_popup() as opened:
+        page.click("#practiceAgain")
+    followup = opened.value
+    expect(followup.locator(".topic")).to_have_count(1)
+    expect(followup.locator("#count-decopen")).to_have_value("3")
+    assert "99999" not in followup.url and "s=10000" not in followup.url and "m=p" in followup.url
+    followup.close()
+    page.select_option("#markSheet", "10000")
+    expect(page.locator("#markStatus")).to_contain_text("0/6")
+    expect(page.locator("#practiceAgain")).to_be_hidden()
+    page.select_option("#markSheet", "99999")
+    expect(page.locator("#markStatus")).to_contain_text("11/12")
+    assert page.url == original
+    page.select_option("#markTopic", "decopen")
+    page.click('[data-row-index="1"] [data-credit="1"]')
+    expect(page.locator("#markContinue")).to_have_text("Next unchecked")
+    page.click("#markContinue")
+    expect(page.locator('[data-row-index="1"] [data-credit="0"]')).to_be_focused()
+    page.click("#marker .close")
+    page.click("#fresh")
+    page.click("#quickCheck")
+    page.click("#s-noAI")
+    expect(page.locator("#markStatus")).to_contain_text("0/6")
+    page.click("#marker .close")
+    page.click("#mobile")
 
     # Three exercise pages must never share the third page's reverse with a solution.
     page.goto(base + "#l=en&g=5&t=colmul.n24&n=4&m=t&s=54321")
@@ -197,4 +314,4 @@ with sync_playwright() as playwright, playwright.chromium.launch(channel="chrome
     assert not page.locator(".sheet").count() and page.is_visible("#summary.warning")
     assert all(url.startswith(("file:", "data:")) for url in requests), requests
     assert not errors, errors
-    print("ok: editor, tables, mobile, duplex separation, guide pages, QR and prompt matching, locales and offline requests")
+    print("ok: editor, tables, mobile, duplex, guides, manual scores, follow-up practice, QR and prompt, locales, offline requests")

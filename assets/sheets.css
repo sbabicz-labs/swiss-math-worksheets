@@ -78,6 +78,7 @@
 .kind-story .q { white-space: normal; }
 .kind-story .blank { display: block; height: 24mm; border: 1px solid #bdcad7; border-radius: 1.8mm; margin-top: 2mm; }
 .fraction-set .kind-story .blank { height: 19mm; }
+.reasoning-set .kind-story .blank { height: 42mm; background: radial-gradient(#d1dae4 .25mm, transparent .3mm) center / 5mm 5mm; }
 .kind-story .ans { display: block; margin-top: 1mm; }
 .bar { width: 34mm; vertical-align: middle; }
 .key .bar { width: 25mm; }
@@ -162,6 +163,7 @@
 .method:nth-of-type(2) .drawing { background: #f5f4fc; border-color: #e3def7; }
 .method:nth-of-type(3) .drawing { background: #f4f8fe; border-color: #dce7f4; }
 .drawing svg { display: block; width: 100%; max-width: 340px; margin: auto; font-variant-numeric: tabular-nums; }
+.drawing svg.clock { width: 34mm; height: 34mm; margin: 1mm auto; }
 .drawing svg.metric { width: 72mm; height: auto; max-width: 100%; }
 .method h3 { display: flex; gap: 2.5mm; align-items: center; font-size: 14pt; }
 .method h3 b { display: grid; place-items: center; flex: none; font-size: 11pt; color: #fff; background: #076d65; border-radius: 50%; width: 7mm; height: 7mm; }
@@ -174,6 +176,7 @@
 .calibrate svg { flex: none; }
 .metric { display: block; margin-inline: auto; overflow: visible; }
 .aid h3 { margin: 5mm 0 3mm; font-size: 12pt; }
+.aid .key-note span { margin-left: 5mm; border-left: .3mm solid #95adc6; padding-left: 5mm; }
 .aid .key-note { padding: 3mm; background: #f2f7fc; border-radius: 2mm; font-size: 11pt; }
 .chart p { margin: 4mm 0; }
 .products { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: center; height: 173mm; font-size: 13pt; font-weight: 500; font-variant-numeric: tabular-nums; }

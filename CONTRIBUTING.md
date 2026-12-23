@@ -21,7 +21,8 @@ Tell us the school year and what the child should practise. You can request a wo
 Describe what you did, what you saw and what you expected.
 
 - For a **wrong answer**, copy the link from the online worksheet before you shuffle it. Include the question number and the answer you expected. If you’re working offline, give the grade, language, topic and sheet number instead of a path on your computer.
-- For **unclear wording**, include the language, the words you saw and a suggested correction.
+- For **unclear wording or a diagram**, give the language and the title of the guide or topic. Include the step that was confusing and what would help.
+- For a **marking problem**, tell us whether you used Practice or Test. Give an example using made-up answers and points. Leave out your child’s scores.
 - For **display or printing trouble**, tell us the device and browser if you know them, and whether the problem appears on screen, in the PDF or on paper. Include which print option you chose and whether you printed on both sides.
 
 ## [Suggest a change](https://github.com/sbabicz-labs/swiss-math-worksheets/issues/new?template=suggestion.yml)
