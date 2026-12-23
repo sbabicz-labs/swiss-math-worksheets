@@ -269,8 +269,8 @@ function readHash() {
   state.demo = '';
   if (home) {
     // The samples use the same generator, print menu and links as the editor.
-    const times = q.get('demo') === 'times';
-    state.demo = times ? 'times' : 'fractions';
+    state.demo = ['fractions', 'times'].includes(q.get('demo')) ? q.get('demo') : 'tour';
+    const times = state.demo === 'times';
     q.set('g', times ? '3' : '5');
     q.set('t', times ? 'times.n12' : PRESETS.fractions);
     q.set('s', times ? '27435' : '10682');
@@ -302,7 +302,13 @@ function paintSample(S, url, count, points) {
   $('newTest').href = '#' + new URLSearchParams(parameters());
   $('newPractice').href = '#' + new URLSearchParams({ ...parameters(), m: 'p' });
   $('newPractice').textContent = S.title;
-  $('sampleTopics').setAttribute('aria-label', S.topics);
+  $('sampleTopics').setAttribute('aria-label', S.preview);
+  tour.setAttribute('aria-label', S.tour);
+  for (const id of ['replayTour', 'expandTour', 'seekTour']) {
+    $(id).title = S[id];
+    $(id).setAttribute('aria-label', S[id]);
+  }
+  paintPlayback();
   $('sampleTimes').textContent = S.t.times;
   for (const btn of $('sampleTopics').children) btn.setAttribute('aria-pressed', btn.dataset.demo === state.demo);
   $('sampleTitle').textContent = S.test;
@@ -720,9 +726,43 @@ $('langs').addEventListener('change', () => {
   if (state.demo) history.replaceState(null, '', '#l=' + state.l + '&demo=' + state.demo);
   paint();
 });
+const tour = $('tour');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+function paintPlayback() {
+  const button = $('toggleTour'), S = L[state.l];
+  button.title = tour.paused ? S.play : S.pause;
+  button.setAttribute('aria-label', button.title);
+  button.querySelector('path').setAttribute('d', tour.paused ? 'M6 4v16l13-8z' : 'M6 5h3v14H6zM15 5h3v14h-3z');
+}
+function playTour() {
+  // A browser may require a tap even for muted playback.
+  tour.play().catch(paintPlayback);
+}
+tour.addEventListener('play', paintPlayback);
+tour.addEventListener('pause', paintPlayback);
+tour.addEventListener('timeupdate', () => {
+  $('seekTour').value = tour.currentTime;
+  $('elapsed').textContent = '0:' + String(Math.floor(tour.currentTime)).padStart(2, '0');
+});
+$('seekTour').addEventListener('input', () => { tour.currentTime = $('seekTour').valueAsNumber; });
+$('toggleTour').addEventListener('click', () => tour.paused ? playTour() : tour.pause());
+$('replayTour').addEventListener('click', () => { tour.currentTime = 0; playTour(); });
+tour.addEventListener('click', () => { if (!tour.controls) $('toggleTour').click(); });
+$('expandTour').hidden = !document.fullscreenEnabled && !tour.webkitEnterFullscreen;
+$('expandTour').addEventListener('click', () => {
+  if (document.fullscreenEnabled) tour.requestFullscreen();
+  else tour.webkitEnterFullscreen();
+});
+tour.addEventListener('fullscreenchange', () => { tour.controls = document.fullscreenElement === tour; });
+reducedMotion.addEventListener('change', () => { if (reducedMotion.matches) tour.pause(); });
+
 $('sampleTopics').addEventListener('click', event => {
   const button = event.target.closest('[data-demo]');
-  if (!button || button.getAttribute('aria-pressed') === 'true') return;
+  if (!button) return;
+  if (button.dataset.demo === state.demo) {
+    if (state.demo === 'tour') $('replayTour').click();
+    return;
+  }
   history.replaceState(null, '', '#l=' + state.l + '&demo=' + button.dataset.demo);
   openWorksheet();
 });
@@ -1273,6 +1313,17 @@ function openWorksheet() {
   $('zoom').setAttribute('aria-pressed', false);
   removed = [];
   const check = readHash();
+  const showTour = state.demo === 'tour';
+  $('player').hidden = !showTour;
+  $('samplePages').hidden = $('sampleActions').hidden = showTour;
+  if (showTour) {
+    if (!tour.src) {
+      tour.poster = 'assets/print-and-check.png';
+      tour.src = tour.dataset.src;
+    }
+    if (tour.currentTime) tour.currentTime = 0;
+    if (!reducedMotion.matches) playTour();
+  } else tour.pause();
   showAnswers(false);
   paint();
   if (check) {

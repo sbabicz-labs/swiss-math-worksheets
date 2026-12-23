@@ -476,11 +476,6 @@ dialog h2 { font-size: 23px; }
 #picker form { height: min(760px, 90dvh); }
 #picker footer { margin-top: auto; }
 dialog footer { border-top: 1px solid var(--line); padding-top: 16px; margin-top: 8px; display: flex; justify-content: flex-end; gap: 10px; }
-#tour { margin-top: 12px; flex: none; }
-#tour summary { display: flex; align-items: center; gap: 10px; padding: 10px 12px; min-height: 44px; font-weight: 700; color: #096a5f; background: #edf9f6; border-radius: 10px; }
-#tour summary::before { content: "▶"; font-size: 14px; }
-#tour[open] summary::before { content: "▼"; }
-#tour img { display: block; width: 100%; height: auto; border-radius: 10px; margin-top: 8px; }
 #guide ol { margin-bottom: 0; padding-left: 22px; }
 #guide li { padding: 0 0 12px 6px; }
 #guide li::marker { color: var(--accent); font-weight: 750; }
@@ -535,6 +530,15 @@ dialog footer { border-top: 1px solid var(--line); padding-top: 16px; margin-top
 .start a.secondary:hover { border-color: #94a9be; }
 #welcome svg:not(.bar) { flex: none; width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .demo { container-type: inline-size; }
+#player { margin-top: 24px; border-radius: 18px; background: white; box-shadow: 0 16px 38px -12px #2b537735, 0 0 0 1px #31587a14; }
+#tour { display: block; width: 100%; height: auto; aspect-ratio: 1120 / 660; border-radius: 18px 18px 0 0; cursor: pointer; background: #eff7ff; }
+.playback { display: flex; align-items: center; padding: 4px 9px; font-size: 13px; font-variant-numeric: tabular-nums; font-weight: 650; color: #39516c; }
+.playback button { width: 44px; height: 44px; flex: none; }
+.playback button:hover { background: #eff5fc; }
+#toggleTour { color: #087467; }
+#toggleTour path { fill: currentColor; }
+#seekTour { flex: 1; min-width: 32px; height: 44px; margin: 0 14px 0 4px; accent-color: #087467; cursor: pointer; }
+#sampleTopics [data-demo=tour]::before { content: ""; border: 6px solid transparent; border-left: 10px solid currentColor; border-right: 0; }
 #sampleTopics { margin: auto; width: fit-content; max-width: 100%; background: #d8e9f8; font-weight: 700; border-radius: 14px; }
 #sampleTopics button { flex: auto; color: #39516c; min-height: 42px; padding-inline: 20px; }
 #sampleTopics button:hover { color: var(--ink); }
@@ -645,7 +649,10 @@ dialog footer { border-top: 1px solid var(--line); padding-top: 16px; margin-top
   #welcome .start a, #printDemo, #editDemo { font-size: 14px; }
   #welcome .start a, #printDemo { padding-inline: clamp(8px, 3vw, 12px); gap: 6px; }
   .start a svg { display: none; }
-  #sampleTopics button { font-size: 15px; min-height: 40px; }
+  #sampleTopics button { font-size: 14px; min-height: 40px; padding-inline: clamp(8px, 3vw, 16px); gap: 5px; }
+  #player { margin-top: 16px; }
+  .playback { padding: 1px 4px; font-size: 12px; }
+  #seekTour { margin-inline: 0 8px; }
   .sample-actions { justify-content: space-evenly; }
   .sample-page { font-size: 3.95cqw; }
   .sample-page .bar { width: 4.7em; }
@@ -689,6 +696,32 @@ dialog footer { border-top: 1px solid var(--line); padding-top: 16px; margin-top
   #fresh { min-height: 38px; padding-inline: 10px; }
   #fresh span { display: none; }
   .quick button { font-size: 13px; }
+}
+/* Keep playback controls in view on short screens. */
+@media screen and (max-width: 900px) and (max-height: 850px) {
+  #welcome .wrap { padding-top: 18px; gap: 18px; }
+  .pitch h1 { font-size: clamp(32px, 8.6vw, 48px); margin-block: 8px; }
+  .start { margin-top: 14px; }
+  #player { margin-top: 14px; }
+}
+@media screen and (max-width: 900px) and (max-height: 720px) {
+  #welcome .wrap { padding-top: 12px; gap: 12px; }
+  .pitch { display: contents; }
+  .pitch h1, .start { margin-block: 0; }
+  .pitch p { grid-row: 5; }
+  .start { width: 100%; }
+}
+@media screen and (min-width: 560px) and (max-width: 900px) and (max-height: 640px) {
+  #welcome .wrap { width: 94%; grid-template-columns: 1fr 1.1fr; align-items: start; }
+  .pitch { display: block; }
+  .pitch h1 { font-size: 4.4vw; margin-block: 10px; }
+  .pitch p { font-size: 15px; }
+  .start { margin-top: 12px; flex-wrap: nowrap; align-items: stretch; }
+  #welcome .start a { font-size: 14px; padding: 9px; }
+  .start a svg { display: none; }
+  #sampleTopics button { font-size: 14px; padding-inline: 8px; gap: 4px; min-height: 36px; }
+  #player { margin: 8px auto 0; width: min(100%, max(248px, (100svh - 176px) * 1120 / 660)); }
+  .playback { padding: 1px 4px; }
 }
 @media screen and (max-width: 380px) {
   :root { --pad: 12px; }

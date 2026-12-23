@@ -12,6 +12,7 @@ with sync_playwright() as playwright, playwright.chromium.launch(channel="chrome
     page.goto(base + "#l=en&g=3&s=12345")
     page.evaluate("document.fonts.ready")
 
+    assert not any("print-and-check" in url for url in requests)
     # Difficulty and counts are always one tap away, and inherited counts work with arrow keys.
     times = page.locator("[data-id=times]")
     expect(times.locator("[data-level]:visible")).to_have_count(3)
@@ -80,14 +81,21 @@ with sync_playwright() as playwright, playwright.chromium.launch(channel="chrome
     expect(page.locator("html")).to_have_attribute("lang", "fr")
     expect(page.locator("#welcome")).to_be_visible()
     expect(page.locator("#maker")).to_be_hidden()
-    page.click("#help")
-    assert not any("print-and-check.gif" in url for url in requests)
-    page.click("#s-tour")
-    page.locator("#tour img").evaluate("image => image.decode()")
-    expect(page.locator("#tour img")).to_be_visible()
-    page.keyboard.press("Escape")
+    # The full walkthrough plays on arrival without opening Help.
+    tour = page.locator("#welcome video")
+    expect(tour).to_be_visible()
+    page.wait_for_function("tour => !tour.paused && tour.currentTime > 0", arg=tour.element_handle())
+    assert tour.evaluate("v => v.muted && v.playsInline && v.loop && v.duration > 18")
+    page.click("#toggleTour")
+    assert tour.evaluate("v => v.paused")
+    page.locator("#seekTour").fill("12")
+    page.click("#replayTour")
+    page.wait_for_function("v => !v.paused && v.currentTime < 2", arg=tour.element_handle())
     for topic, count in (("fractions", 29), ("times", 12)):
         page.click(f"[data-demo={topic}]")
+        expect(tour).to_be_hidden()
+        assert tour.evaluate("v => v.paused")
+        expect(page.locator("#printDemo")).to_be_visible()
         expect(page.locator(".sheet:not(.key) .p")).to_have_count(count)
         for sample, side in (("sampleTasks", ":not(.key)"), ("sampleKey", ".key")):
             rows = page.locator(f"#{sample} .q").all_text_contents()
@@ -369,15 +377,21 @@ with sync_playwright() as playwright, playwright.chromium.launch(channel="chrome
     # Use the first supported browser language. A link's explicit choice takes priority.
     page.emulate_media(media="screen")
     page.add_init_script("Object.defineProperty(navigator, 'languages', {value:['pl-PL', 'it-CH', 'fr-CH']})")
+    page.emulate_media(reduced_motion="reduce")
     page.goto(base + "?test=locale")
     expect(page.locator("html")).to_have_attribute("lang", "it")
+    expect(tour).to_be_visible()
+    assert tour.evaluate("v => v.paused && v.poster.endsWith('print-and-check.png')")
+    page.click("#toggleTour")
+    page.wait_for_function("v => v.currentTime > 0", arg=tour.element_handle())
     page.goto(base + "#l=de&g=5&t=constructor,fracopen,%3Cimg%3E&s=12345")
     expect(page.locator("html")).to_have_attribute("lang", "de")
     assert page.locator(".topic").count() == 1
-    assert page.locator("img").evaluate_all("images => images.map(i => i.getAttribute('src'))") == ["assets/print-and-check.gif"]
+    assert not page.locator("img").count()
+    assert tour.evaluate("v => v.paused")
     page.goto(base + "#l=en&g=5&n=30&c=10&t=decplace,decforms,decseq,decsum,decfrac,decline,fracopen,fracstory")
     expect(page.locator("#print")).to_be_disabled()
     assert not page.locator(".sheet").count() and page.is_visible("#summary.warning")
     assert all(url.startswith(("file:", "data:")) for url in requests), requests
     assert not errors, errors
-    print("ok: homepage samples and print, editor, solved examples, tables, mobile, duplex, guides, manual scores, follow-up practice, QR and prompt, locales, offline requests")
+    print("ok: homepage walkthrough, samples and print, editor, solved examples, tables, mobile, duplex, guides, manual scores, follow-up practice, QR and prompt, locales, offline requests")

@@ -17,7 +17,7 @@ This project is **open source**. [Review the code](https://github.com/sbabicz-la
 
 ## Your first worksheet
 
-On the homepage, try **Fractions** or **[Times tables](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=en&demo=times)**. Choose **Print / PDF** to print the sample straight away or **Edit sample** to keep the same questions and make changes.
+The homepage plays a 19-second demo. Choose **[Fractions](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=en&demo=fractions)** or **[Times tables](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=en&demo=times)** to try a sample. Select **Print / PDF** to print it or **Edit sample** to make changes.
 
 1. **Make a fresh set.** Choose **Create a test** for a score and marking scale, or **Create a worksheet** for practice. Choose your child’s grade and use **Edit topics** to pick what to practise.
 2. **Adjust the worksheet.** Choose **Easy**, **Medium** or **Hard** on each topic. Tap **−** or **+** to change the number of problems, or type a number. Tap the bin to remove a topic. **Undo** restores it with its settings.
