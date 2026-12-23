@@ -1,12 +1,15 @@
 """Optional browser check. Run python3 test-ui.py with Playwright and Chrome installed."""
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 with sync_playwright() as playwright, playwright.chromium.launch(channel="chrome") as browser:
     page = browser.new_page(locale="en-CH")
-    errors = []
+    page.set_default_timeout(5000)
+    errors, requests = [], []
+    page.on("request", lambda request: requests.append(request.url))
     page.on("pageerror", lambda error: errors.append(str(error)))
-    page.goto(Path(__file__).with_name("index.html").resolve().as_uri() + "#l=en&g=3&s=12345")
+    base = Path(__file__).with_name("index.html").resolve().as_uri()
+    page.goto(base + "#l=en&g=3&s=12345")
     page.evaluate("document.fonts.ready")
 
     original = page.url
@@ -42,14 +45,94 @@ with sync_playwright() as playwright, playwright.chromium.launch(channel="chrome
     page.uncheck("#k")
     assert not page.is_visible("#answers") and not page.locator(".key").count()
 
-    # The print area is A4 minus the margins declared in @page, at 96 CSS pixels per inch.
+    # A removed topic, including its own settings, comes back in the original position.
+    page.check("#k")
+    page.locator("[data-id=times] [data-remove]").click()
+    assert page.is_disabled("#print") and page.is_visible("#undo")
+    page.click("#undo")
+    assert page.url == saved and page.locator(".sheet:not(.key) .q").all_inner_texts() == problems
+    page.click("#home")
+    expect(page.locator('[data-g="3"]')).to_have_attribute("aria-pressed", "true")
+    expect(page.locator(".topic")).to_have_count(4)
+    expect(page.locator("html")).to_have_attribute("lang", "fr")
+
+    page.click('[data-g="5"]')
+    page.click('[data-set="decimals"]')
+    original_test = page.url
+    page.locator("[data-remove]").first.click()
+    page.locator("[data-remove]").first.click()
+    page.click("#undo")
+    page.click("#undo")
+    assert page.url == original_test and "100 points" in page.inner_text("#summary").lower()
+    assert page.locator(".sheet:not(.key)").count() == 4 and page.locator(".key").count() == 2
+    assert page.locator(".sheet:not(.key) .p").count() == 81
+    assert page.locator(".sheet:not(.key) .scan").count() == 0
+    assert page.locator(".key .scan").count() == 1
+    page.uncheck("#qr")
+    assert not page.locator(".scan").count()
+    page.check("#qr")
+    page.fill("#c", "2")
+    assert page.locator(".scan").count() == 2
+    page.click("#mobile")
+    page.click("#zoom")
+    assert page.locator("#canvas").evaluate("el => el.scrollWidth > el.clientWidth")
+    page.click("#zoom")
+    for _ in range(4):
+        page.click("#next")
+    second = page.locator(".sheet.active").get_attribute("data-number")
+    page.click("#answers")
+    assert page.locator(".sheet.active").get_attribute("data-number") == second
+    answers = page.locator(f'.key[data-number="{second}"] .ans').all_text_contents()
+    link = page.locator(".scan a").last.get_attribute("href")
+    assert link.startswith("https://sbabicz.github.io/swiss-math-worksheets/#") and "check=1" in link
+    page.click("#quickCheck")
+    assert page.input_value("#checkSheet") == second
+    expected = page.input_value("#prompt")
+    assert second in expected and "81." in expected
+    page.keyboard.press("Escape")
+    page.goto(base + "#" + link.split("#")[1])
+    expect(page.locator("#checker")).to_be_visible()
+    assert page.input_value("#prompt") == expected and page.locator(".key .ans").all_text_contents() == answers
+    assert not page.locator('input[type="file"]').count()
+    assert page.locator(".providers a").evaluate_all("links => links.map(a => a.hostname)") == [
+        "chatgpt.com", "claude.ai", "gemini.google.com"]
+    page.keyboard.press("Escape")
+    page.click("[data-set=fractions]")
+    page.click("#explain")
+    expect(page.locator("#lesson")).to_have_value("pieces")
     page.emulate_media(media="print")
-    page.set_viewport_size({"width": 680, "height": 1024})
+    assert not page.locator(".sheet:visible").count()
+    assert page.locator(".lesson-card .method:visible").count() == 3
+    assert page.locator(".lesson-card .drawing svg").count() == 3
+    page.emulate_media(media="screen")
+    page.keyboard.press("Escape")
+
+    # A4 includes its margins. Verify the contents fit above the page numbers.
+    page.emulate_media(media="print")
+    page.set_viewport_size({"width": 794, "height": 1123})
     for language in ("en", "de", "fr", "it"):
         for grade in range(1, 7):
-            page.goto(original.split("#")[0] + f"#l={language}&g={grade}&s=12345")
-            page.wait_for_function("location.hash.includes('&k=1&')")
-            heights = page.locator(".sheet:visible").evaluate_all("sheets => sheets.map(s => s.offsetHeight)")
-            assert len(heights) == 2 and max(heights) <= 1024, (language, grade, heights)
+            page.goto(base + f"#l={language}&g={grade}&s=12345")
+            expect(page.locator("html")).to_have_attribute("lang", language)
+            expect(page.locator(f'.sheet.g{grade}:visible')).to_have_count(2)
+            assert page.locator(".sheet:visible").evaluate_all("""pages => pages.every(s => {
+                const paper = s.querySelector('.paper'), folio = s.querySelector('.folio')
+                return paper.lastElementChild.getBoundingClientRect().bottom <= paper.getBoundingClientRect().bottom
+                    && paper.getBoundingClientRect().bottom < folio.getBoundingClientRect().top
+                    && folio.textContent.includes('12345')
+            })"""), (language, grade)
+
+    # Use the first supported browser language. A link's explicit choice takes priority.
+    page.emulate_media(media="screen")
+    page.add_init_script("Object.defineProperty(navigator, 'languages', {value:['pl-PL', 'it-CH', 'fr-CH']})")
+    page.goto(base + "?test=locale")
+    expect(page.locator("html")).to_have_attribute("lang", "it")
+    page.goto(base + "#l=de&g=5&t=constructor,fracopen,%3Cimg%3E&s=12345")
+    expect(page.locator("html")).to_have_attribute("lang", "de")
+    assert page.locator(".topic").count() == 1 and not page.locator("img").count()
+    page.goto(base + "#l=en&g=5&n=30&c=10&t=decplace,decforms,decseq,decsum,decfrac,decline,fracopen,fracstory")
+    expect(page.locator("#print")).to_be_disabled()
+    assert not page.locator(".sheet").count() and page.is_visible("#summary.warning")
+    assert all(url.startswith(("file:", "data:")) for url in requests), requests
     assert not errors, errors
-    print("ok: topic selection, saved worksheet, phone preview and A4 defaults")
+    print("ok: editor, mobile, numbered print pages, parent guides, QR matching, locales and offline requests")

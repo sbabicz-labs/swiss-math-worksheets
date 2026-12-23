@@ -17,7 +17,7 @@ body:
     id: idea
     attributes:
       label: What would you like to practise?
-      description: Tell us the topic and what the child should be able to do.
+      description: Tell us what the child should be able to do. You can ask for exercises, an open question or a visual guide.
       placeholder: Work out the change from a 5-franc coin when buying one item.
     validations:
       required: true

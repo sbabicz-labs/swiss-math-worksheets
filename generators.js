@@ -57,6 +57,15 @@
     return n > d ? F.frac(n, d) + ' = ' + F.mixed(Math.floor(n / d), n % d, d) : F.frac(n, d);
   }
 
+  // Deal each story setting once before reusing one with fresh numbers.
+  function story(R, options, choices) {
+    if (!options.order) {
+      const indices = choices.map((_, i) => i);
+      options.order = choices.map(() => indices.splice(R.int(0, indices.length - 1), 1)[0]);
+    }
+    return choices[options.order[options.index % choices.length]]();
+  }
+
   const colRange = g => [[100, 899], [1000, 99999], [100000, 899999]][g - 3];
 
   const UNITS = [   // big unit, small unit, factor, first grade
@@ -262,6 +271,86 @@
       return P(`${n} → ${list.map(() => '{?}').join(F.gap)}`, ...list);
     } },
 
+    // Integer thousandths keep even the smallest steps exact.
+    decplace: { g: [5, 6], cols: 2, kind: 'digits', make(g, R, F) {
+      const power = R.pick([-3, -3, -2, -2, -1, -1, 0, 1, 2]);
+      const width = [-3, -2, 0, 1].includes(power) && R.chance(.35) ? 2 : 1;
+      const marked = width === 2 ? R.int(10, 99) : R.int(1, 9);
+      const step = 10 ** (power + 3);
+      const prefix = R.int(0, 10 ** (R.int(Math.max(1, power + width), 3) - power - width) - 1);
+      const value = (prefix * 10 ** width + marked) * step + R.int(0, step - 1);
+      const digits = Math.max(-power, R.int(1, 3));
+      const text = F.n(Math.floor(value / 10 ** (3 - digits)) / 10 ** digits, digits);
+      const end = text.length - digits - power - (power >= 0 ? 1 : 0);
+      return P(F.underline(text.slice(0, end - width), text.slice(end - width, end), text.slice(end)) + '  {?}', F.place(marked, power));
+    } },
+
+    decforms: { g: [5, 6], cols: 1, kind: 'forms', points: 2, make(g, R, F, o) {
+      const powers = new Set([R.int(-3, -1), R.int(0, 3)]);
+      const count = R.int(3, 4);
+      while (powers.size < count) powers.add(R.int(-3, 3));
+      let total = 0;
+      const words = [], terms = [];
+      for (const power of [...powers].sort((a, b) => b - a)) {
+        const digit = R.int(1, 9), term = digit * 10 ** (power + 3);
+        total += term;
+        words.push(F.place(digit, power));
+        terms.push(F.n(term / 1000));
+      }
+      const forms = [F.n(total / 1000), words.join(', '), terms.join(' + ')];
+      const shown = o.index % 3;
+      return P(F.cells(forms.map((form, i) => i === shown ? form : '{?}')), ...forms.filter((_, i) => i !== shown));
+    } },
+
+    decseq: { g: [5, 6], cols: 1, kind: 'sequence', make(g, R, F) {
+      const step = R.pick([1, 2, 4, 5, 10, 20, 25, 50, 60]);
+      const start = R.int(0, 750);
+      const terms = Array.from({ length: 6 }, (_, i) => F.n((start + i * step) / 100));
+      if (R.chance(.5)) terms.reverse();
+      const first = R.int(0, 4), shown = i => i === first || i === first + 1;
+      return P(F.cells(terms.map((term, i) => shown(i) ? term : '{?}')), ...terms.filter((_, i) => !shown(i)));
+    } },
+
+    decfrac: { g: [5, 6], cols: 3, kind: 'convert', make(g, R, F, o) {
+      const d = R.pick([10, 100, 1000]);
+      const n = R.int(0, d / 10 * (R.chance(.3) ? 4 : 1) - 1) * 10 + R.int(1, 9);
+      const decimal = F.n(n / d), fraction = F.frac(n, d);
+      const task = o.index % 2 ? eq(fraction, decimal) : eq(decimal, fraction);
+      task.key = decimal; // A reverse conversion would give away the answer.
+      return task;
+    } },
+
+    decsum: { g: [5, 6], cols: 2, make(g, R, F) {
+      const scale = R.pick([1, 10, 100]);
+      const a = R.int(1, 399) * 100, b = R.int(1, 999) * scale;
+      if (a === b || R.chance(.5)) return eq(`${F.n(a / 1000)} + ${F.n(b / 1000)}`, F.n((a + b) / 1000));
+      return eq(`${F.n(Math.max(a, b) / 1000)} ${F.minus} ${F.n(Math.min(a, b) / 1000)}`, F.n(Math.abs(a - b) / 1000));
+    } },
+
+    decline: { g: [5, 6], cols: 1, kind: 'line', points: 6, make(g, R, F, o) {
+      const step = o.index % 3 === 2 ? 1 : 10;
+      const start = R.int(0, 85) * step * 10;
+      const at = tick => F.n((start + tick * step) / 1000);
+      const labels = R.pick([[0, 10, 20], [0, 100], [30, 60], [50, 90]]).map(t => [t, at(t)]);
+      const ticks = [4, 21, 38, 55, 72, 89].map(t => {
+        const x = t + R.int(0, 6);
+        return labels.some(([tick]) => tick === x) ? x - 1 : x;
+      });
+      return P(F.line(labels, ticks), ...ticks.map(at));
+    } },
+
+    decstory: { g: [5, 6], cols: 1, kind: 'story', points: 2, make(g, R, F, o) {
+      const a = R.int(15, 95), b = R.int(1, 145), n = R.int(2, 9);
+      const x = F.n(a / 10), y = F.n(b / 100);
+      const difference = `${x} ${F.minus} ${y} = ${F.n((10 * a - b) / 100)}`;
+      return story(R, o, [
+        () => P(F.story('trail', x, y), difference + ' km'),
+        () => P(F.story('bottles', n, y), `${n} ${F.mul} ${y} = ${F.n(n * b / 100)} l`),
+        () => P(F.story('race', x, y), `${x} + ${y} = ${F.n((10 * a + b) / 100)} km`),
+        () => P(F.story('ribbon', x, y), difference + ' m'),
+      ]);
+    } },
+
     decadd: { g: [5, 6], cols: 3, kind: 'col', make(g, R, F) {
       const D = g === 5 ? R.int(1, 2) : R.int(2, 3), scale = 10 ** D, max = (g === 5 ? 100 : 1000) * scale - 1;
       const plus = R.chance(0.5);
@@ -271,8 +360,16 @@
       return P(F.col(F.n(a / scale, D), F.n(b / scale, D), plus ? '+' : F.minus), F.n((plus ? a + b : a - b) / scale, D));
     } },
 
-    dec10: { g: [5, 6], cols: 2, make(g, R, F) {
-      const scale = 10 ** R.int(1, g === 5 ? 2 : 3), k = R.int(1, 9999), m = R.pick([10, 100, 1000]);
+    dec10: { g: [5, 6], cols: 2, make(g, R, F, o) {
+      if (g === 5) {
+        const factor = R.pick([10, 100, 1000]);
+        const divisor = 10 ** R.int(1, o.index % 2 ? 2 : 3);
+        const amount = R.pick([R.int(1, 9), R.int(11, 999), R.int(1001, 3999)]);
+        return o.index % 2
+          ? eq(`${F.n(amount / divisor)} ${F.div} ${F.n(factor)}`, F.n(amount / (divisor * factor)))
+          : eq(`${F.n(factor)} ${F.mul} ${F.n(amount / divisor)}`, F.n(amount * factor / divisor));
+      }
+      const scale = 10 ** R.int(1, 3), k = R.int(1, 9999), m = R.pick([10, 100, 1000]);
       return R.chance(0.5)
         ? eq(`${F.n(k / scale)} ${F.mul} ${F.n(m)}`, F.n(k * m / scale))
         : eq(`${F.n(k / scale)} ${F.div} ${F.n(m)}`, F.n(k / (scale * m)));
@@ -284,6 +381,36 @@
         () => { const a = R.int(2, 99), b = R.int(2, 9); return eq(`${F.n(a / 10)} ${F.mul} ${F.n(b / 10)}`, F.n(a * b / 100)); },
         () => { const scale = R.pick([10, 100]), q = R.int(11, 999), d = R.int(2, 9); return eq(`${F.n(q * d / scale)} ${F.div} ${d}`, F.n(q / scale)); },
       ])();
+    } },
+
+    fracbar: { g: [5, 6], cols: 2, kind: 'bar', make(g, R, F) {
+      const d = R.int(3, 12), n = proper(d, R);
+      return eq(F.bar(n, d), F.frac(n, d));
+    } },
+
+    fracstory: { g: [5, 6], cols: 1, kind: 'story', points: 2, make(g, R, F, o) {
+      const d = R.pick([3, 4, 5, 6, 8, 10]), n = proper(d, R);
+      const unit = R.int(2, 12), whole = d * unit, share = n * unit, part = F.frac(n, d);
+      const portion = `${whole} ${F.div} ${d} ${F.mul} ${n}`;
+      const left = `${whole} ${F.minus} (${portion}) = ${whole - share}`;
+      return story(R, o, [
+        () => P(F.story('seats', whole, part), left),
+        () => P(F.story('fruit', whole, part), `${portion} = ${share}`),
+        () => P(F.story('cards', share, part), `${share} ${F.div} ${n} ${F.mul} ${d} = ${whole}`),
+        () => P(F.story('walk', whole, part), left + ' km'),
+        () => P(F.story('books', share, whole), `${F.frac(share, whole)} = ${fracAnswer(n, d, F)}`),
+      ]);
+    } },
+
+    fracopen: { g: [5, 6], cols: 1, kind: 'story', points: 2, make(g, R, F, o) {
+      const d = R.int(4, 12), n = R.int(2, d - 1), part = F.frac(n, d);
+      const f = R.int(2, 4);
+      return story(R, o, [
+        () => P(F.story('equivalent', part), F.frac(n * f, d * f) + ' = ' + F.frac(n * (f + 1), d * (f + 1))),
+        () => P(F.story('sum', part), F.frac(1, d) + ' + ' + F.frac(n - 1, d) + ' = ' + part),
+        () => P(F.story('between', F.frac(n - 1, d), part), `${F.frac(n - 1, d)} < ${F.frac(2 * n - 1, 2 * d)} < ${part}`),
+        () => P(F.story('groups', part), F.frac(n, d) + ' ' + F.of + ' ' + (d * f) + ' = ' + (n * f)),
+      ]);
     } },
 
     fracsimp: { g: [5, 6], cols: 3, make(g, R, F) {
@@ -458,6 +585,11 @@
     6: ['order', 'decmul', 'fracadd', 'percent'],
   };
 
+  const PRESETS = {
+    decimals: 'decplace.n10,decforms.n4,decseq.n8,dec10.n16,decfrac.n24,decsum.n16,decline.n3',
+    fractions: 'fracbar.n4,fracsimp.n6,fraccmp.n6,fracadd.n4,fracof.n4,fracstory.n2,fracopen.n3',
+  };
+
   const topicsFor = g => Object.keys(TOPICS).filter(id => TOPICS[id].g.includes(g));
 
   // How the topics are grouped for the parent, and the order they take on the sheet.
@@ -465,7 +597,8 @@
     num: ['compare', 'seq', 'neighbours', 'place', 'round', 'divisors'],
     mental: ['add', 'sub', 'bonds', 'missing', 'chain', 'double', 'times', 'divide', 'divrem', 'tens', 'mul10', 'order'],
     written: ['coladd', 'colsub', 'colmul', 'coldiv'],
-    frac: ['decadd', 'dec10', 'decmul', 'fracsimp', 'fraccmp', 'mixed', 'fracadd', 'fracof', 'fracdec', 'percent', 'pctof'],
+    dec: ['decplace', 'decforms', 'decseq', 'decadd', 'dec10', 'decfrac', 'decsum', 'decline', 'decstory', 'decmul'],
+    frac: ['fracbar', 'fracsimp', 'fraccmp', 'mixed', 'fracadd', 'fracof', 'fracstory', 'fracopen', 'fracdec', 'percent', 'pctof'],
     measure: ['units', 'money', 'clock', 'duration', 'prop', 'mean'],
     geo: ['rect', 'cuboid'],
   };
@@ -549,17 +682,19 @@
       // ponytail: retries keep a section free of repeats until a small topic runs dry
       // (one times table has 20 tasks); after that it repeats instead of looping forever.
       for (let tries = 0; problems.length < want; tries++) {
+        options.index = problems.length;
         const p = topic.make(grade, R, F, options);
-        if (seen.has(p.q) && tries < want * 20) continue;
-        seen.add(p.q);
+        const key = p.key || p.q;
+        if (seen.has(key) && tries < want * 20) continue;
+        seen.add(key);
         problems.push(p);
       }
       return {
         id: o.id, kind: topic.kind || '', cols: typeof topic.cols === 'function' ? topic.cols(grade) : topic.cols,
-        grade, rows: pick.rows, points: topic.kind === 'work' ? 2 : 1, problems,
+        grade, rows: pick.rows, points: topic.points || (topic.kind === 'work' ? 2 : 1), problems,
       };
     });
   }
 
-  return { TOPICS, DEFAULTS, AREAS, topicsFor, offer, normalize, formatPicks, parsePicks, mark, markScale, sheet };
+  return { TOPICS, DEFAULTS, PRESETS, AREAS, topicsFor, offer, normalize, formatPicks, parsePicks, mark, markScale, sheet };
 });

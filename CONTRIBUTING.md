@@ -10,7 +10,7 @@ Parents and teachers can suggest exercises and report mistakes in English, Deuts
 
 ## [Request a topic or exercise](https://github.com/sbabicz/swiss-math-worksheets/issues/new?template=content.yml)
 
-Tell us the school year and what the child should practise. A sample question and answer in your own words help us understand the level. If the wording matters, include the language.
+Tell us the school year and what the child should practise. You can request a worksheet topic, an open question or a visual guide. A sample question and answer in your own words help us understand the level. If the wording matters, include the language.
 
 > **Grade 2 — Giving change in Swiss francs**
 >

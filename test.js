@@ -3,7 +3,7 @@
 // arithmetic, the printed answer is re-derived by evaluating the printed task, so a wrong
 // answer key cannot pass. Then the parts a parent steers: selection, links, points, marks.
 const assert = require('assert');
-const { TOPICS, DEFAULTS, AREAS, topicsFor, offer, normalize, formatPicks, parsePicks, mark, markScale, sheet } = require('./generators.js');
+const { TOPICS, DEFAULTS, PRESETS, AREAS, topicsFor, offer, normalize, formatPicks, parsePicks, mark, markScale, sheet } = require('./generators.js');
 
 // Formatters that print JavaScript expressions instead of HTML.
 const F = {
@@ -18,6 +18,12 @@ const F = {
   col: (a, b, op) => `${a} ${op} ${b} = {?}`,
   round: (n, k) => `${n} ~ ${10 ** k}:`,
   clock: (h, m) => `[${h}:${m}] `,
+  cells: items => items.join(' | '),
+  underline: (before, digits, after) => `${before}[${digits}]${after}`,
+  place: (digit, exponent) => `${digit}e${exponent}`,
+  line: (labels, ticks) => JSON.stringify([labels, ticks]) + ' {?}'.repeat(ticks.length),
+  bar: (n, d) => `(${n}/${d})`,
+  story: (name, ...args) => [name, ...args, '{?}'].join(' '),
   shape: (sides, unit) => `[${sides.join(' x ')} ${unit}] `,
 };
 const value = text => Function(`"use strict"; return (${text});`)();
@@ -26,7 +32,7 @@ const gcd = (a, b) => (b ? gcd(b, a % b) : a);
 
 const EQUATIONS = ['add', 'sub', 'bonds', 'missing', 'double', 'times', 'divide', 'tens', 'coladd', 'colsub',
   'colmul', 'coldiv', 'order', 'decadd', 'dec10', 'decmul', 'fracsimp', 'fracadd', 'fracof', 'fracdec', 'percent',
-  'chain', 'place', 'mul10', 'mixed', 'pctof'];
+  'chain', 'place', 'mul10', 'mixed', 'pctof', 'decfrac', 'decsum', 'fracbar'];
 
 // Is this task right, going only by what is printed?
 function checkProblem(id, q, a, where) {
@@ -37,6 +43,47 @@ function checkProblem(id, q, a, where) {
   if (EQUATIONS.includes(id)) {
     const sides = filled.split(' = ').map(value);
     assert(sides.length >= 2 && sides.every(s => near(s, sides[0])), where);
+  }
+  if (id === 'decplace') {
+    const [, before, marked] = q.match(/^([\d.]*)\[(\d+)\]/);
+    const end = before.length + marked.length;
+    const dot = q.indexOf('.') - (before.includes('.') ? 0 : 2);
+    assert.strictEqual(a[0], marked + 'e' + (dot - end + (dot < end ? 1 : 0)), where);
+  }
+  if (id === 'decforms') {
+    const [num, words, sum] = filled.split(F.br);
+    assert(near(+num, words.split(', ').reduce((total, term) => total + Number(term), 0)) && near(+num, value(sum)), where);
+  }
+  if (id === 'decseq') {
+    const terms = filled.split(F.br).map(Number), step = terms[1] - terms[0];
+    assert(a.length === 4 && step && terms.every((t, j) => t >= 0 && near(t, terms[0] + step * j)), where);
+  }
+  if (id === 'decline') {
+    const [labels, ticks] = JSON.parse(q.split(' ')[0]), [[x, left], [y, right]] = labels;
+    const step = (right - left) / (y - x);
+    assert(a.length === 6 && ticks.every((t, j) => t >= 0 && t <= 100 && (!j || ticks[j - 1] < t)
+      && !labels.some(([tick]) => t === tick) && near(+a[j], +left + (t - x) * step)), where);
+  }
+  if (['decstory', 'fracstory', 'fracopen'].includes(id)) {
+    const [name, ...given] = q.split(' ').slice(0, -1), [x, y] = given.map(value);
+    const answer = a[0];
+    if (name === 'equivalent') {
+      const examples = answer.split(' = ');
+      assert(examples[0] !== examples[1] && examples.every(e => near(value(e), x)), where);
+    } else if (name === 'sum') {
+      assert(answer.split(' = ').every(e => near(value(e), x)), where);
+    } else if (name === 'between') {
+      const [lo, mid, hi] = answer.split(' < ').map(value);
+      assert(lo === x && x < mid && mid < y && hi === y, where);
+    } else if (name === 'groups') {
+      assert(answer.startsWith(given[0]) && answer.split(' = ').map(value).every(v => v > 0 && Number.isInteger(v)), where);
+      assert(near(...answer.split(' = ').map(value)), where);
+    } else {
+      const result = { trail: x - y, bottles: x * y, race: x + y, ribbon: x - y, seats: x * (1 - y),
+        fruit: x * y, cards: x / y, walk: x * (1 - y), books: x / y }[name];
+      const solution = answer.replace(/ (km|m|l)$/, '').split(' = ').map(value);
+      assert(result > 0 && solution.length === 2 && solution.every(v => near(result, v)), where);
+    }
   }
   if (id === 'compare' || id === 'fraccmp') {
     assert.strictEqual(value(q.replace('{?}', a[0] === '=' ? '===' : a[0])), true, where);
@@ -113,7 +160,7 @@ for (let g = 1; g <= 6; g++) {
         assert.strictEqual(section.grade, wanted, `grade ${g} ${section.id} level ${level}: wrong numbers`);
         assert(TOPICS[section.id].g.includes(section.grade), `grade ${g} ${section.id}: made with a grade that does not teach it`);
         assert(section.cols >= 1 && section.problems.length === 12, `grade ${g} ${section.id}: bad section`);
-        assert.strictEqual(section.points, section.kind === 'work' ? 2 : 1);
+        assert.strictEqual(section.points, section.id === 'decline' ? 6 : ['work', 'forms', 'story'].includes(section.kind) ? 2 : 1);
         for (const { q, a } of section.problems) {
           checkProblem(section.id, q, a, `grade ${g} (numbers of grade ${section.grade}) ${section.id}: ${q}  ->  ${a.join(' ; ')}`);
           checked++;
@@ -121,6 +168,24 @@ for (let g = 1; g <= 6; g++) {
       });
     }
   }
+}
+
+const decimalTest = sheet(5, parsePicks(PRESETS.decimals, 5), 2, 12345, F);
+assert.strictEqual(decimalTest.reduce((sum, s) => sum + s.points * s.problems.length, 0), 100);
+for (const id of ['fracopen', 'fracstory', 'decstory', 'decline', 'decforms', 'decplace', 'decfrac']) {
+  const batches = new Set();
+  for (let seed = 10000; seed < 10100; seed++) {
+    const problems = sheet(5, [id], 40, seed, F)[0].problems;
+    const tasks = problems.map(p => id === 'decfrac' ? value(p.q.split(' = ')[0]) : p.q);
+    assert.strictEqual(new Set(tasks).size, 40, id);
+    batches.add(tasks.join(' '));
+  }
+  assert.strictEqual(batches.size, 100, id);
+}
+
+for (const [id, length] of [['fracstory', 5], ['fracopen', 4], ['decstory', 4]]) {
+  const questions = sheet(5, [id], length, 12345, F)[0].problems;
+  assert.strictEqual(new Set(questions.map(p => p.q.split(' ')[0])).size, length, id + ' repeats a scenario');
 }
 
 // Every topic sits in exactly one area.
