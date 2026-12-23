@@ -476,6 +476,11 @@ dialog h2 { font-size: 23px; }
 #picker form { height: min(760px, 90dvh); }
 #picker footer { margin-top: auto; }
 dialog footer { border-top: 1px solid var(--line); padding-top: 16px; margin-top: 8px; display: flex; justify-content: flex-end; gap: 10px; }
+#tour { margin-top: 12px; flex: none; }
+#tour summary { display: flex; align-items: center; gap: 10px; padding: 10px 12px; min-height: 44px; font-weight: 700; color: #096a5f; background: #edf9f6; border-radius: 10px; }
+#tour summary::before { content: "▶"; font-size: 14px; }
+#tour[open] summary::before { content: "▼"; }
+#tour img { display: block; width: 100%; height: auto; border-radius: 10px; margin-top: 8px; }
 #guide ol { margin-bottom: 0; padding-left: 22px; }
 #guide li { padding: 0 0 12px 6px; }
 #guide li::marker { color: var(--accent); font-weight: 750; }
@@ -494,6 +499,81 @@ dialog footer { border-top: 1px solid var(--line); padding-top: 16px; margin-top
   input[role=switch]::after { display: none; }
   .panel button[aria-pressed=true], .rows input:checked + span { outline: 2px solid Highlight; outline-offset: -4px; }
   .views button[aria-pressed=true] { text-decoration: underline 3px; text-underline-offset: 6px; }
+}
+
+/* A live sample on the home page, with the actual test underneath for printing. */
+@media screen {
+  #welcome:not([hidden]) ~ :is(.hero, #maker) { display: none; }
+  #welcome:not([hidden]) ~ .foot { padding-block: 24px; }
+  body:has(#welcome:not([hidden])) { background: white; }
+}
+@media print {
+  #welcome { display: none; }
+}
+#welcome {
+  --hills: clamp(116px, min(13vw, 19vh), 210px);
+  background: url(alps.svg) calc(50% + 1vw) bottom / auto var(--hills) no-repeat,
+    linear-gradient(160deg, #f8fbff 12%, #e6f4ff 68%, #d4edff);
+}
+#welcome .wrap {
+  display: grid;
+  grid-template-columns: 46% 49%;
+  gap: 5%;
+  align-items: center;
+  min-height: calc(100svh - 143px);
+  padding-block: clamp(28px, 5vh, 90px) calc(var(--hills) + 15px);
+}
+#s-school { font-size: 16px; font-weight: 750; color: #086d61; }
+.pitch h1 { margin: 18px 0; font-size: clamp(48px, 5.55vw, 78px); letter-spacing: -.065em; line-height: 1.02; font-weight: 850; }
+.pitch em { display: block; color: #08786a; font-style: normal; }
+.pitch p { max-width: 26em; margin: 0; text-wrap: pretty; font-size: clamp(18px, 1.54vw, 21px); line-height: 1.5; color: #425675; }
+.start, .sample-actions, #welcome a, .sample-page strong { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.start { justify-content: start; flex-wrap: wrap; margin-top: 30px; }
+#welcome a { min-height: 44px; font-weight: 700; line-height: 1.2; text-decoration: none; }
+#welcome .start a { min-height: 54px; padding: 12px clamp(14px, 1.5vw, 24px); border-radius: 13px; font-size: clamp(16px, 1.3vw, 18px); }
+.start a.primary:hover { background: var(--accent-ink); }
+.start a.secondary:hover { border-color: #94a9be; }
+#welcome svg:not(.bar) { flex: none; width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.demo { container-type: inline-size; }
+#sampleTopics { margin: auto; width: fit-content; max-width: 100%; background: #d8e9f8; font-weight: 700; border-radius: 14px; }
+#sampleTopics button { flex: auto; color: #39516c; min-height: 42px; padding-inline: 20px; }
+#sampleTopics button:hover { color: var(--ink); }
+#sampleTopics [aria-pressed=true] { color: #086d61; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4cqw; margin: 6cqw auto; padding-inline: 2cqw; }
+.sample-page {
+  padding: 3.4cqw 3.2cqw 2cqw;
+  text-align: left;
+  border-radius: 1.8cqw;
+  font-size: 3.65cqw;
+  font-weight: 600;
+  background: white;
+  box-shadow: 0 4px 8px #22496a0a, 0 18px 36px -12px #2b537735, 0 0 0 1px #31587a12;
+  rotate: -4deg;
+}
+.sample-page + .sample-page { rotate: 4deg; }
+.sample-page strong { justify-content: start; gap: .4em; letter-spacing: -.04em; font-size: 1.08em; font-weight: 800; padding-bottom: .64em; border-bottom: 2px solid #cddcea; }
+.sample-page + .sample-page strong { color: #087467; border-color: #a8dcd5; }
+.sample-page small { display: block; margin-top: .8em; font-size: max(10px, .69em); color: var(--muted); }
+.sample-page ol { margin: .35em 0 0; padding-left: 1.3em; }
+.sample-page li { line-height: 3; padding-left: .25em; }
+.sample-page li + li { border-top: 1px dashed #d8e1eb; }
+.sample-page li::marker { color: #70849c; font-size: .7em; }
+.sample-page .bar { width: 5.25em; }
+.sample-page .blank { min-width: 1.8em; border-color: #8398ae; }
+.sample-page .ans { display: inline-block; color: var(--accent-ink); line-height: 1.2; }
+.sample-actions { gap: 22px; }
+#welcome #editDemo { gap: 7px; color: #264565; }
+#editDemo:hover span { text-decoration: underline; }
+#printDemo { white-space: nowrap; border-radius: 12px; min-height: 46px; padding: 0 20px; color: white; background: var(--ink); font-size: 16px; }
+#printDemo:hover { background: #304e71; }
+@media (prefers-reduced-motion: no-preference) {
+  .sample-page { animation: unfold .65s cubic-bezier(.18,.82,.22,1) backwards; }
+  .sample-page + .sample-page { --offset: -22%; }
+  .sample-page .ans { animation: fill-in .42s .45s ease-out backwards; }
+  .sample-page li:nth-child(2) .ans { animation-delay: .82s; }
+  .sample-page li:nth-child(3) .ans { animation-delay: 1.19s; }
+  @keyframes unfold { from { translate: var(--offset,22%) 6%; rotate: 0deg; } }
+  @keyframes fill-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 }
 
 /* The phone layout swaps the editor and preview above the same print bar. */
@@ -519,6 +599,14 @@ dialog footer { border-top: 1px solid var(--line); padding-top: 16px; margin-top
 }
 @media screen and (max-width: 900px) {
   .wrap { width: min(92%, 690px); }
+  #welcome { --hills: clamp(72px, 15vw, 120px); background-position: calc(50% - 8vw) bottom, center; }
+  #welcome .wrap { grid-template-columns: 1fr; gap: 32px; padding-block: 34px calc(var(--hills) + 24px); text-align: center; align-content: center; }
+  .pitch h1 { margin-block: 12px; font-size: clamp(36px, 9.6vw, 56px); }
+  .pitch p { font-size: 17px; margin-inline: auto; }
+  .start { justify-content: center; margin-top: 20px; }
+  #welcome .start a { min-height: 48px; font-size: 16px; }
+  .demo { width: min(100%, 470px); margin-inline: auto; }
+  #welcome:not([hidden]) ~ .foot { justify-content: center; text-align: center; }
   .top .wrap { height: 64px; gap: 18px; }
   .brand { font-size: 20px; }
   .hero { min-height: 134px; padding-block: 20px; }
@@ -550,6 +638,23 @@ dialog footer { border-top: 1px solid var(--line); padding-top: 16px; margin-top
 @media screen and (max-width: 640px) {
   :root { --pad: 16px; --radius: 15px; }
   .top .wrap { gap: 10px; height: 60px; }
+  #welcome .wrap { padding-top: 26px; gap: 26px; }
+  #s-school { font-size: 14px; }
+  .pitch p { font-size: 16px; }
+  .start, .sample-actions { gap: 8px; }
+  #welcome .start a, #printDemo, #editDemo { font-size: 14px; }
+  #welcome .start a, #printDemo { padding-inline: clamp(8px, 3vw, 12px); gap: 6px; }
+  .start a svg { display: none; }
+  #sampleTopics button { font-size: 15px; min-height: 40px; }
+  .sample-actions { justify-content: space-evenly; }
+  .sample-page { font-size: 3.95cqw; }
+  .sample-page .bar { width: 4.7em; }
+  .sample-page .blank { min-width: 1.45em; }
+  .sample-page li { line-height: 2.7; }
+  .sample-page strong { font-size: 1.05em; }
+  .sample-page ol { padding-left: 1em; }
+  .start a { flex: 1 0 0; }
+  .start { align-items: stretch; max-width: 380px; margin-inline: auto; }
   .logo { width: 33px; height: 33px; border-radius: 9px; }
   .brand { gap: 8px; font-size: 17px; }
   #help, #guides { min-width: 32px; }
@@ -588,6 +693,9 @@ dialog footer { border-top: 1px solid var(--line); padding-top: 16px; margin-top
 @media screen and (max-width: 380px) {
   :root { --pad: 12px; }
   .brand { font-size: 16px; }
+  #welcome #editDemo svg { display: none; }
+  #welcome #editDemo { font-size: 13px; }
+  .sample-page small { font-size: 9px; }
   .grades { gap: 4px; }
   .hero h1 { font-size: 24px; }
   .link { font-size: 13px; }

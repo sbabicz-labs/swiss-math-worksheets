@@ -264,6 +264,18 @@ function readHash() {
   const browser = [...(navigator.languages || []), navigator.language || '']
     .map(tag => tag.toLowerCase().split(/[-_]/)[0]).find(lang => LANGS.includes(lang));
   state.l = LANGS.includes(q.get('l')) ? q.get('l') : browser || 'en';
+  const home = [...q.keys()].every(key => key === 'l' || key === 'demo');
+  $('welcome').hidden = !home;
+  state.demo = '';
+  if (home) {
+    // The samples use the same generator, print menu and links as the editor.
+    const times = q.get('demo') === 'times';
+    state.demo = times ? 'times' : 'fractions';
+    q.set('g', times ? '3' : '5');
+    q.set('t', times ? 'times.n12' : PRESETS.fractions);
+    q.set('s', times ? '27435' : '10682');
+    q.set('m', 't');
+  }
   state.g = number('g', 1, 6, 3);
   const asked = parsePicks(q.get('t') || '', state.g);
   state.t = asked.length ? asked : normalize(DEFAULTS[state.g], state.g);
@@ -283,6 +295,31 @@ function parameters() {
 }
 
 const worksheetTitle = S => `${S.app} – ${S.gradeLong(state.g)} – ${sheetLabel(S, state.s)}`;
+
+const pageTitle = () => state.demo ? L[state.l].app : worksheetTitle(L[state.l]);
+
+function paintSample(S, url, count, points) {
+  $('newTest').href = '#' + new URLSearchParams(parameters());
+  $('newPractice').href = '#' + new URLSearchParams({ ...parameters(), m: 'p' });
+  $('newPractice').textContent = S.title;
+  $('sampleTopics').setAttribute('aria-label', S.topics);
+  $('sampleTimes').textContent = S.t.times;
+  for (const btn of $('sampleTopics').children) btn.setAttribute('aria-pressed', btn.dataset.demo === state.demo);
+  $('sampleTitle').textContent = S.test;
+  $('sampleAnswerTitle').textContent = S.answerKey;
+  for (const [id, side] of [['sampleTasks', ':not(.key)'], ['sampleKey', '.key']]) {
+    const questions = $('sheets').querySelectorAll('.sheet' + side + ' .p .q');
+    $(id).replaceChildren(...[...questions].slice(0, 3).map(question => {
+      const row = document.createElement('li');
+      row.append(question.cloneNode(true));
+      return row;
+    }));
+  }
+  $('editDemo').href = url;
+  $('sampleCount').textContent = `${S.gradeLong(state.g)} · ${count} ${unitLabel(S.count)}`;
+  $('samplePoints').textContent = `${S.gradeLong(state.g)} · ${points} ${unitLabel(S.points)}`;
+  $('printDemo').querySelector('span').textContent = S.print;
+}
 
 function paintSheets(topic) {
   const version = [state.s, state.g, state.m, state.n, formatPicks(state.t)].join('/');
@@ -323,14 +360,16 @@ function paintSheets(topic) {
   const total = state.c > 1 ? `${state.c} × ${count}` : count;
   $('summary').textContent = tooLarge ? S.tooLarge : !count ? '' : `${total} ${unitLabel(S.count)}` + (state.m === 't' ? ` · ${points} ${unitLabel(S.points)}` : '');
   $('summary').classList.toggle('warning', tooLarge);
-  document.title = worksheetTitle(S);
+  document.title = pageTitle();
   for (const button of $('templates').children) {
     const selected = PRESETS[button.dataset.set] === formatPicks(state.t) && (button.dataset.set === 'decimals') === (state.m === 't');
     button.setAttribute('aria-pressed', selected);
   }
   const settings = { ...parameters(), c: state.c, k: state.k ? 1 : 0, s: state.s };
   if (!state.qr) settings.qr = 0;
-  history.replaceState(null, '', '#' + new URLSearchParams(settings));
+  const url = '#' + new URLSearchParams(settings);
+  if (state.demo) paintSample(S, url, count, points);
+  else history.replaceState(null, '', url);
 }
 
 function updatePager(select, index, count) {
@@ -676,7 +715,17 @@ $('panel').addEventListener('focusout', event => {
   }
 });
 $('panel').addEventListener('submit', event => event.preventDefault());
-$('langs').addEventListener('change', () => { state.l = $('langs').value; paint(); });
+$('langs').addEventListener('change', () => {
+  state.l = $('langs').value;
+  if (state.demo) history.replaceState(null, '', '#l=' + state.l + '&demo=' + state.demo);
+  paint();
+});
+$('sampleTopics').addEventListener('click', event => {
+  const button = event.target.closest('[data-demo]');
+  if (!button || button.getAttribute('aria-pressed') === 'true') return;
+  history.replaceState(null, '', '#l=' + state.l + '&demo=' + button.dataset.demo);
+  openWorksheet();
+});
 $('help').addEventListener('click', () => $('guide').showModal());
 $('edit').addEventListener('click', editTopics);
 $('panel').addEventListener('click', event => {
@@ -870,7 +919,7 @@ new ResizeObserver(([entry]) => {
 $('coach').addEventListener('close', () => {
   $('guideView').classList.remove('enlarged');
   $('guideZoom').setAttribute('aria-pressed', false);
-  document.title = worksheetTitle(L[state.l]);
+  document.title = pageTitle();
 });
 $('s-guidePrint').addEventListener('click', () => window.print());
 
@@ -1165,7 +1214,7 @@ function numberBundle(part) {
   pages.forEach((page, i) => { page.querySelector('.bundle').textContent = `${L[state.l].bundle} ${i + 1} / ${pages.length}`; });
 }
 
-$('print').addEventListener('click', () => {
+function openPrintMenu() {
   if (!state.k) return window.print();
   const S = L[state.l], sheets = $('sheets');
   const tasks = sheets.querySelectorAll('.sheet:not(.key)').length;
@@ -1179,7 +1228,9 @@ $('print').addEventListener('click', () => {
   $('duplexHint').textContent = (pad ? S.duplexPad : S.duplex).replace('{n}', tasks + 1);
   $('printMenu').showModal();
   $('printMenu').querySelector('form').scrollTop = 0;
-});
+}
+$('print').addEventListener('click', openPrintMenu);
+$('printDemo').addEventListener('click', openPrintMenu);
 
 $('printMenu').addEventListener('click', event => {
   const button = event.target.closest('[data-part]');
@@ -1192,7 +1243,7 @@ $('printMenu').addEventListener('click', event => {
 // Browser print shortcuts also put the answer key on a fresh sheet.
 addEventListener('beforeprint', () => numberBundle($('sheets').dataset.print || 'both'));
 function resetPrint() {
-  if ($('sheets').dataset.print) document.title = worksheetTitle(L[state.l]);
+  if ($('sheets').dataset.print) document.title = pageTitle();
   delete $('sheets').dataset.print;
   numberBundle();
 }

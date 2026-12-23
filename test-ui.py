@@ -75,10 +75,45 @@ with sync_playwright() as playwright, playwright.chromium.launch(channel="chrome
     assert page.is_disabled("#print") and page.is_visible("#undo")
     page.click("#undo")
     assert page.url == saved and page.locator(".sheet:not(.key) .q").all_inner_texts() == problems
+    # Home keeps the language. Both samples show questions from the actual print job.
     page.click("#home")
-    expect(page.locator('[data-g="3"]')).to_have_attribute("aria-pressed", "true")
-    expect(page.locator(".topic")).to_have_count(4)
     expect(page.locator("html")).to_have_attribute("lang", "fr")
+    expect(page.locator("#welcome")).to_be_visible()
+    expect(page.locator("#maker")).to_be_hidden()
+    page.click("#help")
+    assert not any("print-and-check.gif" in url for url in requests)
+    page.click("#s-tour")
+    page.locator("#tour img").evaluate("image => image.decode()")
+    expect(page.locator("#tour img")).to_be_visible()
+    page.keyboard.press("Escape")
+    for topic, count in (("fractions", 29), ("times", 12)):
+        page.click(f"[data-demo={topic}]")
+        expect(page.locator(".sheet:not(.key) .p")).to_have_count(count)
+        for sample, side in (("sampleTasks", ":not(.key)"), ("sampleKey", ".key")):
+            rows = page.locator(f"#{sample} .q").all_text_contents()
+            assert len(rows) == 3 and rows == page.locator(f".sheet{side} .p .q").all_text_contents()[:3]
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.click("#printDemo")
+    expect(page.locator("#printMenu")).to_be_visible()
+    page.emulate_media(media="print")
+    expect(page.locator("#welcome")).to_be_hidden()
+    expect(page.locator("#sheets > :visible")).to_have_count(3)
+    page.emulate_media(media="screen")
+    page.keyboard.press("Escape")
+    sample_number = page.locator(".sheet").first.get_attribute("data-number")
+    page.click("#editDemo")
+    expect(page.locator("#maker")).to_be_visible()
+    assert "s=" + sample_number in page.url
+    page.go_back()
+    expect(page.locator("#sampleTimes")).to_have_attribute("aria-pressed", "true")
+    assert "&s=" not in page.get_attribute("#newTest", "href")
+    page.click("#newTest")
+    expect(page.locator('[data-m="t"]')).to_have_attribute("aria-pressed", "true")
+    expect(page.locator("#count-times")).to_have_value("12")
+    page.click("#home")
+    page.click("#newPractice")
+    expect(page.locator('[data-m="p"]')).to_have_attribute("aria-pressed", "true")
+    expect(page.locator('[data-g="5"]')).to_have_attribute("aria-pressed", "true")
 
     page.click('[data-g="5"]')
     page.click('[data-set="decimals"]')
@@ -338,10 +373,11 @@ with sync_playwright() as playwright, playwright.chromium.launch(channel="chrome
     expect(page.locator("html")).to_have_attribute("lang", "it")
     page.goto(base + "#l=de&g=5&t=constructor,fracopen,%3Cimg%3E&s=12345")
     expect(page.locator("html")).to_have_attribute("lang", "de")
-    assert page.locator(".topic").count() == 1 and not page.locator("img").count()
+    assert page.locator(".topic").count() == 1
+    assert page.locator("img").evaluate_all("images => images.map(i => i.getAttribute('src'))") == ["assets/print-and-check.gif"]
     page.goto(base + "#l=en&g=5&n=30&c=10&t=decplace,decforms,decseq,decsum,decfrac,decline,fracopen,fracstory")
     expect(page.locator("#print")).to_be_disabled()
     assert not page.locator(".sheet").count() and page.is_visible("#summary.warning")
     assert all(url.startswith(("file:", "data:")) for url in requests), requests
     assert not errors, errors
-    print("ok: editor, solved examples, tables, mobile, duplex, guides, manual scores, follow-up practice, QR and prompt, locales, offline requests")
+    print("ok: homepage samples and print, editor, solved examples, tables, mobile, duplex, guides, manual scores, follow-up practice, QR and prompt, locales, offline requests")

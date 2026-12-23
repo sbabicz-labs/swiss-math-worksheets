@@ -2,22 +2,24 @@
 
 **[Open the worksheet maker ↗](https://sbabicz-labs.github.io/swiss-math-worksheets/)** · [Deutsch](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=de) · [Français](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=fr) · [Italiano](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=it) · [English](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=en)
 
-Make free printable maths worksheets and tests for Swiss primary school, **grades 1 to 6**. Your child starts each topic with a solved example. Check the answers on paper or on your phone, then make a short worksheet just for the tricky parts. No sign-up or installation needed.
+Make a free maths test or worksheet for Swiss primary school, **grades 1 to 6**. Each topic starts with a solved example. **Print the questions for your child and keep a separate answer key**, or save either as a PDF. No sign-up needed.
 
-<a href="https://sbabicz-labs.github.io/swiss-math-worksheets/#l=en&amp;g=5&amp;t=fracbar.n4,fracsimp.n6,fraccmp.n6,fracadd.n4,fracof.n4,fracstory.n2,fracopen.n3&amp;m=p&amp;n=2&amp;s=25483">
+<a href="https://sbabicz-labs.github.io/swiss-math-worksheets/#l=en">
   <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="assets/worksheet-preview.png">
-    <img src="assets/worksheet-demo.gif" width="1120" alt="Open Grade 5 fraction practice. The demo shows a solved example, the print options, how to mark a missed answer and how to get three new problems on that topic.">
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/print-and-check.png">
+    <img src="assets/print-and-check.gif" width="1120" alt="Try the interactive demo. Switch between fractions and times tables, see a solved example and the answer key, then choose Print / PDF. The Grade 5 test prints on pages 1–2 and the answers on pages 3–4.">
   </picture>
 </a>
 
-**[Try the Grade 5 fractions worksheet in the demo](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=en&g=5&t=fracbar.n4,fracsimp.n6,fraccmp.n6,fracadd.n4,fracof.n4,fracstory.n2,fracopen.n3&m=p&n=2&s=25483)** · [Read the steps](#your-first-worksheet)
+**Grade 5 fractions** · [Test (PDF)](https://sbabicz-labs.github.io/swiss-math-worksheets/assets/examples/grade-5-fractions.pdf) · [Answer key (PDF)](https://sbabicz-labs.github.io/swiss-math-worksheets/assets/examples/grade-5-fractions-answer-key.pdf) · [Edit this test](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=en&g=5&t=fracbar.n4,fracsimp.n6,fraccmp.n6,fracadd.n4,fracof.n4,fracstory.n2,fracopen.n3&m=t&n=2&s=10682)
 
 This project is **open source**. [Review the code](https://github.com/sbabicz-labs/swiss-math-worksheets) or [suggest a change](https://github.com/sbabicz-labs/swiss-math-worksheets/issues/new/choose).
 
 ## Your first worksheet
 
-1. **Choose your child’s grade.** A worksheet is ready straight away. You can print it as it is.
+On the homepage, try **Fractions** or **[Times tables](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=en&demo=times)**. Choose **Print / PDF** to print the sample straight away or **Edit sample** to keep the same questions and make changes.
+
+1. **Make a fresh set.** Choose **Create a test** for a score and marking scale, or **Create a worksheet** for practice. Choose your child’s grade and use **Edit topics** to pick what to practise.
 2. **Adjust the worksheet.** Choose **Easy**, **Medium** or **Hard** on each topic. Tap **−** or **+** to change the number of problems, or type a number. Tap the bin to remove a topic. **Undo** restores it with its settings.
 3. **Choose Print / PDF.** Choose **Exercises only** for your child and **Answer key only** for yourself. To print both in one go, choose **Exercises and answer key**. Then pick a printer or **Save as PDF**.
 
@@ -145,7 +147,7 @@ The National Centre for Excellence in the Teaching of Mathematics explains [hund
 <details>
 <summary>Technical notes and previous versions</summary>
 
-The app runs directly in a browser with no build step. `index.html` and `app.js` handle the editor, print layout and checking workflow. `languages.js` and `explain.js` contain the translated content and illustrations. `generators.js` creates problems and handles worksheet links and marks. Run `node test.js` to check the maths. Run `python3 test-ui.py` with Chrome and Playwright for Python to test the interface.
+The app runs directly in a browser with no build step. `index.html` and `app.js` handle the homepage, editor, print layout and checking workflow. `languages.js` and `explain.js` contain the translated content and illustrations. `generators.js` creates problems and handles worksheet links and marks. Run `node test.js` to check the maths. Run `python3 test-ui.py` with Chrome and Playwright for Python to test the interface.
 
 The site loads its scripts, styles, font and images locally. QR codes use a vendored copy of [qrcode-generator 2.0.4](https://www.npmjs.com/package/qrcode-generator/v/2.0.4) by Kazuhiko Arase under its [MIT licence](assets/qrcode-LICENSE.txt). The QR destination is the published worksheet site. A fork should update `site` in `app.js` to its own HTTPS address before printing. A code contains the settings and sheet number for one worksheet. Keep old checking links reproducible. Older `.e` and `.h` settings use the neighbouring grade only. New `.easy` and `.hard` settings can also adapt the numbers within a grade. A flag such as `.x20` sets the multiplication or division range. On Easy sets with more than 36 open fraction questions, `.more` adds eighths so each question is different. Older links retain their original answers.
 
