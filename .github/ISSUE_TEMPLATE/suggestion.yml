@@ -1,0 +1,22 @@
+name: Suggest a change
+description: Tell us how to make the site or printed pages easier to use.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write in English, Deutsch, français or italiano. This suggestion will be public.
+        Leave out names, schools, photos of completed work and other personal details.
+  - type: textarea
+    id: situation
+    attributes:
+      label: What were you trying to do?
+      description: Tell us which part of the site or printed page you were using and what got in the way.
+      placeholder: On my phone I wanted to compare the last question with its answer.
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: What would make this easier?
+      description: A simple example is enough.
+      placeholder: When I switch back from the answers, show the exercise page I was reading.

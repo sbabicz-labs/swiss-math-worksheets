@@ -10,7 +10,7 @@ Parents and teachers can suggest exercises and report mistakes in English, Deuts
 
 ## [Request a topic or exercise](https://github.com/sbabicz/swiss-math-worksheets/issues/new?template=content.yml)
 
-Tell us the school year and what the child should practise. You can request a worksheet topic, an open question or a visual guide. A sample question and answer in your own words help us understand the level. If the wording matters, include the language.
+Tell us the school year and what the child should practise. You can request a worksheet topic, an open question, a visual guide or a printable activity. A sample question and answer in your own words help us understand the level. If the wording matters, include the language.
 
 > **Grade 2 — Giving change in Swiss francs**
 >
@@ -22,6 +22,10 @@ Describe what you did, what you saw and what you expected.
 
 - For a **wrong answer**, copy the link from the online worksheet before you shuffle it. Include the question number and the answer you expected. If you’re working offline, give the grade, language, topic and sheet number instead of a path on your computer.
 - For **unclear wording**, include the language, the words you saw and a suggested correction.
-- For **display or printing trouble**, tell us the device and browser if you know them, and whether the problem appears on screen, in the PDF or on paper.
+- For **display or printing trouble**, tell us the device and browser if you know them, and whether the problem appears on screen, in the PDF or on paper. Include which print option you chose and whether you printed on both sides.
 
-For other suggestions, [open an issue](https://github.com/sbabicz/swiss-math-worksheets/issues/new/choose). Please use issues for contributions. If you want to make your own version, you can fork the project under the [MIT license](LICENSE).
+## [Suggest a change](https://github.com/sbabicz/swiss-math-worksheets/issues/new?template=suggestion.yml)
+
+Describe what you were trying to do and what would make it easier. For example, “I print on both sides and need to remove the answers before handing out the worksheet.”
+
+This project is open source. [Read the code](https://github.com/sbabicz/swiss-math-worksheets) and use issues to suggest improvements. If you want to make your own version, you can fork the project under the [MIT license](LICENSE).

@@ -74,7 +74,7 @@ const sheetLabel = (S, number) => `${state.m === 't' ? S.test : S.sheet} #${numb
 // Measure at print size, independently of the phone preview's scale.
 function paper(S, F, sections, number, isKey, count, points) {
   const test = state.m === 't', colon = S.colon || ':';
-  const selection = formatPicks(state.t);
+  const selection = formatPicks(state.t.map(pick => ({ ...pick, level: 0 })));
   const decimalTest = selection === PRESETS.decimals && !isKey;
   const fractions = selection === PRESETS.fractions;
   let index = 0;
@@ -97,7 +97,7 @@ function paper(S, F, sections, number, isKey, count, points) {
     const tip = !isKey && (S.tips[id] || S.tips[kind]);
     const labels = id === 'decforms' ? `<div class="columns">${cells(S.columns)}</div>` : '';
     const pageBreak = (decimalTest && ['decseq', 'decfrac', 'decline'].includes(id)) || (fractions && id === 'fracstory');
-    return `<section class="part kind-${kind}${section.grade > state.g ? ' n' + section.grade : ''}"${pageBreak ? ' data-break' : ''}>
+    return `<section data-section="${id}" class="part kind-${kind}${section.grade > state.g ? ' n' + section.grade : ''}"${pageBreak ? ' data-break' : ''}>
       <div class="section-title"><h2><span>${heading(S, section)}</span>${worth}</h2>${tip ? `<p>${tip}</p>` : ''}${labels}</div>${rows}</section>`;
   }).join('');
   const result = test
@@ -207,8 +207,19 @@ function layout(S, docs) {
   document.body.append(batch);
   const pages = [...batch.children].flatMap(doc => paginate(S, doc));
   batch.remove();
-  pages.forEach((page, i) => { page.querySelector('.bundle').textContent = `${S.bundle} ${i + 1} / ${pages.length}`; });
   $('sheets').replaceChildren(...pages);
+  const firstKey = pages.findIndex(page => page.classList.contains('key'));
+  if (firstKey > 0 && firstKey % 2) {
+    // A numbered reverse survives printers that discard completely blank pages.
+    const number = pages[firstKey - 1].dataset.number;
+    pages[firstKey].insertAdjacentHTML('beforebegin', `<article class="duplex" data-number="${number}">
+      <div class="back-note"><b>${S.working}</b><p>${S.duplexPad.replace('{n}', firstKey + 1)}</p>
+        <button type="button" class="secondary" data-solutions>${S.answerKey} →</button>
+      </div>
+      <footer class="folio"><b>${S.working} · ${sheetLabel(S, number)}</b><span class="bundle"></span></footer>
+    </article>`);
+  }
+  numberBundle();
 }
 
 // ---------- state: lives in the URL, so a link is a worksheet ----------
@@ -250,7 +261,7 @@ function parameters() {
 
 const worksheetTitle = S => `${S.app} – ${S.gradeLong(state.g)} – ${sheetLabel(S, state.s)}`;
 
-function paintSheets() {
+function paintSheets(topic) {
   const S = L[state.l], F = formatters(S), pages = [], keys = [];
   const count = state.t.reduce((sum, pick) => sum + (pick.n || state.n), 0);
   // Bound rendering work even when a shared link selects every topic and ten copies.
@@ -270,17 +281,17 @@ function paintSheets() {
   }
   $('s-none').hidden = !!count;
   $('total').textContent = state.t.length;
-  $('qrRow').hidden = !state.k;
+  $('s-qrHelp').hidden = $('qrRow').hidden = !state.k;
   $('check').disabled = $('print').disabled = $('fresh').disabled = $('mobile').disabled = !count || tooLarge;
   for (const input of $('panel').querySelectorAll('[type=number]')) {
-    const value = +(input.value || input.placeholder);
+    const value = +(input.value || state.n);
     input.previousElementSibling.disabled = value <= +input.min;
     input.nextElementSibling.disabled = value >= +input.max;
   }
   $('n').closest('.row').hidden = !!count && state.t.every(pick => pick.n);
+  $('print').setAttribute('aria-haspopup', state.k ? 'dialog' : 'false');
   $('answers').hidden = !state.k || !count || tooLarge;
-  if ($('answers').hidden) showAnswers(false);
-  else displayPage(0);
+  showAnswers(!$('answers').hidden && $('answers').getAttribute('aria-pressed') === 'true', topic);
   const total = state.c > 1 ? `${state.c} × ${count}` : count;
   $('summary').textContent = tooLarge ? S.tooLarge : !count ? '' : `${total} ${unitLabel(S.count)}` + (state.m === 't' ? ` · ${points} ${unitLabel(S.points)}` : '');
   $('summary').classList.toggle('warning', tooLarge);
@@ -294,21 +305,36 @@ function paintSheets() {
   history.replaceState(null, '', '#' + new URLSearchParams(settings));
 }
 
-function displayPage(index, number) {
-  const answers = $('sheets').classList.contains('answers');
-  const pages = $('sheets').querySelectorAll(answers ? '.key' : '.sheet:not(.key)');
-  if (number) index = [...pages].findIndex(page => page.dataset.number === number);
+function updatePager(select, index, count) {
+  const S = L[state.l];
+  const prev = select.previousElementSibling, next = select.nextElementSibling;
+  prev.setAttribute('aria-label', S.prev);
+  next.setAttribute('aria-label', S.next);
+  select.setAttribute('aria-label', S.pageJump);
+  if (select.length !== count || select.lang !== state.l) {
+    select.lang = state.l;
+    select.replaceChildren(...Array.from({ length: count }, (_, i) => new Option(`${S.page} ${i + 1} / ${count}`, i)));
+  }
+  select.selectedIndex = index;
+  select.disabled = count <= 1;
+  prev.disabled = index <= 0;
+  next.disabled = index >= count - 1;
+  select.parentElement.classList.toggle('single', count <= 1);
+}
+
+function displayPage(index) {
+  const pages = $('sheets').querySelectorAll('.sheet, .duplex');
   current = Math.max(0, Math.min(index, pages.length - 1));
+  const active = pages[current], answers = !!active?.classList.contains('key');
   $('sheets').querySelector('.active')?.classList.remove('active');
-  pages[current]?.classList.add('active');
-  $('pager').hidden = !pages.length;
-  $('pager').classList.toggle('single', pages.length <= 1);
+  active?.classList.add('active');
+  $('worksheet').setAttribute('aria-pressed', !answers);
+  $('answers').setAttribute('aria-pressed', answers);
   $('quickCheck').hidden = !answers;
-  $('pager').classList.toggle('with-key', answers);
-  $('canvas').scrollLeft = 0;
-  $('prev').disabled = current === 0;
-  $('next').disabled = current >= pages.length - 1;
-  $('current').textContent = pages.length ? `${sheetLabel(L[state.l], pages[current].dataset.number)} · ${current + 1} / ${pages.length}` : '';
+  $('pager').hidden = !active;
+  $('activeNumber').textContent = active ? sheetLabel(L[state.l], active.dataset.number) : '';
+  updatePager($('current'), current, pages.length);
+  $('canvas').scrollTo(0, 0);
 }
 
 // A sample task on one line, so a parent sees what a topic and its level mean before printing.
@@ -326,7 +352,7 @@ function stepper(S, id, label, max, value, min = 2) {
   return `<div class="row"><label for="${id}">${label}</label>
     <div class="stepper">
       <button type="button" data-step="-1" aria-label="${S.less} – ${label}">−</button>
-      <input type="number" id="${id}" min="${min}" max="${max}" inputmode="numeric" placeholder="${state.n}" value="${value || ''}">
+      <input type="number" id="${id}" min="${min}" max="${max}" inputmode="numeric" value="${value || state.n}">
       <button type="button" data-step="1" aria-label="${S.more} – ${label}">+</button>
     </div></div>`;
 }
@@ -348,33 +374,42 @@ function symbol(id) {
 }
 
 function topicCaption(S, pick) {
-  const level = pick.level < 0 ? S.easier : pick.level > 0 ? S.harder : '';
-  const count = pick.n ? `${pick.n} ${unitLabel(S.count)}` : '';
-  const detail = [count, level, sample(S, pick)].filter(Boolean).join(' · ');
-  return `${heading(S, pick)}<span class="ex">${detail}</span>`;
+  return `${heading(S, pick)}<span class="ex">${sample(S, pick)}</span>`;
 }
 
-const customized = pick => pick.n || pick.level || pick.rows.length;
+const customized = pick => pick.n || pick.level || pick.rows.length || pick.upto;
+
+function tableRanges(S, selected = 10) {
+  return Array.from({ length: 16 }, (_, i) => i + 5).map(n =>
+    `<option value="${n}"${n === selected ? ' selected' : ''}>${S.upTo} ${10 * n}</option>`).join('');
+}
 
 function topicRow(S, o, pick) {
   const level = (value, label) => `<button type="button" data-level="${value}" aria-pressed="${pick.level === value}">${label}</button>`;
   const tables = TOPICS[o.id].rows ? [2, 3, 4, 5, 6, 7, 8, 9, 10].map(r => `<label><input type="checkbox" data-row value="${r}"${pick.rows.includes(r) ? ' checked' : ''}><span>${r}</span></label>`).join('') : '';
   const lesson = lessonFor(o.id);
-  const remove = S.remove + ' – ' + S.t[o.id];
-  return `<div class="topic" data-id="${o.id}">
-    <details>
-    <summary>${symbol(o.id)}<span class="tn">${topicCaption(S, pick)}</span></summary>
-    <div class="opts">
-      ${o.easier || o.harder ? `<div class="seg" role="group" aria-label="${S.level}">${o.easier ? level(-1, S.easier) : ''}${level(0, S.normal)}${o.harder ? level(1, S.harder) : ''}</div>` : ''}
-      ${stepper(S, 'count-' + o.id, S.count, 40, pick.n)}
-      ${tables ? `<div class="rows" role="group" aria-label="${S.rows}"><span>${S.rows}</span>${tables}</div>` : ''}
-      ${lesson ? `<button type="button" class="link" data-lesson="${lesson}" aria-haspopup="dialog">${S.explain}</button>` : ''}
-      <button type="button" class="link" data-reset${customized(pick) ? '' : ' hidden'}>${S.reset}</button>
+  const action = (data, label, path) => `<button type="button" ${data} title="${label}" aria-label="${label} – ${S.t[o.id]}">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="${path}"/></svg></button>`;
+  return `<div class="topic" data-id="${o.id}" role="group" aria-label="${S.t[o.id]}">
+    <div class="topic-head">
+      ${symbol(o.id)}<span class="tn">${topicCaption(S, pick)}</span>
+      ${action('data-reset' + (customized(pick) ? '' : ' hidden'), S.reset, 'M3 4v6h6M3 10a9 9 0 1 1 2 8')}
+      ${lesson ? action(`data-lesson="${lesson}" aria-haspopup="dialog"`, S.explain, 'M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1zm9 1v14') : ''}
+      ${action('data-remove', S.remove, 'M3 6h18M9 6V3h6v3m4 0-1 14H6L5 6m5 4v6m4-6v6')}
     </div>
-    </details>
-    <button type="button" data-remove title="${remove}" aria-label="${remove}">
-      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3m4 0-1 14H6L5 6m5 4v6m4-6v6"/></svg>
-    </button>
+    <div class="opts">
+      <div class="level" role="group" aria-label="${S.level}"><span>${S.level}</span>
+        <div class="seg">${level(-1, S.easier)}${level(0, S.normal)}${level(1, S.harder)}</div>
+      </div>
+      ${stepper(S, 'count-' + o.id, S.count, 40, pick.n)}
+    </div>
+    ${tables ? `<div class="table-options">
+      <select data-upto aria-label="${S.range}">${tableRanges(S, pick.upto)}</select>
+      <details><summary>${S.chooseRows}</summary>
+        <div class="rows" role="group" aria-label="${S.rows}"><span>${S.rows}</span>${tables}</div>
+        <button type="button" class="link" data-chart aria-haspopup="dialog">${S.tables} ↗</button>
+      </details>
+    </div>` : ''}
   </div>`;
 }
 
@@ -403,13 +438,17 @@ function paint() {
   $('home').setAttribute('aria-label', S.app + ' – ' + S.home);
   $('helpTitle').textContent = S.help;
   $('checkTitle').textContent = S.check;
+  $('prompt').setAttribute('aria-label', S.inspect);
+  $('reviewCode').textContent = S.source;
+  $('guides').setAttribute('aria-label', S.explain);
+  $('guides').title = S.explain;
   $('quickCheck').setAttribute('aria-label', S.check);
   $('quickCheck').title = S.check;
   $('zoom').title = S.zoom;
   $('coachTitle').textContent = S.explain;
   $('templates').hidden = state.g !== 5;
   $('qr').checked = state.qr;
-  for (const id of ['help', 'fresh', 'preview', 'views', 'prev', 'next', 'templates', 'zoom']) $(id).setAttribute('aria-label', S[id] || S.preview);
+  for (const id of ['help', 'fresh', 'preview', 'views', 'templates', 'zoom']) $(id).setAttribute('aria-label', S[id] || S.preview);
   for (const el of document.querySelectorAll('.close')) el.setAttribute('aria-label', S.cancel);
   $('search').placeholder = S.search;
   $('search').setAttribute('aria-label', S.search);
@@ -421,11 +460,17 @@ function paint() {
   paintTopics();
 }
 
-function showAnswers(on) {
-  $('sheets').classList.toggle('answers', on);
-  $('worksheet').setAttribute('aria-pressed', !on);
-  $('answers').setAttribute('aria-pressed', on);
-  displayPage(0, $('sheets').querySelector('.active')?.dataset.number);
+function showAnswers(on, topic) {
+  const pages = [...$('sheets').querySelectorAll('.sheet, .duplex')];
+  const number = $('sheets').querySelector('.active')?.dataset.number;
+  const section = topic && $('sheets').querySelector(`.sheet${on ? '.key' : ':not(.key)'} [data-section="${topic}"]`);
+  if (!section) {
+    displayPage(pages.findIndex(page => page.classList.contains('key') === on && (!number || page.dataset.number === number)));
+    return;
+  }
+  displayPage(pages.indexOf(section.closest('.sheet')));
+  const canvas = $('canvas'), bounds = canvas.getBoundingClientRect(), box = section.getBoundingClientRect();
+  if (box.bottom > bounds.bottom) canvas.scrollTop = box.top - bounds.top - 18;
 }
 
 function selectionCount() {
@@ -487,7 +532,7 @@ $('picker').addEventListener('submit', event => {
   paintTopics();
 });
 
-// Update just the open controls so keyboard focus and typing survive the refresh.
+// Update only the changed topic so keyboard focus and typing survive the refresh.
 function sync(input) {
   if (input.type === 'number' && (!input.validity.valid || (!input.value && !input.closest('.topic')))) return;
   state.n = +$('n').value;
@@ -498,22 +543,32 @@ function sync(input) {
   if (row) {
     const level = row.querySelector('[data-level][aria-pressed=true]');
     const pick = state.t.find(p => p.id === row.dataset.id);
-    pick.level = level ? +level.dataset.level : 0;
-    pick.n = +row.querySelector('[type=number]').value;
+    pick.level = +level.dataset.level;
+    if (input.hasAttribute('data-level') || input.hasAttribute('data-reset')) delete pick.gradeOnly;
+    const upto = +row.querySelector('[data-upto]')?.value;
+    if (upto && upto !== 10) pick.upto = upto;
+    else delete pick.upto;
+    if (input.type === 'number') pick.n = +input.value;
+    if (input.hasAttribute('data-reset')) pick.n = 0;
     pick.rows = [...row.querySelectorAll('[data-row]:checked')].map(el => +el.value);
     row.querySelector('.tn').innerHTML = topicCaption(L[state.l], pick);
     row.querySelector('[data-reset]').hidden = !customized(pick);
   }
-  if (input.id === 'n') for (const count of $('topics').querySelectorAll('[type=number]')) count.placeholder = state.n;
-  paintSheets();
+  if (input.id === 'n') {
+    for (const pick of state.t) if (!pick.n) $('count-' + pick.id).value = state.n;
+  }
+  paintSheets(row?.dataset.id);
 }
 
 $('panel').addEventListener('input', event => sync(event.target));
 $('panel').addEventListener('focusout', event => {
   const input = event.target;
   if (input.type !== 'number') return;
-  if (!input.validity.valid || !input.value) {
-    input.value = input.value ? Math.round(Math.min(+input.max, Math.max(+input.min, input.valueAsNumber))) : state[input.id] || '';
+  if (!input.value) {
+    const pick = state.t.find(p => input.id === 'count-' + p.id);
+    input.value = pick ? pick.n || state.n : state[input.id];
+  } else if (!input.validity.valid) {
+    input.value = Math.round(Math.min(+input.max, Math.max(+input.min, input.valueAsNumber)));
     sync(input);
   }
 });
@@ -534,11 +589,13 @@ $('panel').addEventListener('click', event => {
     $('grades').querySelector('[aria-pressed=true]').focus();
   }
   if (m) { state.m = m; paintMode(); paintSheets(); }
-  if (level || reset !== undefined) {
+  if (level !== undefined || reset !== undefined) {
     const row = button.closest('.topic');
     if (reset !== undefined) {
-      row.querySelector('summary').focus();
-      row.querySelector('[type=number]').value = '';
+      row.querySelector('[data-level="0"]').focus();
+      const range = row.querySelector('[data-upto]');
+      if (range) range.value = 10;
+      row.querySelector('[type=number]').value = state.n;
       for (const box of row.querySelectorAll('[data-row]')) box.checked = false;
     }
     for (const b of row.querySelectorAll('[data-level]')) b.setAttribute('aria-pressed', b.dataset.level === (level || '0'));
@@ -546,11 +603,11 @@ $('panel').addEventListener('click', event => {
   }
   if (step) {
     const input = button.parentNode.querySelector('input');
-    if (!input.value) input.value = input.placeholder;
     input.stepUp(+step);
     sync(input);
   }
   if (button.dataset.lesson) openGuide(button.dataset.lesson);
+  if (button.hasAttribute('data-chart')) openGuide('table', +button.closest('.topic').querySelector('[data-upto]').value);
   if (remove !== undefined) {
     const row = button.closest('.topic');
     const index = state.t.findIndex(p => p.id === row.dataset.id);
@@ -568,40 +625,103 @@ function lessonFor(id) {
   return Object.keys(guideLessons).find(key => guideLessons[key].topics.includes(id));
 }
 
-function openGuide(preferred) {
-  const choices = [...new Set([preferred, ...state.t.map(p => lessonFor(p.id)), ...Object.keys(guideLessons)].filter(Boolean))];
-  $('lesson').replaceChildren(...choices.map(key => new Option(guideLessons[key][state.l][0], key)));
+function openGuide(preferred, upto) {
+  const S = L[state.l];
+  const choices = [...new Set([...state.t.map(p => lessonFor(p.id)), ...Object.keys(guideLessons)].filter(Boolean))];
+  $('lesson').replaceChildren(...choices.map(key => new Option(guideLessons[key][state.l][0], key)), new Option(S.tables, 'table'));
+  if (preferred) $('lesson').value = preferred;
+  const table = state.t.find(p => TOPICS[p.id].rows);
+  $('chartRange').innerHTML = tableRanges(S, upto || table?.upto);
+  for (const box of $('extras').querySelectorAll('input')) box.checked = false;
+  $('extras').open = matchMedia('(min-width: 901px)').matches;
+  $('guideZoom').setAttribute('aria-label', S.zoom);
+  $('guideView').setAttribute('aria-label', S.guidePreview);
   drawGuide();
   $('coach').showModal();
 }
 
-function drawGuide() {
-  const S = L[state.l], lesson = guideLessons[$('lesson').value];
-  const [title, question, ...steps] = lesson[state.l];
+function drawGuide(event) {
+  const S = L[state.l], key = $('lesson').value;
+  const lesson = guideLessons[key];
   const number = $('sheets').querySelector('.active')?.dataset.number || state.s;
+  const title = lesson ? lesson[state.l][0] : S.tables;
+  const upto = +$('chartRange').value;
   document.title = `${S.parent} – ${title} – ${sheetLabel(S, number)}`;
-  const html = lesson.diagrams.map((diagram, i) => `<section class="method">
+  $('chartSetting').hidden = !!lesson;
+  $('sourceNotes').hidden = $('s-guideHelp').hidden = !lesson;
+  const extras = [...$('extras').querySelectorAll(':checked')].map(input => input.value);
+  const primary = lesson ? explanation(S, lesson) :
+    `<header><small>1 – 10 × 1 – ${upto}</small><h2>${S.tables} · ${S.upTo} ${10 * upto}</h2></header>` + multiplicationTable(S, upto);
+  const pages = [primary, ...extras.map(id => {
+    const content = id === 'grid' ? squaredPaper(S, 215) : id === 'ruler' ? rulerPage(S) : figurePage(S);
+    return `<header><h2>${S[id]}${id === 'grid' ? ' · 5 mm' : ''}</h2>
+      <div class="calibrate"><p>${S.sizeHint}</p>
+      <svg viewBox="0 0 54 12" width="54mm" height="12mm" text-anchor="middle" aria-hidden="true"><path d="M2 8h50M2 5v6M52 5v6" stroke="currentColor" stroke-width=".4"/>${diagramLabel('5 cm', 27, 5, 3.6)}</svg></div>
+      </header>${content}`;
+  })];
+  $('guidePages').innerHTML = pages.map((page, i) => `<article class="guide-page ${i ? 'aid' : lesson ? 'lesson-card' : 'chart'}">
+    ${page}
+    <div class="folio"><b>${title} · ${sheetLabel(S, number)}</b><span>${S.page} ${i + 1} / ${pages.length}</span></div>
+  </article>`).join('');
+  const added = event?.target.checked ? extras.indexOf(event.target.value) + 1 : 0;
+  showGuidePage(added);
+}
+
+function explanation(S, lesson) {
+  const [title, question, ...steps] = lesson[state.l];
+  const [name, url] = teachingSources[lesson.source];
+  $('sourceNotes').href = url;
+  $('sourceNotes').textContent = `${S.guideSource} · ${name} ↗`;
+  const methods = lesson.diagrams.map((diagram, i) => `<section class="method">
     <div class="drawing">${diagram}</div>
     <div><h3><b>${i + 1}</b>${steps[2 * i]}</h3><p>${steps[2 * i + 1]}</p></div>
   </section>`).join('');
-  $('guideView').innerHTML = `<article class="lesson-card">
-    <header><small>${S.parent} · ${title}</small><h2>${question}</h2></header>
-    ${html}
-    <div class="try"><div><b>${S.tryIt}</b><p>${steps[6]}</p></div><strong>${steps[7]}</strong></div>
-    <div class="folio"><b>${S.explain} · ${sheetLabel(S, number)}</b><span>${S.page} 1 / 1</span></div>
-  </article>`;
+  const copy = `<header><small>${S.parent} · ${title}</small><h2>${question}</h2></header>
+    ${methods}
+    <div class="slip"><b>${S.slip}</b><p>${steps[8]}</p></div>
+    <div class="try"><div><b>${S.tryIt}</b><p>${steps[6]}</p></div><strong>${steps[7]}</strong></div>`;
+  // Only change visible notation. SVG coordinates use decimal points in every locale.
+  const template = document.createElement('template');
+  template.innerHTML = copy;
+  const walker = document.createTreeWalker(template.content, NodeFilter.SHOW_TEXT);
   const decimal = formatters(S).n(1.1)[1];
-  const walker = document.createTreeWalker($('guideView'), NodeFilter.SHOW_TEXT);
   while (walker.nextNode()) {
     const text = walker.currentNode;
     text.data = text.data.replace(/(\d)\.(?=\d)/g, '$1' + decimal).replaceAll('×', S.mul).replaceAll('÷', S.div);
   }
-  $('guideView').scrollTop = 0;
+  return template.innerHTML + `<a class="citation" href="${url}" target="_blank" rel="noopener noreferrer">${S.guideSource} · ${name}</a>`;
 }
 
+function showGuidePage(index) {
+  const pages = $('guidePages').children;
+  $('guidePages').querySelector('.active')?.classList.remove('active');
+  pages[index].classList.add('active');
+  updatePager($('guideCurrent'), index, pages.length);
+  $('guideView').scrollTo(0, 0);
+}
+
+$('guides').addEventListener('click', () => openGuide());
 $('explain').addEventListener('click', () => openGuide());
+$('tables').addEventListener('click', () => openGuide('table'));
 $('lesson').addEventListener('change', drawGuide);
-$('coach').addEventListener('close', () => { document.title = worksheetTitle(L[state.l]); });
+$('chartRange').addEventListener('change', drawGuide);
+$('extras').addEventListener('change', drawGuide);
+$('guidePrev').addEventListener('click', () => showGuidePage(+$('guideCurrent').value - 1));
+$('guideNext').addEventListener('click', () => showGuidePage(+$('guideCurrent').value + 1));
+$('guideCurrent').addEventListener('change', () => showGuidePage(+$('guideCurrent').value));
+$('guideZoom').addEventListener('click', () => {
+  const zoom = $('guideView').classList.toggle('enlarged');
+  $('guideZoom').setAttribute('aria-pressed', zoom);
+});
+new ResizeObserver(([entry]) => {
+  const width = entry.contentRect.width;
+  if (width) $('guidePages').style.zoom = Math.min(1, width / 794);
+}).observe($('guideView'));
+$('coach').addEventListener('close', () => {
+  $('guideView').classList.remove('enlarged');
+  $('guideZoom').setAttribute('aria-pressed', false);
+  document.title = worksheetTitle(L[state.l]);
+});
 $('s-guidePrint').addEventListener('click', () => window.print());
 
 // The QR links only to this static app. No photos, names or AI credentials pass through it.
@@ -613,7 +733,7 @@ function shortcut(S, number) {
   code.make();
   return `<div class="block scan"><a href="${url.replaceAll('&', '&amp;')}" data-check="${number}" aria-haspopup="dialog">
     <span class="qr${code.getModuleCount() > 77 ? ' large' : ''}" aria-hidden="true">${code.createSvgTag({ scalable: true })}</span>
-    <span><strong>${S.check} · #${number}</strong>${S.scan}<small>ChatGPT · Claude · Gemini</small></span>
+    <span><strong>${S.check} · #${number}</strong>${S.scan}<small>ChatGPT · Claude · Gemini &nbsp; ${site}</small></span>
   </a></div>`;
 }
 
@@ -651,7 +771,7 @@ function checkingPrompt() {
   }
   $('prompt').value = lines.join('\n');
   $('copy').textContent = S.copy;
-  $('inspect').open = false;
+  $('prompt').scrollTop = 0;
 }
 
 function openChecker(number) {
@@ -663,18 +783,21 @@ function openChecker(number) {
   $('checkSheet').disabled = state.c === 1;
   checkingPrompt();
   $('checker').showModal();
-  $('checker').scrollTop = 0;
+  $('checker').querySelector('form').scrollTop = 0;
 }
 
+function selectPrompt() {
+  $('prompt').focus();
+  $('prompt').select();
+}
+$('s-selectText').addEventListener('click', selectPrompt);
 $('copy').addEventListener('click', async () => {
   const S = L[state.l];
   try {
     await navigator.clipboard.writeText($('prompt').value);
     $('copy').textContent = '✓ ' + S.copied;
   } catch {
-    $('inspect').open = true;
-    $('prompt').focus();
-    $('prompt').select();
+    selectPrompt();
     $('copy').textContent = S.manual;
   }
 });
@@ -683,6 +806,11 @@ for (const id of ['check', 'quickCheck']) {
   $(id).addEventListener('click', () => openChecker(+$('sheets').querySelector('.active').dataset.number));
 }
 $('sheets').addEventListener('click', event => {
+  if (event.target.closest('[data-solutions]')) {
+    goToPage(current + 1);
+    $('answers').focus({ preventScroll: true });
+    return;
+  }
   const link = event.target.closest('[data-check]');
   if (link) {
     event.preventDefault();
@@ -703,12 +831,15 @@ $('undo').addEventListener('click', () => {
   const { index, pick } = removed.pop();
   state.t.splice(index, 0, pick);
   paintTopics();
-  $('topics').querySelector(`[data-id="${pick.id}"] summary`).focus();
+  $('topics').querySelector(`[data-id="${pick.id}"] [data-level][aria-pressed=true]`).focus();
 });
-for (const id of ['prev', 'next']) $(id).addEventListener('click', () => {
-  displayPage(current + (id === 'next' ? 1 : -1));
+function goToPage(index) {
+  displayPage(index);
   if ($('preview').getBoundingClientRect().top < 0) $('preview').scrollIntoView();
-});
+}
+$('prev').addEventListener('click', () => goToPage(current - 1));
+$('next').addEventListener('click', () => goToPage(current + 1));
+$('current').addEventListener('change', () => goToPage(+$('current').value));
 $('templates').addEventListener('click', event => {
   const set = event.target.closest('button')?.dataset.set;
   if (!set) return;
@@ -731,7 +862,45 @@ $('fresh').addEventListener('click', () => {
   }
   paintSheets();
 });
-$('print').addEventListener('click', () => window.print());
+function numberBundle(part) {
+  const selector = part === 'tasks' ? '.sheet:not(.key)' : part === 'keys' ? '.key' : '.sheet, .duplex';
+  const pages = $('sheets').querySelectorAll(selector);
+  pages.forEach((page, i) => { page.querySelector('.bundle').textContent = `${L[state.l].bundle} ${i + 1} / ${pages.length}`; });
+}
+
+$('print').addEventListener('click', () => {
+  if (!state.k) return window.print();
+  const S = L[state.l], sheets = $('sheets');
+  const tasks = sheets.querySelectorAll('.sheet:not(.key)').length;
+  const keys = sheets.querySelectorAll('.key').length;
+  const pad = sheets.querySelector('.duplex');
+  const counts = { tasks, keys, both: tasks + keys + (pad ? 1 : 0) };
+  for (const button of $('printMenu').querySelectorAll('[data-part]')) {
+    const count = counts[button.dataset.part];
+    button.querySelector('small').textContent = `${count} ${unitLabel(count === 1 ? S.page : S.pages)}`;
+  }
+  $('duplexHint').textContent = (pad ? S.duplexPad : S.duplex).replace('{n}', tasks + 1);
+  $('printMenu').showModal();
+  $('printMenu').querySelector('form').scrollTop = 0;
+});
+
+$('printMenu').addEventListener('click', event => {
+  const button = event.target.closest('[data-part]');
+  if (!button) return;
+  $('sheets').dataset.print = button.dataset.part;
+  document.title = worksheetTitle(L[state.l]) + ' – ' + button.querySelector('span').textContent;
+  window.print();
+});
+
+// Browser print shortcuts also put the answer key on a fresh sheet.
+addEventListener('beforeprint', () => numberBundle($('sheets').dataset.print || 'both'));
+function resetPrint() {
+  if ($('sheets').dataset.print) document.title = worksheetTitle(L[state.l]);
+  delete $('sheets').dataset.print;
+  numberBundle();
+}
+addEventListener('afterprint', resetPrint);
+$('printMenu').addEventListener('close', resetPrint);
 $('zoom').addEventListener('click', () => {
   const enlarged = $('canvas').classList.toggle('enlarged');
   $('zoom').setAttribute('aria-pressed', enlarged);
@@ -766,7 +935,7 @@ function openWorksheet() {
 if (window.top === window.self) {
   addEventListener('hashchange', () => { openWorksheet(); window.scrollTo(0, 0); });
   openWorksheet();
-  if (document.fonts.status === 'loading') document.fonts.ready.then(paintSheets);
+  if (document.fonts.status === 'loading') document.fonts.ready.then(() => paintSheets());
 } else {
   // Keep the editor and clipboard controls out of other sites' frames.
   const link = $('home');

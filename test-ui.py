@@ -12,6 +12,30 @@ with sync_playwright() as playwright, playwright.chromium.launch(channel="chrome
     page.goto(base + "#l=en&g=3&s=12345")
     page.evaluate("document.fonts.ready")
 
+    # Difficulty and counts are always one tap away, and inherited counts work with arrow keys.
+    times = page.locator("[data-id=times]")
+    expect(times.locator("[data-level]:visible")).to_have_count(3)
+    expect(times.locator("#count-times")).to_have_value("6")
+    page.press("#count-times", "ArrowUp")
+    expect(times.locator("#count-times")).to_have_value("7")
+    times.locator('[data-level="1"]').click()
+    page.fill("#n", "8")
+    expect(page.locator("#count-divide")).to_have_value("8")
+    expect(page.locator("#count-times")).to_have_value("7")
+    times.locator("[data-upto]").select_option("20")
+    assert "times.n7.hard.x20" in page.url
+    page.click("#tables")
+    expect(page.locator("#chartRange")).to_have_value("20")
+    assert page.locator(".products td").count() == 200 and page.locator(".products td").last.inner_text() == "200"
+    page.select_option("#chartRange", "12")
+    assert page.locator(".products td").count() == 120 and page.locator(".products td").last.inner_text() == "120"
+    page.keyboard.press("Escape")
+    times.locator("[data-reset]").click()
+    expect(times.locator("#count-times")).to_have_value("8")
+    expect(times.locator("[data-upto]")).to_have_value("10")
+    expect(times.locator('[data-level="0"]')).to_have_attribute("aria-pressed", "true")
+    page.fill("#n", "6")
+    page.wait_for_url("**/*&n=6&c=*")
     original = page.url
     page.click("#edit")
     page.click("#s-clear")
@@ -77,8 +101,8 @@ with sync_playwright() as playwright, playwright.chromium.launch(channel="chrome
     page.click("#zoom")
     assert page.locator("#canvas").evaluate("el => el.scrollWidth > el.clientWidth")
     page.click("#zoom")
-    for _ in range(4):
-        page.click("#next")
+    page.select_option("#current", "3")
+    page.click("#next")
     second = page.locator(".sheet.active").get_attribute("data-number")
     page.click("#answers")
     assert page.locator(".sheet.active").get_attribute("data-number") == second
@@ -89,6 +113,12 @@ with sync_playwright() as playwright, playwright.chromium.launch(channel="chrome
     assert page.input_value("#checkSheet") == second
     expected = page.input_value("#prompt")
     assert second in expected and "81." in expected
+    expect(page.locator("#prompt")).to_be_visible()
+    page.click("#s-selectText")
+    assert page.locator("#prompt").evaluate("p => p.selectionStart === 0 && p.selectionEnd === p.value.length")
+    page.evaluate("Object.defineProperty(navigator, 'clipboard', {value:{writeText:async t=>window.copiedText=t}})")
+    page.click("#copy")
+    assert page.evaluate("window.copiedText") == expected
     page.keyboard.press("Escape")
     page.goto(base + "#" + link.split("#")[1])
     expect(page.locator("#checker")).to_be_visible()
@@ -100,12 +130,44 @@ with sync_playwright() as playwright, playwright.chromium.launch(channel="chrome
     page.click("[data-set=fractions]")
     page.click("#explain")
     expect(page.locator("#lesson")).to_have_value("pieces")
+    page.click("#s-extra")
+    expect(page.locator("#s-cutNote")).to_be_hidden()
+    for kind in ("ruler", "figures", "grid"):
+        page.check(f"#extras [value={kind}]")
+    expect(page.locator("#s-cutNote")).to_be_visible()
+    expect(page.locator("#guideCurrent")).to_have_value("1")
+    page.click("#guidePrev")
+    expect(page.locator("#guideCurrent")).to_have_value("0")
     page.emulate_media(media="print")
+    assert page.locator(".guide-page:visible").count() == 4
+    assert all(f"{i} / 4" in line for i, line in enumerate(page.locator(".guide-page .folio").all_text_contents(), 1))
     assert not page.locator(".sheet:visible").count()
     assert page.locator(".lesson-card .method:visible").count() == 3
     assert page.locator(".lesson-card .drawing svg").count() == 3
     page.emulate_media(media="screen")
     page.keyboard.press("Escape")
+
+    # Three exercise pages must never share the third page's reverse with a solution.
+    page.goto(base + "#l=en&g=5&t=colmul.n24&n=4&m=t&s=54321")
+    expect(page.locator(".duplex")).to_have_count(1)
+    expect(page.locator(".sheet:not(.key)")).to_have_count(3)
+    expect(page.locator(".key")).to_have_count(1)
+    page.evaluate("window.print = () => dispatchEvent(new Event('beforeprint'))")
+    page.click("#print")
+    expect(page.locator("#duplexHint")).to_contain_text("4")
+    for choice, expected_pages in (("tasks", [0, 0, 0]), ("keys", [1]), ("both", [0, 0, 0, 2, 1])):
+        page.click(f"[data-part={choice}]")
+        page.emulate_media(media="print")
+        assert page.locator("#sheets > :visible").evaluate_all("""ps => ps.map(p =>
+            p.matches('.duplex') ? 2 : p.matches('.key') ? 1 : 0)""") == expected_pages
+        count = len(expected_pages)
+        assert page.locator("#sheets .bundle:visible").all_text_contents() == [f"PDF {i+1} / {count}" for i in range(count)]
+        page.emulate_media(media="screen")
+        page.evaluate("dispatchEvent(new Event('afterprint'))")
+    page.keyboard.press("Escape")
+    page.fill("#count-colmul", "16")
+    expect(page.locator(".sheet:not(.key)")).to_have_count(2)
+    expect(page.locator(".duplex")).to_have_count(0)
 
     # A4 includes its margins. Verify the contents fit above the page numbers.
     page.emulate_media(media="print")
@@ -135,4 +197,4 @@ with sync_playwright() as playwright, playwright.chromium.launch(channel="chrome
     assert not page.locator(".sheet").count() and page.is_visible("#summary.warning")
     assert all(url.startswith(("file:", "data:")) for url in requests), requests
     assert not errors, errors
-    print("ok: editor, mobile, numbered print pages, parent guides, QR matching, locales and offline requests")
+    print("ok: editor, tables, mobile, duplex separation, guide pages, QR and prompt matching, locales and offline requests")

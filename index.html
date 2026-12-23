@@ -8,13 +8,16 @@
 <title>Swiss Math Worksheets</title>
 <meta name="description" content="Free printable math worksheets for Swiss primary school, grades 1 to 6, with answer keys for parents. Mathe-Arbeitsblätter, fiches de maths, schede di matematica.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e82e39'/%3E%3Cpath d='M16 6v20M6 16h20' stroke='white' stroke-width='6'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/app.css?v=1.2.0">
-<link rel="stylesheet" href="assets/sheets.css">
+<link rel="stylesheet" href="assets/app.css?v=1.3.0">
+<link rel="stylesheet" href="assets/sheets.css?v=1.3.0">
 </head>
 <body>
 <header class="top">
   <div class="wrap">
     <a class="brand" id="home" href="./"><span class="logo" aria-hidden="true"></span><strong id="s-app">Swiss Math Worksheets</strong></a>
+    <button type="button" id="guides" aria-haspopup="dialog">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1zm9 1v14"/></svg>
+    </button>
     <button type="button" id="help" aria-haspopup="dialog">
       <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.4 9a2.7 2.7 0 1 1 4.3 2.2Q12 12 12 13.6M12 17h.01"/></svg>
       <span id="s-help"></span>
@@ -77,6 +80,7 @@
       <div id="counts"></div>
       <label class="row"><span id="s-key"></span><input type="checkbox" id="k" role="switch"></label>
       <label class="row" id="qrRow"><span id="s-qr"></span><input type="checkbox" id="qr"></label>
+      <p class="hint" id="s-qrHelp"></p>
       <p class="hint" id="summary" role="status"></p>
     </section>
     <section class="tools" aria-labelledby="s-parent">
@@ -84,6 +88,10 @@
       <button type="button" id="explain" aria-haspopup="dialog">
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1zm9 1v14"/></svg>
         <span><strong id="s-explain"></strong><small id="s-explainHint"></small></span>
+      </button>
+      <button type="button" id="tables" aria-haspopup="dialog">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M9 3v18m6-18v18"/></svg>
+        <span><strong id="s-tables"></strong><small id="s-tableHint"></small></span>
       </button>
       <button type="button" id="check" aria-haspopup="dialog">
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V5a2 2 0 0 1 2-2h4m6 0h4a2 2 0 0 1 2 2v4m0 6v4a2 2 0 0 1-2 2h-4M9 21H5a2 2 0 0 1-2-2v-4m5-3 3 3 5-6"/></svg>
@@ -123,20 +131,42 @@
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V5a2 2 0 0 1 2-2h4m6 0h4a2 2 0 0 1 2 2v4m0 6v4a2 2 0 0 1-2 2h-4M9 21H5a2 2 0 0 1-2-2v-4m5-3 3 3 5-6"/></svg>
         <span id="s-ai"></span>
       </button>
-      <button type="button" id="prev"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
-      <span id="current" role="status"></span>
-      <button type="button" id="next"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+      <span id="activeNumber" role="status"></span>
+      <button type="button" class="turn" id="prev"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+      <select id="current"></select>
+      <button type="button" class="turn" id="next"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
       <button type="button" id="zoom" aria-pressed="false" aria-controls="canvas">
         <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/><path d="M10 7v6"/></svg>
       </button>
     </div>
-    <div class="canvas" id="canvas"><div id="paperWidth"></div><div class="sheets" id="sheets"></div></div>
+    <div class="canvas" id="canvas" tabindex="0"><div id="paperWidth"></div><div class="sheets" id="sheets"></div></div>
   </section>
 </main>
 <footer class="foot wrap">
-  <span id="s-privacy"></span><span class="credit">v1.2.0 · <a href="https://slawomirbabicz.com/">slawomirbabicz.com</a></span><a href="https://github.com/sbabicz/swiss-math-worksheets/blob/main/CONTRIBUTING.md" id="s-contribute"></a>
+  <span id="s-privacy"></span>
+  <a href="https://github.com/sbabicz/swiss-math-worksheets" id="s-source" target="_blank" rel="noopener noreferrer"></a>
+  <a href="https://github.com/sbabicz/swiss-math-worksheets/issues/new/choose" id="s-suggest" target="_blank" rel="noopener noreferrer"></a>
+  <span class="credit">v1.3.0 · <a href="https://slawomirbabicz.com/">slawomirbabicz.com</a></span>
 </footer>
 
+<dialog id="printMenu" aria-labelledby="s-printChoice">
+  <form method="dialog">
+    <div class="heading"><h2 id="s-printChoice"></h2><button class="close"></button></div>
+    <button type="button" data-part="tasks">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 12h8m-8 4h6"/></svg>
+      <span id="s-justTasks"></span><small></small>
+    </button>
+    <button type="button" data-part="keys">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M7.7 12.2l3 3.1 5.9-6.4"/></svg>
+      <span id="s-justAnswers"></span><small></small>
+    </button>
+    <button type="button" data-part="both" aria-describedby="duplexHint">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6V3h11v3m-6 4h11v11H9ZM4 6v11h2M12 14h5m-5 3h4"/></svg>
+      <span id="s-printTogether"></span><small></small>
+    </button>
+    <p id="duplexHint" class="hint"></p>
+  </form>
+</dialog>
 <dialog id="picker" aria-labelledby="s-what">
   <form method="dialog">
     <div class="heading"><h2 id="s-what"></h2><button class="close" value="cancel" formnovalidate></button></div>
@@ -154,6 +184,7 @@
     <div class="heading"><h2 id="helpTitle"></h2><button class="close"></button></div>
     <ol><li id="s-start"></li><li id="s-change"></li><li id="s-hint"></li><li id="s-parentHelp"></li></ol>
     <p class="hint" id="s-reuse"></p>
+    <a class="hint" href="https://github.com/sbabicz/swiss-math-worksheets/blob/main/CONTRIBUTING.md" id="s-contribute" target="_blank" rel="noopener noreferrer"></a>
   </form>
 </dialog>
 <dialog id="checker" aria-labelledby="checkTitle">
@@ -162,11 +193,12 @@
     <label class="choose-sheet"><span id="s-sheet"></span><select id="checkSheet" aria-labelledby="s-sheet"></select></label>
     <ol>
       <li><span id="s-copyStep"></span>
-        <button type="button" class="primary" id="copy" aria-live="polite"></button>
-        <details id="inspect">
-          <summary id="s-inspect"></summary>
-          <textarea readonly id="prompt" rows="6" aria-labelledby="s-inspect"></textarea>
-        </details>
+        <textarea readonly id="prompt" rows="7" aria-describedby="shortcuts"></textarea>
+        <div class="copy-actions">
+          <button type="button" class="primary" id="copy" aria-live="polite"></button>
+          <button type="button" class="secondary" id="s-selectText"></button>
+        </div>
+        <div id="shortcuts"><span><kbd>Ctrl</kbd> + <kbd>A</kbd> → <kbd>Ctrl</kbd> + <kbd>C</kbd></span><span><kbd>⌘ A</kbd> → <kbd>⌘ C</kbd></span></div>
       </li>
       <li><span id="s-openStep"></span>
         <div class="providers">
@@ -178,22 +210,53 @@
       <li id="s-photoStep"></li>
     </ol>
     <p id="s-safety" class="hint"></p>
+    <a id="reviewCode" class="hint" href="https://github.com/sbabicz/swiss-math-worksheets/blob/main/app.js" target="_blank" rel="noopener noreferrer"></a>
   </form>
 </dialog>
 <dialog id="coach" aria-labelledby="coachTitle">
   <form method="dialog">
     <div class="heading"><h2 id="coachTitle"></h2><button class="close"></button></div>
-    <select id="lesson" aria-labelledby="coachTitle"></select>
-    <div id="guideView"></div>
-    <footer><button type="button" class="primary" id="s-guidePrint"></button></footer>
+    <div class="guide-options">
+      <select id="lesson" aria-labelledby="coachTitle"></select>
+      <label id="chartSetting" hidden><span id="s-range"></span><select id="chartRange"></select></label>
+      <p class="hint" id="s-guideHelp"></p>
+      <details id="extras">
+        <summary id="s-extra"></summary>
+        <label>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18m6-18v18"/></svg>
+          <span><b id="s-grid"></b><small>5 mm</small></span><input type="checkbox" value="grid">
+        </label>
+        <label>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 16 16 2l6 6-14 14zM6 12l3 3M9 9l2 2m1-5 3 3"/></svg>
+          <span><b id="s-ruler"></b><small>0 – 15 cm</small></span><input type="checkbox" value="ruler">
+        </label>
+        <label>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2l5 8H7zM3 14h7v7H3z"/><circle cx="17.5" cy="17.5" r="3.7"/></svg>
+          <b id="s-figures"></b><input type="checkbox" value="figures">
+        </label>
+        <p class="hint" id="s-cutNote"></p>
+      </details>
+      <a id="sourceNotes" target="_blank" rel="noopener noreferrer"></a>
+    </div>
+    <button type="button" class="primary" id="s-guidePrint"></button>
+    <div id="guidePager" class="pager">
+      <span id="s-guidePreview"></span>
+      <button type="button" class="turn" id="guidePrev"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+      <select id="guideCurrent"></select>
+      <button type="button" class="turn" id="guideNext"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+      <button type="button" id="guideZoom" aria-pressed="false" aria-controls="guideView">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/><path d="M10 7v6"/></svg>
+      </button>
+    </div>
+    <div id="guideView" class="canvas" tabindex="0"><div id="guidePages"></div></div>
   </form>
 </dialog>
 <noscript><p>This page needs JavaScript to make the worksheets.</p></noscript>
 
 <script src="assets/qrcode.js"></script>
-<script src="generators.js?v=1.2.0"></script>
-<script src="languages.js"></script>
-<script src="explain.js"></script>
-<script src="app.js"></script>
+<script src="generators.js?v=1.3.0"></script>
+<script src="languages.js?v=1.3.0"></script>
+<script src="explain.js?v=1.3.0"></script>
+<script src="app.js?v=1.3.0"></script>
 </body>
 </html>

@@ -192,6 +192,37 @@ for (const [id, length] of [['fracstory', 5], ['fracopen', 4], ['decstory', 4]])
 assert.deepStrictEqual(Object.values(AREAS).flat().sort(), Object.keys(TOPICS).sort());
 
 // ---------- what the parent narrows down ----------
+// Every switch changes the exercises, even where a topic only belongs to one grade.
+for (let g = 1; g <= 6; g++) {
+  const topics = offer(g), standard = sheet(g, topics, 12, 12345, F);
+  for (const level of [-1, 1]) {
+    const changed = sheet(g, topics.map(({ id }) => ({ id, level })), 12, 12345, F);
+    changed.forEach(({ id, problems }, i) => assert.notDeepStrictEqual(problems, standard[i].problems, `${g} ${id} ${level} unchanged`));
+  }
+}
+
+// Previously printed .h and .e codes must still return the old answers.
+const oldLevels = 'times.h.r7,decforms.h,fracopen.h';
+assert.strictEqual(formatPicks(parsePicks(oldLevels, 5)), 'times.r7,decforms.h,fracopen.h');
+for (const [grade, legacy, normal] of [[3, 'times.h.r7,divide.e.r8', 'times.r7,divide.r8'], [5, 'decforms.h,fracopen.h', 'decforms,fracopen']]) {
+  const questions = code => sheet(grade, parsePicks(code, grade), 20, 53104, F).map(s => s.problems);
+  assert.deepStrictEqual(questions(legacy), questions(normal));
+}
+
+for (const upto of [5, 10, 12, 15, 20]) {
+  const code = 'times.n40.r10.x' + upto + ',divide.n40.r10.x' + upto;
+  const picks = parsePicks(code, 3);
+  assert.deepStrictEqual(parsePicks(formatPicks(picks), 3), picks);
+  for (const section of sheet(3, picks, 2, 12345, F)) {
+    const products = section.problems.map(({ q, a }) => {
+      checkProblem(section.id, q, a, q);
+      return section.id === 'times' ? +a[0] : parseInt(q, 10);
+    });
+    assert.strictEqual(Math.max(...products), 10 * upto);
+  }
+}
+assert.strictEqual(formatPicks(parsePicks('times.x4,divide.x21,add.x20', 3)), 'times,divide,add');
+
 // Ticked times tables: only those rows turn up, and all of them do.
 for (const g of [2, 3, 4]) {
   for (const rows of [[7], [6, 8, 9]]) {
@@ -214,7 +245,7 @@ assert.deepStrictEqual(sheet(3, [{ id: 'times', n: 5 }, 'coladd'], 12, 1, F).map
 // numbers out of range and repeats are dropped or clamped.
 assert.deepStrictEqual(
   parsePicks('__proto__,constructor.h,add.n999.e.r2-3,times.r1-7-7-99.n1,percent,add.h,,bonds.h,divide.r7-x.zzz', 3),
-  [{ id: 'add', n: 40, level: -1, rows: [] }, { id: 'times', n: 0, level: 0, rows: [7] }, { id: 'bonds', n: 0, level: 0, rows: [] },
+  [{ id: 'add', n: 40, level: -1, gradeOnly: true, rows: [] }, { id: 'times', n: 0, level: 0, rows: [7] }, { id: 'bonds', n: 0, level: 0, rows: [] },
     { id: 'divide', n: 0, level: 0, rows: [] }]);
 assert.deepStrictEqual(normalize([null, 7, { id: 'clock', level: 5, n: -3, rows: 'x' }, { id: 'times', n: '9', level: '-1', rows: [10, 2.5, '4'] }], 3),
   [{ id: 'clock', n: 0, level: 0, rows: [] }, { id: 'times', n: 9, level: -1, rows: [4, 10] }]);

@@ -142,6 +142,50 @@
 .note { margin: 2mm 0 0; font-size: 8.5pt; color: #4b5563; }
 .empty { padding: 80px 24px; text-align: center; color: var(--muted); font-size: 18px; }
 
+/* Parent guides and printable teaching materials */
+.guide-page {
+  position: relative; width: 210mm; height: 296mm; margin: 0 auto; padding: 12mm 15mm 20mm;
+  color: #192a45; background: #fff; box-shadow: 0 2px 6px #1a355614, 0 12px 30px #1a355615;
+  font-size: 12pt; line-height: 1.4; print-color-adjust: exact; -webkit-print-color-adjust: exact;
+}
+.guide-page header { border: .3mm solid #cde1ed; border-radius: 4mm; background: #eef7fd; padding: 5mm 6mm; }
+.guide-page header small { color: #30608c; font-size: 11pt; font-weight: 700; }
+.guide-page h2 { margin: 1mm 0 0; font-size: 21pt; line-height: 1.17; letter-spacing: -.035em; }
+.guide-page h3 { font-size: 13pt; margin: 0; line-height: 1.28; letter-spacing: -.02em; }
+.guide-page p { margin: 1.2mm 0 0; color: #32485f; }
+.guide-page .folio { inset-inline: 15mm; gap: 3mm; }
+.guide-page .folio span { white-space: nowrap; }
+.lesson-card { display: flex; flex-direction: column; gap: 3mm; }
+.method { display: grid; grid-template-columns: 42% minmax(0, 1fr); flex: 1; gap: 6mm; align-items: center; padding-block: 2mm; }
+.method + .method { border-top: 1px solid var(--line); padding-top: 5mm; }
+.drawing { background: #f1f9f7; border: .25mm solid #d5eae6; border-radius: 4mm; padding: 2mm 0; }
+.method:nth-of-type(2) .drawing { background: #f5f4fc; border-color: #e3def7; }
+.method:nth-of-type(3) .drawing { background: #f4f8fe; border-color: #dce7f4; }
+.drawing svg { display: block; width: 100%; max-width: 340px; margin: auto; font-variant-numeric: tabular-nums; }
+.drawing svg.metric { width: 72mm; height: auto; max-width: 100%; }
+.method h3 { display: flex; gap: 2.5mm; align-items: center; font-size: 14pt; }
+.method h3 b { display: grid; place-items: center; flex: none; font-size: 11pt; color: #fff; background: #076d65; border-radius: 50%; width: 7mm; height: 7mm; }
+.slip { border-left: 1mm solid #5586bb; padding: .7mm 4mm; font-size: 11pt; }
+.try { display: flex; align-items: center; justify-content: space-between; gap: 4mm; background: #fff5dd; border: .25mm solid #f2daa8; border-radius: 3.5mm; padding: 4mm 5mm; }
+.try strong { padding: 2.5mm 3.5mm; border-radius: 2mm; background: white; white-space: nowrap; }
+.citation { align-self: flex-start; font-size: 9pt; color: #516984; }
+.aid header { margin-bottom: 5mm; padding: 4mm 5mm; }
+.calibrate { display: flex; align-items: center; gap: 4mm; font-size: 10pt; }
+.calibrate svg { flex: none; }
+.metric { display: block; margin-inline: auto; overflow: visible; }
+.aid h3 { margin: 5mm 0 3mm; font-size: 12pt; }
+.aid .key-note { padding: 3mm; background: #f2f7fc; border-radius: 2mm; font-size: 11pt; }
+.chart p { margin: 4mm 0; }
+.products { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: center; height: 173mm; font-size: 13pt; font-weight: 500; font-variant-numeric: tabular-nums; }
+.products th, .products td { border: .3mm solid #a7b6c8; padding: 0; }
+.products th { background: #e6f0fc; color: #1e446c; }
+.products tr:nth-child(even) td { background: #f5f8fc; }
+.products :is(td, th):nth-child(6) { border-right: .55mm solid #748ba8; }
+.products tr:nth-child(5n) { border-bottom: .55mm solid #748ba8; }
+.products tbody tr:nth-child(4) td:nth-child(-n+8), .products tbody tr:nth-child(-n+4) td:nth-child(8) { background: #d7f1e8; }
+.products tbody tr:nth-child(4) td:nth-child(8) { background: #ffdd89; color: #112f47; font-weight: 850; border: .6mm solid #182f4a; }
+.chart .try { margin-top: 6mm; }
+
 @page { size: A4; margin: 0; }
 @media print {
   body { background: #fff; }
@@ -149,15 +193,16 @@
   main.wrap, .preview, .canvas { display: block; width: auto; padding: 0; margin: 0; border: 0; box-shadow: none; background: none; }
   .sheets { zoom: 1 !important; }
   .sheet { margin: 0; border-radius: 0; box-shadow: none; }
-  .sheet + .sheet { break-before: page; }
+  .sheet, .duplex { break-after: page; }
+  .duplex { position: relative; height: 296mm; }
+  .back-note { display: none; }
+  #sheets[data-print=tasks] :is(.key, .duplex), #sheets[data-print=keys] > :not(.key) { display: none; }
+  body:has(#coach[open]) { overflow: visible; }
   body:has(#coach[open]) main.wrap, #coach form > :not(#guideView) { display: none; }
   #coach[open] { display: block !important; position: static; inset: auto; width: 210mm; max-height: none; border-radius: 0; box-shadow: none; overflow: visible; }
   #coach::backdrop { display: none; }
-  #coach form, #guideView { display: block; max-height: none; overflow: visible; padding: 0; }
-  .lesson-card { position: relative; height: 296mm; padding: 14mm 14mm 20mm; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-  .lesson-card header { padding: 7mm; }
-  .lesson-card header h2 { font-size: 20pt; }
-  .lesson-card .method { min-height: 54mm; }
-  .lesson-card p { font-size: 12pt; }
-  .lesson-card .try { padding: 6mm; }
+  #coach form, #guideView { display: block; height: auto; max-height: none; overflow: visible; padding: 0; }
+  #guidePages { zoom: 1 !important; }
+  .guide-page { box-shadow: none; margin: 0; }
+  .guide-page + .guide-page { break-before: page; }
 }
