@@ -142,6 +142,11 @@
   .key .clock { width: 15mm; height: 15mm; margin-bottom: 1mm; }
   .clock text { font: 700 11px "Avenir Next", "Segoe UI", system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; }
 
+  .kind-fig .p { align-items: start; }
+  .fig { display: block; width: 41mm; margin-bottom: 1.5mm; }
+  .key .fig { width: 27mm; margin-bottom: .5mm; }
+  .fig text { font-size: 9px; }
+
   .sheet > footer { display: flex; align-items: center; gap: 2.5mm; margin-top: 9mm; padding-top: 3.5mm; border-top: 1px solid #c3c9d2; font-size: 11pt; break-inside: avoid; break-before: avoid; }
   .sheet > footer i { display: inline-block; width: 14mm; height: 1em; border-bottom: 1px solid #6b7280; }
   .faces { display: flex; gap: 2.5mm; margin-left: auto; }
@@ -230,7 +235,7 @@ const { TOPICS, DEFAULTS, offer, normalize, formatPicks, parsePicks, markScale, 
 // Grades are named the way each region names them: 1.-6. Klasse, 3H-8H, 1ª elementare - 1ª media.
 const L = {
   de: {
-    locale: 'de-CH', mul: '·', div: ':', of: 'von', units: { fr: 'Fr.', rp: 'Rp.' },
+    locale: 'de-CH', mul: '·', div: ':', of: 'von', outOf: 'von', per: 'U', units: { fr: 'Fr.', rp: 'Rp.' },
     app: 'Mathe-Arbeitsblätter', tagline: 'Übungsblätter und Tests für die 1. bis 6. Klasse, mit Lösungen für Eltern',
     grade: 'Klasse', topics: 'Themen', perTopic: 'Aufgaben pro Thema', sheets: 'Verschiedene Blätter',
     key: 'Lösungen für Eltern anhängen', fresh: 'Neue Aufgaben würfeln', print: 'Drucken / als PDF speichern',
@@ -242,15 +247,15 @@ const L = {
     level: 'Schwierigkeit', easier: 'leichter', normal: 'normal', harder: 'schwerer', count: 'Aufgaben', rows: 'Reihen', like: grade => `wie ${grade}`,
     points: 'Punkte', pt: 'P.', mark: 'Note', tally: 'Auswertung', again: 'nochmals üben', scale: 'Notenskala', least: 'Punkte mindestens',
     scaleNote: 'Lineare Skala: Note = Punkte : Maximum · 5 + 1, auf halbe Noten gerundet. Ab Note 4 genügend. Schulen verwenden zum Teil eigene Skalen.',
-    areas: { num: 'Zahlen verstehen', mental: 'Kopfrechnen', written: 'Schriftlich rechnen', frac: 'Brüche, Dezimalzahlen, Prozente', measure: 'Grössen, Geld und Zeit', rev: 'Wiederholung aus früheren Klassen' },
+    areas: { num: 'Zahlen verstehen', mental: 'Kopfrechnen', written: 'Schriftlich rechnen', frac: 'Brüche, Dezimalzahlen, Prozente', measure: 'Grössen, Geld und Zeit', geo: 'Geometrie', rev: 'Wiederholung aus früheren Klassen' },
     focus: ['Zahlenraum bis 20: plus und minus, auf 10 ergänzen, verdoppeln und halbieren.', 'Zahlenraum bis 100: plus und minus, das Einmaleins (zuerst die 2er-, 5er- und 10er-Reihe), Geld und Uhr.', 'Zahlenraum bis 1000: das Einmaleins sicher können, Division mit Rest, die ersten schriftlichen Verfahren.', 'Zahlen bis 1 Million: schriftlich multiplizieren und dividieren, runden, Punkt vor Strich.', 'Dezimalzahlen und Brüche: rechnen und vergleichen, Grössen umrechnen, Proportionalität.', 'Brüche mit ungleichen Nennern, Prozente, Dezimalzahlen multiplizieren und dividieren.'],
     gradeLong: g => `${g}. Klasse`, gradeShort: g => `${g}.`,
     dbl: n => `Das Doppelte von ${n}`, half: n => `Die Hälfte von ${n}`,
     places: { '-2': 'Hundertstel', '-1': 'Zehntel', 0: 'Ganze', 1: 'Zehner', 2: 'Hunderter', 3: 'Tausender', 4: 'Zehntausender', 5: 'Hunderttausender' },
-    t: { add: 'Addition', sub: 'Subtraktion', bonds: 'Ergänzen', missing: 'Welche Zahl fehlt?', compare: 'Vergleichen: <, > oder =', seq: 'Zahlenfolgen fortsetzen', double: 'Verdoppeln und Halbieren', times: 'Einmaleins', divide: 'Teilen (Einmaleins)', divrem: 'Division mit Rest', tens: 'Rechnen mit Zehnerzahlen', coladd: 'Schriftliche Addition', colsub: 'Schriftliche Subtraktion', colmul: 'Schriftliche Multiplikation', coldiv: 'Schriftliche Division', order: 'Punkt vor Strich und Klammern', round: 'Runden', decadd: 'Dezimalzahlen: plus und minus', dec10: 'Dezimalzahlen: mal und durch 10, 100, 1000', decmul: 'Dezimalzahlen: mal und durch', fracsimp: 'Brüche kürzen', fraccmp: 'Brüche vergleichen', fracadd: 'Brüche: plus und minus', fracof: 'Bruchteile von Grössen', fracdec: 'Brüche, Dezimalzahlen, Prozente', percent: 'Prozentrechnen', prop: 'Proportionalität (Dreisatz)', units: 'Grössen umrechnen', money: 'Rechnen mit Geld', clock: 'Wie spät ist es?' },
+    t: { add: 'Addition', sub: 'Subtraktion', bonds: 'Ergänzen', missing: 'Welche Zahl fehlt?', compare: 'Vergleichen: <, > oder =', seq: 'Zahlenfolgen fortsetzen', double: 'Verdoppeln und Halbieren', times: 'Einmaleins', divide: 'Teilen (Einmaleins)', divrem: 'Division mit Rest', tens: 'Rechnen mit Zehnerzahlen', coladd: 'Schriftliche Addition', colsub: 'Schriftliche Subtraktion', colmul: 'Schriftliche Multiplikation', coldiv: 'Schriftliche Division', order: 'Punkt vor Strich und Klammern', round: 'Runden', decadd: 'Dezimalzahlen: plus und minus', dec10: 'Dezimalzahlen: mal und durch 10, 100, 1000', decmul: 'Dezimalzahlen: mal und durch', fracsimp: 'Brüche kürzen', fraccmp: 'Brüche vergleichen', fracadd: 'Brüche: plus und minus', fracof: 'Bruchteile von Grössen', fracdec: 'Brüche, Dezimalzahlen, Prozente', percent: 'Prozentrechnen', prop: 'Proportionalität (Dreisatz)', units: 'Grössen umrechnen', money: 'Rechnen mit Geld', clock: 'Wie spät ist es?', chain: 'Plus und minus mit drei Zahlen', neighbours: 'Vorgänger und Nachfolger', place: 'Stellenwerte: Zahlen zerlegen', mul10: 'Mal und durch 10, 100, 1000', divisors: 'Alle Teiler einer Zahl', mixed: 'Brüche grösser als 1: gemischte Zahlen', pctof: 'Anteile in Prozent', duration: 'Zeitpunkt und Zeitdauer', mean: 'Durchschnitt (Mittelwert)', rect: 'Rechteck: Umfang und Fläche', cuboid: 'Quader: Volumen' },
   },
   fr: {
-    locale: 'fr-CH', mul: '×', div: ':', of: 'de', colon: ' :', units: { fr: 'fr.', rp: 'ct.' },
+    locale: 'fr-CH', mul: '×', div: ':', of: 'de', outOf: 'sur', per: 'P', colon: ' :', units: { fr: 'fr.', rp: 'ct.' },
     app: 'Fiches de maths', tagline: 'Fiches d’exercices et évaluations de la 3H à la 8H, avec le corrigé pour les parents',
     grade: 'Année', topics: 'Thèmes', perTopic: 'Exercices par thème', sheets: 'Fiches différentes',
     key: 'Ajouter le corrigé pour les parents', fresh: 'Tirer de nouveaux exercices', print: 'Imprimer / enregistrer en PDF',
@@ -262,15 +267,15 @@ const L = {
     level: 'Difficulté', easier: 'plus facile', normal: 'normal', harder: 'plus difficile', count: 'Exercices', rows: 'Livrets', like: grade => `comme en ${grade}`,
     points: 'Points', pt: 'pt', mark: 'Note', tally: 'Bilan', again: 'à retravailler', scale: 'Barème', least: 'Points au minimum',
     scaleNote: 'Barème linéaire : note = points : maximum × 5 + 1, arrondie au demi-point. Suffisant dès 4. Certaines écoles utilisent leur propre barème.',
-    areas: { num: 'Comprendre les nombres', mental: 'Calcul mental', written: 'Calcul écrit', frac: 'Fractions, décimaux, pourcentages', measure: 'Grandeurs, argent et temps', rev: 'Révision des années précédentes' },
+    areas: { num: 'Comprendre les nombres', mental: 'Calcul mental', written: 'Calcul écrit', frac: 'Fractions, décimaux, pourcentages', measure: 'Grandeurs, argent et temps', geo: 'Géométrie', rev: 'Révision des années précédentes' },
     focus: ['Nombres jusqu’à 20 : additions et soustractions, compléments à 10, doubles et moitiés.', 'Nombres jusqu’à 100 : additions et soustractions, les livrets (d’abord 2, 5 et 10), l’argent et l’heure.', 'Nombres jusqu’à 1000 : les livrets par cœur, la division avec reste, les premiers calculs en colonnes.', 'Nombres jusqu’à 1 million : multiplication et division écrites, arrondir, priorité des opérations.', 'Nombres décimaux et fractions : calculer et comparer, changer d’unité, proportionnalité.', 'Fractions de dénominateurs différents, pourcentages, multiplier et diviser des nombres décimaux.'],
     gradeLong: g => `${g + 2}H`, gradeShort: g => `${g + 2}H`,
     dbl: n => `Le double de ${n}`, half: n => `La moitié de ${n}`,
     places: { '-2': 'centième', '-1': 'dixième', 0: 'unité', 1: 'dizaine', 2: 'centaine', 3: 'millier', 4: 'dizaine de milliers', 5: 'centaine de milliers' },
-    t: { add: 'Addition', sub: 'Soustraction', bonds: 'Compléments', missing: 'Quel nombre manque ?', compare: 'Comparer : <, > ou =', seq: 'Continuer les suites', double: 'Doubles et moitiés', times: 'Livrets', divide: 'Division (livrets)', divrem: 'Division avec reste', tens: 'Calculs avec des dizaines et des centaines', coladd: 'Addition en colonnes', colsub: 'Soustraction en colonnes', colmul: 'Multiplication en colonnes', coldiv: 'Division écrite', order: 'Priorité des opérations', round: 'Arrondir', decadd: 'Nombres décimaux : plus et moins', dec10: 'Nombres décimaux : fois et divisé par 10, 100, 1000', decmul: 'Nombres décimaux : fois et divisé', fracsimp: 'Simplifier des fractions', fraccmp: 'Comparer des fractions', fracadd: 'Fractions : plus et moins', fracof: 'Fraction d’une quantité', fracdec: 'Fractions, décimaux, pourcentages', percent: 'Pourcentages', prop: 'Proportionnalité', units: 'Changer d’unité', money: 'Calculer avec l’argent', clock: 'Quelle heure est-il ?' },
+    t: { add: 'Addition', sub: 'Soustraction', bonds: 'Compléments', missing: 'Quel nombre manque ?', compare: 'Comparer : <, > ou =', seq: 'Continuer les suites', double: 'Doubles et moitiés', times: 'Livrets', divide: 'Division (livrets)', divrem: 'Division avec reste', tens: 'Calculs avec des dizaines et des centaines', coladd: 'Addition en colonnes', colsub: 'Soustraction en colonnes', colmul: 'Multiplication en colonnes', coldiv: 'Division écrite', order: 'Priorité des opérations', round: 'Arrondir', decadd: 'Nombres décimaux : plus et moins', dec10: 'Nombres décimaux : fois et divisé par 10, 100, 1000', decmul: 'Nombres décimaux : fois et divisé', fracsimp: 'Simplifier des fractions', fraccmp: 'Comparer des fractions', fracadd: 'Fractions : plus et moins', fracof: 'Fraction d’une quantité', fracdec: 'Fractions, décimaux, pourcentages', percent: 'Pourcentages', prop: 'Proportionnalité', units: 'Changer d’unité', money: 'Calculer avec l’argent', clock: 'Quelle heure est-il ?', chain: 'Plus et moins avec trois nombres', neighbours: 'Nombre précédent et nombre suivant', place: 'Décomposer les nombres', mul10: 'Fois et divisé par 10, 100, 1000', divisors: 'Tous les diviseurs d’un nombre', mixed: 'Fractions plus grandes que 1', pctof: 'Quel pourcentage ?', duration: 'Horaires et durées', mean: 'Moyenne', rect: 'Rectangle : périmètre et aire', cuboid: 'Parallélépipède rectangle : volume' },
   },
   it: {
-    locale: 'it-CH', mul: '×', div: ':', of: 'di', units: { fr: 'fr.', rp: 'ct.' },
+    locale: 'it-CH', mul: '×', div: ':', of: 'di', outOf: 'su', per: 'P', units: { fr: 'fr.', rp: 'ct.' },
     app: 'Schede di matematica', tagline: 'Schede di esercizi e verifiche dalla 1ª elementare alla 1ª media, con le soluzioni per i genitori',
     grade: 'Classe', topics: 'Argomenti', perTopic: 'Esercizi per argomento', sheets: 'Schede diverse',
     key: 'Aggiungi le soluzioni per i genitori', fresh: 'Estrai nuovi esercizi', print: 'Stampa / salva come PDF',
@@ -282,15 +287,15 @@ const L = {
     level: 'Difficoltà', easier: 'più facile', normal: 'normale', harder: 'più difficile', count: 'Esercizi', rows: 'Tabelline', like: grade => `come in ${grade}`,
     points: 'Punti', pt: 'pt', mark: 'Nota', tally: 'Riepilogo', again: 'da ripassare', scale: 'Scala delle note', least: 'Punti minimi',
     scaleNote: 'Scala lineare: nota = punti : massimo × 5 + 1, arrotondata al mezzo punto. Sufficiente dal 4. Alcune scuole usano una scala propria.',
-    areas: { num: 'Capire i numeri', mental: 'Calcolo mentale', written: 'Calcolo scritto', frac: 'Frazioni, decimali, percentuali', measure: 'Grandezze, denaro e tempo', rev: 'Ripasso degli anni precedenti' },
+    areas: { num: 'Capire i numeri', mental: 'Calcolo mentale', written: 'Calcolo scritto', frac: 'Frazioni, decimali, percentuali', measure: 'Grandezze, denaro e tempo', geo: 'Geometria', rev: 'Ripasso degli anni precedenti' },
     focus: ['Numeri fino a 20: addizioni e sottrazioni, complementi a 10, doppio e metà.', 'Numeri fino a 100: addizioni e sottrazioni, le tabelline (prima del 2, del 5 e del 10), denaro e orologio.', 'Numeri fino a 1000: le tabelline a memoria, la divisione con resto, i primi calcoli in colonna.', 'Numeri fino a 1 milione: moltiplicazione e divisione scritte, arrotondare, ordine delle operazioni.', 'Numeri decimali e frazioni: calcolare e confrontare, equivalenze, proporzionalità.', 'Frazioni con denominatori diversi, percentuali, moltiplicare e dividere numeri decimali.'],
     gradeLong: g => (g < 6 ? `${g}ª elementare` : '1ª media'), gradeShort: g => (g < 6 ? `${g}ª` : '1ªm'),
     dbl: n => `Il doppio di ${n}`, half: n => `La metà di ${n}`,
     places: { '-2': 'centesimi', '-1': 'decimi', 0: 'unità', 1: 'decine', 2: 'centinaia', 3: 'migliaia', 4: 'decine di migliaia', 5: 'centinaia di migliaia' },
-    t: { add: 'Addizione', sub: 'Sottrazione', bonds: 'Complementi', missing: 'Quale numero manca?', compare: 'Confrontare: <, > o =', seq: 'Continua le successioni', double: 'Doppio e metà', times: 'Tabelline', divide: 'Divisione (tabelline)', divrem: 'Divisione con resto', tens: 'Calcoli con decine e centinaia', coladd: 'Addizione in colonna', colsub: 'Sottrazione in colonna', colmul: 'Moltiplicazione in colonna', coldiv: 'Divisione scritta', order: 'Ordine delle operazioni', round: 'Arrotondare', decadd: 'Numeri decimali: più e meno', dec10: 'Numeri decimali: per e diviso 10, 100, 1000', decmul: 'Numeri decimali: per e diviso', fracsimp: 'Semplificare le frazioni', fraccmp: 'Confrontare le frazioni', fracadd: 'Frazioni: più e meno', fracof: 'Frazione di una quantità', fracdec: 'Frazioni, decimali, percentuali', percent: 'Percentuali', prop: 'Proporzionalità', units: 'Equivalenze', money: 'Calcolare con il denaro', clock: 'Che ore sono?' },
+    t: { add: 'Addizione', sub: 'Sottrazione', bonds: 'Complementi', missing: 'Quale numero manca?', compare: 'Confrontare: <, > o =', seq: 'Continua le successioni', double: 'Doppio e metà', times: 'Tabelline', divide: 'Divisione (tabelline)', divrem: 'Divisione con resto', tens: 'Calcoli con decine e centinaia', coladd: 'Addizione in colonna', colsub: 'Sottrazione in colonna', colmul: 'Moltiplicazione in colonna', coldiv: 'Divisione scritta', order: 'Ordine delle operazioni', round: 'Arrotondare', decadd: 'Numeri decimali: più e meno', dec10: 'Numeri decimali: per e diviso 10, 100, 1000', decmul: 'Numeri decimali: per e diviso', fracsimp: 'Semplificare le frazioni', fraccmp: 'Confrontare le frazioni', fracadd: 'Frazioni: più e meno', fracof: 'Frazione di una quantità', fracdec: 'Frazioni, decimali, percentuali', percent: 'Percentuali', prop: 'Proporzionalità', units: 'Equivalenze', money: 'Calcolare con il denaro', clock: 'Che ore sono?', chain: 'Più e meno con tre numeri', neighbours: 'Precedente e successivo', place: 'Scomporre i numeri', mul10: 'Per e diviso 10, 100, 1000', divisors: 'Tutti i divisori di un numero', mixed: 'Frazioni improprie e numeri misti', pctof: 'Che percentuale è?', duration: 'Orari e durate', mean: 'Media aritmetica', rect: 'Rettangolo: perimetro e area', cuboid: 'Parallelepipedo rettangolo: volume' },
   },
   en: {
-    locale: 'en-CH', mul: '×', div: '÷', of: 'of', units: { fr: 'Fr.', rp: 'Rp.' },
+    locale: 'en-CH', mul: '×', div: '÷', of: 'of', outOf: 'out of', per: 'P', units: { fr: 'Fr.', rp: 'Rp.' },
     app: 'Swiss Math Worksheets', tagline: 'Practice sheets and tests for grades 1 to 6, with an answer key for parents',
     grade: 'Grade', topics: 'Topics', perTopic: 'Problems per topic', sheets: 'Different sheets',
     key: 'Add the answer key for parents', fresh: 'Roll new problems', print: 'Print / save as PDF',
@@ -302,12 +307,12 @@ const L = {
     level: 'Difficulty', easier: 'easier', normal: 'standard', harder: 'harder', count: 'Problems', rows: 'Tables', like: grade => `as in ${grade}`,
     points: 'Points', pt: 'pt', mark: 'Mark', tally: 'Results', again: 'practice again', scale: 'Mark scale', least: 'Points needed',
     scaleNote: 'Linear scale: mark = points ÷ maximum × 5 + 1, rounded to the nearest half. 4 is a pass. Schools may use their own scale.',
-    areas: { num: 'Understanding numbers', mental: 'Mental arithmetic', written: 'Written arithmetic', frac: 'Fractions, decimals, percentages', measure: 'Measures, money and time', rev: 'Revision from earlier grades' },
+    areas: { num: 'Understanding numbers', mental: 'Mental arithmetic', written: 'Written arithmetic', frac: 'Fractions, decimals, percentages', measure: 'Measures, money and time', geo: 'Geometry', rev: 'Revision from earlier grades' },
     focus: ['Numbers to 20: adding and subtracting, number bonds to 10, doubles and halves.', 'Numbers to 100: adding and subtracting, times tables (first 2, 5 and 10), money and the clock.', 'Numbers to 1000: times tables by heart, division with remainder, first column arithmetic.', 'Numbers to 1 million: long multiplication and division, rounding, order of operations.', 'Decimals and fractions: calculating and comparing, converting units, proportions.', 'Fractions with unlike denominators, percentages, multiplying and dividing decimals.'],
     gradeLong: g => `Grade ${g}`, gradeShort: g => `${g}`,
     dbl: n => `Double ${n}`, half: n => `Half of ${n}`,
     places: { '-2': 'hundredth', '-1': 'tenth', 0: 'whole number', 1: 'ten', 2: 'hundred', 3: 'thousand', 4: 'ten thousand', 5: 'hundred thousand' },
-    t: { add: 'Addition', sub: 'Subtraction', bonds: 'Number bonds', missing: 'Which number is missing?', compare: 'Compare: <, > or =', seq: 'Continue the sequences', double: 'Doubles and halves', times: 'Times tables', divide: 'Division (times tables)', divrem: 'Division with remainder', tens: 'Multiples of 10, 100 and 1000', coladd: 'Column addition', colsub: 'Column subtraction', colmul: 'Long multiplication', coldiv: 'Long division', order: 'Order of operations', round: 'Rounding', decadd: 'Decimals: add and subtract', dec10: 'Decimals: times and divided by 10, 100, 1000', decmul: 'Decimals: multiply and divide', fracsimp: 'Simplify fractions', fraccmp: 'Compare fractions', fracadd: 'Fractions: add and subtract', fracof: 'Fraction of a quantity', fracdec: 'Fractions, decimals, percentages', percent: 'Percentages', prop: 'Proportions', units: 'Convert units', money: 'Money', clock: 'What time is it?' },
+    t: { add: 'Addition', sub: 'Subtraction', bonds: 'Number bonds', missing: 'Which number is missing?', compare: 'Compare: <, > or =', seq: 'Continue the sequences', double: 'Doubles and halves', times: 'Times tables', divide: 'Division (times tables)', divrem: 'Division with remainder', tens: 'Multiples of 10, 100 and 1000', coladd: 'Column addition', colsub: 'Column subtraction', colmul: 'Long multiplication', coldiv: 'Long division', order: 'Order of operations', round: 'Rounding', decadd: 'Decimals: add and subtract', dec10: 'Decimals: times and divided by 10, 100, 1000', decmul: 'Decimals: multiply and divide', fracsimp: 'Simplify fractions', fraccmp: 'Compare fractions', fracadd: 'Fractions: add and subtract', fracof: 'Fraction of a quantity', fracdec: 'Fractions, decimals, percentages', percent: 'Percentages', prop: 'Proportions', units: 'Convert units', money: 'Money', clock: 'What time is it?', chain: 'Add and subtract three numbers', neighbours: 'Number before and after', place: 'Place value: split numbers', mul10: 'Times and divided by 10, 100, 1000', divisors: 'All factors of a number', mixed: 'Improper fractions and mixed numbers', pctof: 'What percentage?', duration: 'Times and durations', mean: 'Mean (average)', rect: 'Rectangle: perimeter and area', cuboid: 'Cuboid: volume' },
   },
 };
 const LANGS = Object.keys(L);
@@ -322,13 +327,22 @@ function clock(h, m) {
   return `<svg class="clock" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#fff" stroke="#14171c" stroke-width="3"/>${numbers}${hand((h % 12 + m / 60) * 30, 22, 4.5)}${hand(m * 6, 31, 2.6)}<circle cx="50" cy="50" r="3.2"/></svg>`;
 }
 
+// A rectangle or, with a third side, a cuboid in oblique view: drawn to scale, each side labelled once.
+function shape([a, b, c = 0], [width, height, depth]) {
+  const s = Math.min(70 / (a + c / 3), 42 / (b + c / 3)), w = a * s, h = b * s, d = c * s / 3;
+  const x = 2 + (70 - w - d) / 2, y = 2 + d + (42 - h - d) / 2;
+  const edges = `M${x} ${y}h${w}v${h}h${-w}z` + (c ? `M${x} ${y}l${d} ${-d}h${w}v${h}l${-d} ${d}M${x + w} ${y}l${d} ${-d}` : '');
+  return `<svg class="fig" viewBox="0 0 108 58"><path d="${edges}" fill="none" stroke="#14171c" stroke-width="1.2" stroke-linejoin="round"/>
+    <text x="${x + w / 2}" y="${y + h + 10}" text-anchor="middle">${width}</text><text x="${x + w + d + 3}" y="${y - d + h / 2 + 3}">${height}</text>${c ? `<text x="${x + w + d / 2 + 3}" y="${y + h - d / 2 + 7}">${depth}</text>` : ''}</svg>`;
+}
+
 // How the generators' output looks on paper, in the chosen language.
 function formatters(S) {
   const plain = new Intl.NumberFormat(S.locale, { maximumFractionDigits: 6 });
   const fixed = d => new Intl.NumberFormat(S.locale, { minimumFractionDigits: d, maximumFractionDigits: d });
+  const n = (x, d) => (d == null ? plain : fixed(d)).format(x);
   return {
-    n: (x, d) => (d == null ? plain : fixed(d)).format(x),
-    mul: S.mul, div: S.div, minus: '−', of: S.of, gap: '<i class="gap"></i>', br: '<br>',
+    n, mul: S.mul, div: S.div, minus: '−', of: S.of, outOf: S.outOf, per: S.per, gap: '<i class="gap"></i>', br: '<br>',
     u: x => S.units[x] || x,
     frac, mixed: (w, n, d) => w + frac(n, d),
     pct: p => `${p} %`,
@@ -336,6 +350,7 @@ function formatters(S) {
     col: (a, b, op) => `<span class="col"><span>${a}</span><span><b>${op}</b>${b}</span><span>{?}</span></span>`,
     round: (n, k) => `${n} → ${S.places[k]}${S.colon || ':'}`,
     clock,
+    shape: (sides, unit) => shape(sides, sides.map(x => `${n(x)} ${unit}`)),
   };
 }
 
@@ -433,6 +448,7 @@ function paintSheets() {
 // A sample task on one line, so a parent sees what a topic and its level mean before printing.
 function sample(S, pick) {
   const F = { ...formatters(S), gap: ', ', br: '; ', col: (a, b, op) => `${a} ${op} ${b} = {?}` };
+  F.shape = (sides, unit) => sides.map(x => `${F.n(x)} ${unit}`).join(' × ') + '; ';
   return sheet(state.g, [{ ...pick, n: 2 }], 2, 7, F)[0].problems[0].q.replace(/\{\?\}/g, '<i class="hole"></i>');
 }
 

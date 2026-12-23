@@ -93,6 +93,21 @@
       ])();
     } },
 
+    // Three numbers in a row. After grade 1 the second and third are ones, tens or hundreds: 45 + 30 − 7.
+    // They differ, so that no task undoes itself (8 + 5 − 5).
+    chain: { g: [1, 2, 3], cols: 2, make(g, R, F) {
+      const max = [20, 100, 1000][g - 1];
+      let total = g === 1 ? R.int(2, 15) : R.int(max / 10 + 1, max - 1), q = F.n(total), x, last;
+      for (let i = 0; i < 2; i++) {
+        do x = g === 1 ? R.int(1, 9) : R.int(1, 9) * 10 ** R.int(0, g - 1); while (x === last || (x > total && total + x > max));
+        last = x;
+        const plus = x > total || (total + x <= max && R.chance(0.5));
+        total += plus ? x : -x;
+        q += ` ${plus ? '+' : F.minus} ${F.n(x)}`;
+      }
+      return eq(q, F.n(total));
+    } },
+
     compare: { g: [1, 2, 3, 4, 5], cols: g => (g < 4 ? 3 : 2), kind: 'cmp', make(g, R, F) {
       let a, b, scale = 1;
       if (g === 5) {   // decimals that look alike: 0.5 and 0.45
@@ -117,6 +132,27 @@
       if (R.chance(0.3)) terms.reverse();
       const shown = terms.slice(0, 4).map(x => F.n(x)), hidden = terms.slice(4).map(x => F.n(x));
       return P(shown.concat('{?}', '{?}', '{?}').join(F.gap), ...hidden);
+    } },
+
+    // The number before and the number after. From grade 2 on, half of them sit at a ten or a hundred.
+    neighbours: { g: [1, 2, 3], cols: 2, make(g, R, F) {
+      const max = [20, 100, 1000][g - 1], step = R.pick(g < 3 ? [10] : [10, 100]);
+      const n = g > 1 && R.chance(0.5) ? R.int(1, max / step - 1) * step + R.int(-1, 1) : R.int(1, max - 1);
+      return P(`{?}${F.gap}${F.n(n)}${F.gap}{?}`, F.n(n - 1), F.n(n + 1));
+    } },
+
+    // 4052 = 4000 + 50 + 2, with one part or the number itself missing. Two digits in grade 2,
+    // three in grade 3, four to six in grade 4, where the empty places are the hard part.
+    place: { g: [2, 3, 4], cols: g => (g < 4 ? 2 : 1), make(g, R, F) {
+      const digits = g < 4 ? g : R.int(4, 6);
+      let parts;
+      do parts = Array.from({ length: digits }, (_, i) => (i && R.chance(g < 4 ? 0.15 : 0.5) ? 0 : R.int(1, 9) * 10 ** (digits - 1 - i))).filter(Boolean);
+      while (parts.length < 2 || parts.length > 4);
+      const terms = [parts.reduce((sum, x) => sum + x)].concat(parts).map(x => F.n(x)), hidden = R.int(0, parts.length);
+      const answer = terms[hidden];
+      terms[hidden] = '{?}';
+      const sum = terms.slice(1).join(' + ');
+      return P(R.chance(0.5) ? `${terms[0]} = ${sum}` : `${sum} = ${terms[0]}`, answer);
     } },
 
     double: { g: [1, 2, 3], cols: 2, make(g, R, F) {
@@ -145,6 +181,18 @@
       if (R.chance(0.5)) return eq(`${F.n(x)} ${F.mul} ${F.n(y)}`, F.n(x * y));
       const [by, result] = R.chance(0.5) ? [x, y] : [y, x];
       return eq(`${F.n(x * y)} ${F.div} ${F.n(by)}`, F.n(result));
+    } },
+
+    // Whole numbers times and divided by 10, 100 and 1000. Grade 4 also asks for the 10, 100 or 1000.
+    mul10: { g: [3, 4], cols: g => 6 - g, make(g, R, F) {
+      const m = 10 ** R.int(1, g - 1), a = R.int(2, Math.min(999, [1000, 1e6][g - 3] / m - 1));
+      const A = F.n(a), M = F.n(m), C = F.n(a * m);
+      return R.pick([
+        () => eq(`${A} ${F.mul} ${M}`, C),
+        () => eq(`${C} ${F.div} ${M}`, A),
+        () => P(`${A} ${F.mul} {?} = ${C}`, M),
+        () => P(`${C} ${F.div} {?} = ${A}`, M),
+      ].slice(0, g === 3 ? 2 : 4))();
     } },
 
     coladd: { g: [3, 4, 5], cols: g => (g < 5 ? 4 : 3), kind: 'col', make(g, R, F) {
@@ -202,6 +250,18 @@
       return P(`${F.round(F.n(N / scale), k)} {?}`, F.n((half - half % unit) / scale, Math.max(0, -k)));
     } },
 
+    // Every divisor of a number, a blank for each: three to six divisors in grade 5, up to nine
+    // in grade 6. No primes, because two blanks would give them away.
+    divisors: { g: [5, 6], cols: 1, make(g, R, F) {
+      let n, list;
+      do {
+        n = g === 5 ? R.int(4, 50) : R.int(12, 100);
+        list = [];
+        for (let d = 1; d <= n; d++) if (n % d === 0) list.push(d);
+      } while (list.length < 3 || list.length > (g === 5 ? 6 : 9));
+      return P(`${n} → ${list.map(() => '{?}').join(F.gap)}`, ...list);
+    } },
+
     decadd: { g: [5, 6], cols: 3, kind: 'col', make(g, R, F) {
       const D = g === 5 ? R.int(1, 2) : R.int(2, 3), scale = 10 ** D, max = (g === 5 ? 100 : 1000) * scale - 1;
       const plus = R.chance(0.5);
@@ -241,6 +301,15 @@
       return P(`${F.frac(a, b)} {?} ${F.frac(c, d)}`, a * d < c * b ? '<' : a * d > c * b ? '>' : '=');
     } },
 
+    // A fraction above one as a mixed number, and back.
+    mixed: { g: [5, 6], cols: 3, make(g, R, F) {
+      const d = R.pick(g === 5 ? [2, 3, 4, 5, 10] : DEN.concat(12)), whole = R.int(1, g === 5 ? 4 : 9);
+      let n = proper(d, R);
+      while (gcd(n, d) > 1) n = proper(d, R);
+      const fraction = F.frac(whole * d + n, d), number = F.mixed(whole, n, d);
+      return R.chance(0.5) ? eq(fraction, number) : eq(number, fraction);
+    } },
+
     fracadd: { g: [5, 6], cols: 2, make(g, R, F) {
       let b = R.pick(DEN.slice(1)), d = g === 5 ? b : R.pick(DEN.concat(12)), plus = R.chance(0.5);
       let a = proper(b, R), c = proper(d, R);
@@ -275,6 +344,12 @@
     percent: { g: [6], cols: 2, make(g, R, F) {
       const p = R.pick([1, 5, 10, 15, 20, 25, 30, 40, 50, 60, 75]), base = 100 / gcd(p, 100) * R.int(2, 40);
       return eq(`${F.pct(p)} ${F.of} ${F.n(base)}`, F.n(p * base / 100));
+    } },
+
+    // Which share of the whole, in percent: 12 out of 48 is 25 %.
+    pctof: { g: [6], cols: 2, make(g, R, F) {
+      const p = R.pick([5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90]), base = 100 / gcd(p, 100) * R.int(1, 12);
+      return P(`${F.n(p * base / 100)} ${F.outOf} ${F.n(base)} = ${F.pct('{?}')}`, p);
     } },
 
     prop: { g: [5, 6], cols: 2, make(g, R, F) {
@@ -325,6 +400,52 @@
       const h = R.int(1, 12), m = g === 1 ? R.pick([0, 30]) : g === 2 ? R.pick([0, 15, 30, 45]) : R.int(0, 11) * 5;
       return P(F.clock(h, m) + '{?}', `${h}:${String(m).padStart(2, '0')}`);
     } },
+
+    // Start + time span = end, in minutes since midnight. The span or the end is asked.
+    // Grade 3: under an hour in steps of 5 minutes. Grade 4: hours and minutes, on the
+    // 24-hour clock. Grade 5: to the minute. In grade 4's type size the longest task
+    // needs the whole line.
+    duration: { g: [3, 4, 5], cols: g => (g === 4 ? 1 : 2), make(g, R, F) {
+      const unit = g < 5 ? 5 : 1, hours = g === 3 ? 0 : R.int(1, g === 4 ? 5 : 9), minutes = R.int(1, 60 / unit - 1) * unit;
+      const span = hours * 60 + minutes;
+      // Grade 3 stays between 1:00 and 12:50, the others between 5:00 and 23:59.
+      const from = g === 3 ? R.int(12, 143) * 5 : R.int(300 / unit, Math.floor((1439 - span) / unit)) * unit;
+      const time = t => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+      const h = F.u('h'), min = F.u('min');
+      if (R.chance(0.4)) return eq(`${time(from)} + ${hours ? `${hours} ${h} ` : ''}${minutes} ${min}`, time(from + span));
+      return P(`${time(from)} + ${hours ? `{?} ${h} ` : ''}{?} ${min} = ${time(from + span)}`, ...(hours ? [hours, minutes] : [minutes]));
+    } },
+
+    // The mean of a short list. Grade 5: three or four numbers up to 20 and a whole mean.
+    // Grade 6: four numbers up to 60, and the mean may end in .25, .5 or .75.
+    mean: { g: [5, 6], cols: 2, make(g, R, F) {
+      const count = g === 5 ? R.int(3, 4) : 4, list = Array.from({ length: count }, () => R.int(1, g === 5 ? 20 : 60));
+      const sum = () => list.reduce((s, x) => s + x);
+      if (g === 5) list[0] += (count - sum() % count) % count;
+      return P(`${list.map(x => F.n(x)).join(F.gap)} → {?}`, F.n(sum() / count));
+    } },
+
+    // A rectangle drawn to scale, sides labelled. No side is more than four times the other,
+    // so the drawing stays readable. Grade 6 gives one side a decimal: sides are in tenths
+    // there, and millimetres are left out, because nobody measures 5.3 mm.
+    rect: { g: [4, 5, 6], cols: 3, kind: 'fig', make(g, R, F) {
+      const s = g < 6 ? 1 : 10, u = F.u(R.pick(['cm', 'm', 'dm', 'km', 'mm'].slice(0, [2, 5, 4][g - 4])));
+      let a, b;
+      do {
+        a = g === 4 ? R.int(2, 10) : g === 5 ? R.int(5, 30) : R.int(11, 99);
+        b = R.int(2, g === 5 ? 12 : 10) * s;
+      } while (Math.max(a, b) > 4 * Math.min(a, b));
+      if (R.chance(0.5)) [a, b] = [b, a];
+      return P(`${F.shape([a / s, b / s], u)}${F.per} = {?} ${u}${F.br}A = {?} ${u}²`, F.n(2 * (a + b) / s), F.n(a * b / (s * s)));
+    } },
+
+    // A cuboid in oblique view with whole-number edges, under the same limit as the rectangle.
+    cuboid: { g: [6], cols: 3, kind: 'fig', make(g, R, F) {
+      const u = F.u(R.pick(['cm', 'dm', 'm']));
+      let sides;
+      do sides = [R.int(2, 12), R.int(2, 10), R.int(2, 10)]; while (Math.max(...sides) > 4 * Math.min(...sides));
+      return P(`${F.shape(sides, u)}V = {?} ${u}³`, F.n(sides[0] * sides[1] * sides[2]));
+    } },
   };
 
   // What is ticked when a grade is first picked.
@@ -341,11 +462,12 @@
 
   // How the topics are grouped for the parent, and the order they take on the sheet.
   const AREAS = {
-    num: ['compare', 'seq', 'round'],
-    mental: ['add', 'sub', 'bonds', 'missing', 'double', 'times', 'divide', 'divrem', 'tens', 'order'],
+    num: ['compare', 'seq', 'neighbours', 'place', 'round', 'divisors'],
+    mental: ['add', 'sub', 'bonds', 'missing', 'chain', 'double', 'times', 'divide', 'divrem', 'tens', 'mul10', 'order'],
     written: ['coladd', 'colsub', 'colmul', 'coldiv'],
-    frac: ['decadd', 'dec10', 'decmul', 'fracsimp', 'fraccmp', 'fracadd', 'fracof', 'fracdec', 'percent'],
-    measure: ['units', 'money', 'clock', 'prop'],
+    frac: ['decadd', 'dec10', 'decmul', 'fracsimp', 'fraccmp', 'mixed', 'fracadd', 'fracof', 'fracdec', 'percent', 'pctof'],
+    measure: ['units', 'money', 'clock', 'duration', 'prop', 'mean'],
+    geo: ['rect', 'cuboid'],
   };
 
   // What a parent can pick in grade g: this year's topics first, then revision, which is

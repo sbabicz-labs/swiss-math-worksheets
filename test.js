@@ -8,7 +8,7 @@ const { TOPICS, DEFAULTS, AREAS, topicsFor, offer, normalize, formatPicks, parse
 // Formatters that print JavaScript expressions instead of HTML.
 const F = {
   n: (x, d) => (d == null ? String(x) : x.toFixed(d)),
-  mul: '*', div: '/', minus: '-', of: '*', gap: ' , ', br: ' | ',
+  mul: '*', div: '/', minus: '-', of: '*', outOf: '/', per: 'U', gap: ' , ', br: ' | ',
   u: x => x,
   frac: (n, d) => `(${n}/${d})`,
   mixed: (w, n, d) => `(${w}+${n}/${d})`,
@@ -18,13 +18,15 @@ const F = {
   col: (a, b, op) => `${a} ${op} ${b} = {?}`,
   round: (n, k) => `${n} ~ ${10 ** k}:`,
   clock: (h, m) => `[${h}:${m}] `,
+  shape: (sides, unit) => `[${sides.join(' x ')} ${unit}] `,
 };
 const value = text => Function(`"use strict"; return (${text});`)();
 const near = (a, b) => Math.abs(a - b) < 1e-9;
 const gcd = (a, b) => (b ? gcd(b, a % b) : a);
 
 const EQUATIONS = ['add', 'sub', 'bonds', 'missing', 'double', 'times', 'divide', 'tens', 'coladd', 'colsub',
-  'colmul', 'coldiv', 'order', 'decadd', 'dec10', 'decmul', 'fracsimp', 'fracadd', 'fracof', 'fracdec', 'percent'];
+  'colmul', 'coldiv', 'order', 'decadd', 'dec10', 'decmul', 'fracsimp', 'fracadd', 'fracof', 'fracdec', 'percent',
+  'chain', 'place', 'mul10', 'mixed', 'pctof'];
 
 // Is this task right, going only by what is printed?
 function checkProblem(id, q, a, where) {
@@ -54,6 +56,43 @@ function checkProblem(id, q, a, where) {
   if (id === 'round') {
     const [, x, unit] = q.match(/^(\S+) ~ (\S+):/).map(Number), r = Number(a[0]);
     assert(Math.abs(r - x) <= unit / 2 + 1e-9 && near(r / unit, Math.round(r / unit)), where);
+  }
+  if (id === 'chain') {   // the sum in between does not go below zero either
+    assert(value(q.split(' ').slice(0, 3).join(' ')) >= 0, where);
+  }
+  if (id === 'neighbours') {
+    const [before, n, after] = filled.split(' , ').map(Number);
+    assert(before === n - 1 && after === n + 1 && before >= 0, where);
+  }
+  if (id === 'place') {   // the parts are single digits times their place, largest first
+    const parts = filled.split(' = ').find(side => side.includes('+')).split(' + ');
+    assert(parts.every((part, j) => /^[1-9]0*$/.test(part) && (j === 0 || part.length < parts[j - 1].length)), where);
+  }
+  if (id === 'mul10') {
+    assert(['10', '100', '1000'].includes(filled.split(' ')[2]), where);
+  }
+  if (id === 'divisors') {
+    const n = parseInt(q, 10), all = [];
+    for (let d = 1; d <= n; d++) if (n % d === 0) all.push(String(d));
+    assert.deepStrictEqual(a, all, where);
+  }
+  if (id === 'mixed') {   // one side is a fraction above one, the other a whole number and a proper fraction in lowest terms
+    const [w, n, d] = filled.match(/\((\d+)\+(\d+)\/(\d+)\)/).slice(1).map(Number);
+    assert(w >= 1 && n >= 1 && n < d && gcd(n, d) === 1 && q.includes('+') !== a[0].includes('+') && filled.split(`/${d})`).length === 3, where);
+  }
+  if (id === 'duration') {
+    const [, h1, m1, hours, minutes, h2, m2] = filled.match(/^(\d+):(\d\d) \+ (?:(\d+) h )?(\d+) min = (\d+):(\d\d)$/).map(Number);
+    assert(h1 * 60 + m1 + (hours || 0) * 60 + minutes === h2 * 60 + m2 && m1 < 60 && m2 < 60 && h2 < 24 && minutes > 0 && minutes < 60, where);
+  }
+  if (id === 'mean') {
+    const list = q.split(' → ')[0].split(' , ').map(Number);
+    assert(list.length >= 3 && near(list.reduce((sum, x) => sum + x) / list.length, Number(a[0])), where);
+  }
+  if (id === 'rect' || id === 'cuboid') {   // the page draws them to scale: no side more than four times another
+    const [, sides, unit, asked] = q.match(/^\[(.+) (\w+)\] (.+)$/), [x, y, z] = sides.split(' x ').map(Number), [first, second] = a.map(Number);
+    assert(Math.max(x, y, z || x) <= 4 * Math.min(x, y, z || x), where);
+    if (id === 'rect') assert(asked === `U = {?} ${unit} | A = {?} ${unit}²` && near(first, 2 * (x + y)) && near(second, x * y), where);
+    else assert(asked === `V = {?} ${unit}³` && first === x * y * z, where);
   }
 }
 

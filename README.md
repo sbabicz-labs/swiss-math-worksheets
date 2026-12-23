@@ -8,7 +8,7 @@ One page in the browser: pick the grade, decide what your child should practice,
 
 ## What you get
 
-- **Grades 1 to 6**, 30 topics, from number bonds to 10 up to fractions, percentages and proportions.
+- **Grades 1 to 6**, 41 topics, from number bonds to 10 up to fractions, percentages, proportions, and the perimeter, area and volume of rectangles and cuboids.
 - **You decide what is practiced.** Topics are grouped by area, each with a sample task. For every topic you can choose easier or harder, the number of problems, and for times tables the rows.
 - **Revision.** Every grade also offers the topics of the years before.
 - **Practice sheet or test.** A test prints what each task is worth and has a box for the mark.
@@ -42,12 +42,12 @@ It also works without a connection: download the repository and open `index.html
 
 | Grade | Numbers | Topics |
 | --- | --- | --- |
-| 1 | up to 20 | addition, subtraction, number bonds, missing number, comparing, sequences, doubles and halves, clock (full and half hours) |
-| 2 | up to 100 | the above, plus times tables, division, unit conversion, money, clock (quarter hours) |
-| 3 | up to 1000 | times tables, division with remainder, multiples of ten, column addition and subtraction, rounding, units, money, clock (5 minutes) |
-| 4 | up to 1 million | long multiplication and division, order of operations, rounding, column arithmetic, units, money |
-| 5 | decimals, fractions | decimals (add, subtract, ×/÷ 10, 100, 1000), fractions (simplify, compare, add, of a quantity), proportions, long multiplication and division |
-| 6 | decimals, fractions, percent | fractions with unlike denominators, fractions ↔ decimals ↔ percent, percentages, decimal multiplication and division, proportions, order of operations |
+| 1 | up to 20 | addition, subtraction, number bonds, missing number, sums of three numbers, comparing, sequences, the number before and after, doubles and halves, clock (full and half hours) |
+| 2 | up to 100 | the above, plus place value (tens and ones), times tables, division, unit conversion, money, clock (quarter hours) |
+| 3 | up to 1000 | times tables, division with remainder, multiples of ten, times and divided by 10 and 100, column addition and subtraction, place value, rounding, units, money, clock (5 minutes), time spans in minutes |
+| 4 | up to 1 million | long multiplication and division, order of operations, times and divided by 10, 100, 1000, place value, rounding, column arithmetic, units, money, time spans in hours and minutes, perimeter and area of rectangles |
+| 5 | decimals, fractions | decimals (add, subtract, ×/÷ 10, 100, 1000), fractions (simplify, compare, add, of a quantity, mixed numbers), all divisors of a number, proportions, mean, time spans to the minute, perimeter and area of rectangles, long multiplication and division |
+| 6 | decimals, fractions, percent | fractions with unlike denominators, fractions ↔ decimals ↔ percent, percentages (a percentage of a number, and what percentage one number is of another), decimal multiplication and division, proportions, divisors, mean, order of operations, rectangles with decimal sides, volume of a cuboid |
 
 The grade mapping follows the progression of Lehrplan 21 (cycle 1 for grades 1–2, cycle 2 for grades 3–6) and common Swiss textbooks. The Plan d'études romand and the Piano di studio differ in places, and so do classes: tick what your child is working on. This is practice material, not an official teaching resource.
 
@@ -62,7 +62,7 @@ The grade mapping follows the progression of Lehrplan 21 (cycle 1 for grades 1�
 No build step and no dependencies. The PDF comes from the browser's own print dialog.
 
 ```sh
-node test.js   # generates 123,120 problems at every level and re-derives the answers independently
+node test.js   # generates 162,000 problems at every level and re-derives the answers independently
 ```
 
 ## Versions
