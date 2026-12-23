@@ -67,10 +67,11 @@ node test.js   # generates 162,000 problems at every level and re-derives the an
 
 ## Versions
 
-Every version is a release whose tag names one commit. In this repository a tag cannot be moved or deleted and a release cannot be changed, by anyone, the owner included. So the commit hash is the version: ask for that hash and you get exactly these files, or an error.
+Every version is a release whose tag names one commit. In this repository a tag cannot be moved or deleted, and the files of a release cannot be replaced, by anyone, the owner included. Only the text of the release notes can still be edited. So the commit hash is the version: ask for that hash and you get exactly these files, or an error.
 
 | Version | Date | Commit |
 | --- | --- | --- |
+| v1.1.0 | 2026-12-23 | `8aa162ce316fb1844c51f3aa43e29ce308c39f08` |
 | v1.0.0 | 2026-12-23 | `03237e0bc35398e111c7c3cf98acf559e12a44fe` |
 
 A version is added to this table in the commit after its release, because a commit cannot contain its own hash.
@@ -82,21 +83,21 @@ The [hosted page](https://sbabicz.github.io/swiss-math-worksheets/) always shows
 ```sh
 git clone https://github.com/sbabicz/swiss-math-worksheets
 cd swiss-math-worksheets
-git checkout --detach 03237e0bc35398e111c7c3cf98acf559e12a44fe   # v1.0.0
+git checkout --detach 8aa162ce316fb1844c51f3aa43e29ce308c39f08   # v1.1.0
 open index.html                                                     # macOS. Linux: xdg-open index.html. Windows: start index.html
 ```
 
 Without git, download that commit as a zip and open `index.html` from it:
 
 ```
-https://github.com/sbabicz/swiss-math-worksheets/archive/03237e0bc35398e111c7c3cf98acf559e12a44fe.zip
+https://github.com/sbabicz/swiss-math-worksheets/archive/8aa162ce316fb1844c51f3aa43e29ce308c39f08.zip
 ```
 
 ### Check a version
 
 ```sh
-git ls-remote https://github.com/sbabicz/swiss-math-worksheets v1.0.0   # prints the commit the tag names: compare it with the table
-gh release verify v1.0.0 -R sbabicz/swiss-math-worksheets   # checks GitHub's signed record of that release
+git ls-remote https://github.com/sbabicz/swiss-math-worksheets v1.1.0   # prints the commit the tag names: compare it with the table
+gh release verify v1.1.0 -R sbabicz/swiss-math-worksheets   # checks GitHub's signed record of that release
 git rev-parse HEAD   # inside a clone: the commit you are on
 ```
 
