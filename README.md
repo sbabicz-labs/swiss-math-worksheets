@@ -1,8 +1,17 @@
 # Swiss Math Worksheets
 
-**[Make a worksheet](https://sbabicz-labs.github.io/swiss-math-worksheets/)** · [Deutsch](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=de) · [Français](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=fr) · [Italiano](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=it) · [English](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=en)
+**[Open the worksheet maker ↗](https://sbabicz-labs.github.io/swiss-math-worksheets/)** · [Deutsch](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=de) · [Français](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=fr) · [Italiano](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=it) · [English](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=en)
 
-Free maths practice for Swiss primary school, grades 1 to 6. Print a worksheet, check it on paper or on your phone, then practise what was tricky. No sign-up or installation needed.
+Make free printable maths worksheets and tests for Swiss primary school, **grades 1 to 6**. Your child starts each topic with a solved example. Check the answers on paper or on your phone, then make a short worksheet just for the tricky parts. No sign-up or installation needed.
+
+<a href="https://sbabicz-labs.github.io/swiss-math-worksheets/#l=en&amp;g=5&amp;t=fracbar.n4,fracsimp.n6,fraccmp.n6,fracadd.n4,fracof.n4,fracstory.n2,fracopen.n3&amp;m=p&amp;n=2&amp;s=25483">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/worksheet-preview.png">
+    <img src="assets/worksheet-demo.gif" width="1120" alt="Open Grade 5 fraction practice. The demo shows a solved example, the print options, how to mark a missed answer and how to get three new problems on that topic.">
+  </picture>
+</a>
+
+**[Try the Grade 5 fractions worksheet in the demo](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=en&g=5&t=fracbar.n4,fracsimp.n6,fraccmp.n6,fracadd.n4,fracof.n4,fracstory.n2,fracopen.n3&m=p&n=2&s=25483)** · [Read the steps](#your-first-worksheet)
 
 This project is **open source**. [Review the code](https://github.com/sbabicz-labs/swiss-math-worksheets) or [suggest a change](https://github.com/sbabicz-labs/swiss-math-worksheets/issues/new/choose).
 
@@ -11,6 +20,8 @@ This project is **open source**. [Review the code](https://github.com/sbabicz-la
 1. **Choose your child’s grade.** A worksheet is ready straight away. You can print it as it is.
 2. **Adjust the worksheet.** Choose **Easy**, **Medium** or **Hard** on each topic. Tap **−** or **+** to change the number of problems, or type a number. Tap the bin to remove a topic. **Undo** restores it with its settings.
 3. **Choose Print / PDF.** Choose **Exercises only** for your child and **Answer key only** for yourself. To print both in one go, choose **Exercises and answer key**. Then pick a printer or **Save as PDF**.
+
+**How do the examples work?** Read the first solved problem together, then let your child try number 1. If you ask for six problems, you get one example and six to solve. Only the numbered problems count towards the score. For a test without hints, turn off **Solved example per topic** under **Print settings**. The questions and answers stay the same.
 
 **Looking for a topic?** Open **Edit topics**. Search by name, choose a subject or choose **Selected** to see just what’s on the sheet. **Add shown** and **Remove shown** change only the filtered list. Tap **Apply** to keep your changes.
 

@@ -34,7 +34,7 @@ button.primary, button.secondary { padding: 0 16px; min-height: 44px; border-rad
 .link { color: var(--accent-ink); min-height: 36px; padding: 0 8px; margin: -4px -8px -4px auto; font-size: 14px; gap: 6px; }
 .link svg { width: 16px; height: 16px; }
 @media (prefers-reduced-motion: no-preference) {
-  button, summary, .language, .choice, #k, #k::after { transition: background-color .16s, border-color .16s, color .16s, transform .16s; }
+  button, summary, .language, .choice, input[role=switch], input[role=switch]::after { transition: background-color .16s, border-color .16s, color .16s, transform .16s; }
   button:enabled:active { transform: scale(.97); }
 }
 
@@ -177,7 +177,7 @@ summary::-webkit-details-marker { display: none; }
 .tools button:hover { background: #f4f7fb; }
 .tools svg { width: 39px; height: 39px; padding: 9px; background: #e2f6f1; color: #067364; border-radius: 12px; }
 #tables svg { background: #e9efff; color: #315eac; }
-#s-qrHelp { margin: 0 0 6px; font-size: 13px; }
+#s-qrHelp, #s-exampleHelp { margin: 0 0 6px; font-size: 13px; }
 #check svg { background: #f0ecff; color: #6747bf; }
 .tools small { display: block; margin-top: 4px; font-size: 13px; color: var(--muted); font-weight: 450; }
 .tools button::after { content: ""; margin-left: auto; flex: none; width: 7px; height: 7px; border-right: 2px solid var(--muted); border-top: 2px solid var(--muted); transform: rotate(45deg); }
@@ -249,10 +249,10 @@ summary::-webkit-details-marker { display: none; }
 .providers a { flex: 1; display: flex; align-items: center; justify-content: center; padding: 10px; border-radius: 11px; background: #eff4fa; font-size: 15px; font-weight: 650; min-height: 44px; text-decoration: none; }
 .providers a::after { content: "↗"; margin-left: 5px; }
 #s-safety { margin: auto 0 0; background: #f6f8fc; padding: 12px; border-radius: 12px; }
-#k { appearance: none; margin: 0; width: 46px; height: 27px; flex: none; padding: 3px; border-radius: 24px; background: #8191a6; }
-#k::after { content: ""; display: block; width: 21px; height: 21px; background: white; border-radius: 50%; box-shadow: 0 1px 3px #1222382e; }
-#k:checked { background: var(--accent); }
-#k:checked::after { transform: translateX(19px); }
+input[role=switch] { appearance: none; margin: 0; width: 46px; height: 27px; flex: none; padding: 3px; border-radius: 24px; background: #8191a6; }
+input[role=switch]::after { content: ""; display: block; width: 21px; height: 21px; background: white; border-radius: 50%; box-shadow: 0 1px 3px #1222382e; }
+input[role=switch]:checked { background: var(--accent); }
+input[role=switch]:checked::after { transform: translateX(19px); }
 #summary:empty { display: none; }
 
 /* Mark a paper copy without squinting at the A4 preview. */
@@ -490,8 +490,8 @@ dialog footer { border-top: 1px solid var(--line); padding-top: 16px; margin-top
 @media (forced-colors: active) {
   .logo { forced-color-adjust: none; }
   .primary { border: 1px solid ButtonText; }
-  #k { appearance: auto; }
-  #k::after { display: none; }
+  input[role=switch] { appearance: auto; }
+  input[role=switch]::after { display: none; }
   .panel button[aria-pressed=true], .rows input:checked + span { outline: 2px solid Highlight; outline-offset: -4px; }
   .views button[aria-pressed=true] { text-decoration: underline 3px; text-underline-offset: 6px; }
 }

@@ -90,6 +90,21 @@ with sync_playwright() as playwright, playwright.chromium.launch(channel="chrome
     assert page.url == original_test and "100 points" in page.inner_text("#summary").lower()
     assert page.locator(".sheet:not(.key)").count() == 4 and page.locator(".key").count() == 2
     assert page.locator(".sheet:not(.key) .p").count() == 81
+    expect(page.locator("#examples")).to_be_checked()
+    expect(page.locator(".example")).to_have_count(7)
+    assert not page.locator(".key .example, .example .blank, .example .index").count()
+    assert page.locator(".example").evaluate_all("""items => items.every(item =>
+        item.parentElement.querySelector('.p') && item.querySelector('strong') &&
+        !item.innerText.includes('{?}'))""")
+    numbered = page.locator(".sheet:not(.key) .q, .key .ans").all_text_contents()
+    page.uncheck("#examples")
+    assert "examples=0" in page.url and "examples=0" in page.get_attribute(".scan a", "href")
+    page.reload()
+    expect(page.locator("#examples")).not_to_be_checked()
+    expect(page.locator(".example")).to_have_count(0)
+    assert page.locator(".sheet:not(.key) .q, .key .ans").all_text_contents() == numbered
+    page.check("#examples")
+    assert page.url == original_test and page.locator(".example").count() == 7
     assert page.locator(".sheet:not(.key) .scan").count() == 0
     assert page.locator(".key .scan").count() == 1
     page.uncheck("#qr")
@@ -112,7 +127,7 @@ with sync_playwright() as playwright, playwright.chromium.launch(channel="chrome
     page.click("#quickCheck")
     assert page.input_value("#checkSheet") == second
     expected = page.input_value("#prompt")
-    assert second in expected and "81." in expected and "0,50" in expected
+    assert second in expected and "81." in expected and "0,50" in expected and "sans numéro" in expected
     expect(page.locator("#prompt")).to_be_visible()
     page.click("#s-selectText")
     assert page.locator("#prompt").evaluate("p => p.selectionStart === 0 && p.selectionEnd === p.value.length")
@@ -172,7 +187,7 @@ with sync_playwright() as playwright, playwright.chromium.launch(channel="chrome
     assert page.evaluate("""() => Object.keys(TOPICS).every(id => lessonFor(id))
         && Object.values(guideLessons).every(g => teachingSources[g.source] && g.diagrams.length === 3
             && LANGS.every(lang => g[lang].length === 11 && g[lang].every(Boolean)))""")
-    page.goto(base + "#l=en&g=5&t=fracadd.n5&n=5&s=12345&qr=0")
+    page.goto(base + "#l=en&g=5&t=fracadd.n5&n=5&s=12345&qr=0&examples=0")
     page.click('[data-id=fracadd] [data-level="1"]')
     page.click("[data-id=fracadd] [data-lesson]")
     expect(page.locator("#lesson")).to_have_value("unlike")
@@ -192,7 +207,7 @@ with sync_playwright() as playwright, playwright.chromium.launch(channel="chrome
     practice = opened.value
     expect(practice.locator("#count-fracadd")).to_have_value("3")
     expect(practice.locator('[data-level="1"]')).to_have_attribute("aria-pressed", "true")
-    assert not practice.locator(".scan").count()
+    assert not practice.locator(".scan, .example").count()
     practice.close()
     page.keyboard.press("Escape")
     page.click("#byHand")
@@ -242,6 +257,7 @@ with sync_playwright() as playwright, playwright.chromium.launch(channel="chrome
         page.click("#practiceAgain")
     followup = opened.value
     expect(followup.locator(".topic")).to_have_count(1)
+    expect(followup.locator(".example")).to_have_count(1)
     expect(followup.locator("#count-decopen")).to_have_value("3")
     assert "99999" not in followup.url and "s=10000" not in followup.url and "m=p" in followup.url
     followup.close()
@@ -268,6 +284,7 @@ with sync_playwright() as playwright, playwright.chromium.launch(channel="chrome
     page.goto(base + "#l=en&g=5&t=colmul.n24&n=4&m=t&s=54321")
     expect(page.locator(".duplex")).to_have_count(1)
     expect(page.locator(".sheet:not(.key)")).to_have_count(3)
+    expect(page.locator(".example")).to_have_count(1)
     expect(page.locator(".key")).to_have_count(1)
     page.evaluate("window.print = () => dispatchEvent(new Event('beforeprint'))")
     page.click("#print")
@@ -286,6 +303,18 @@ with sync_playwright() as playwright, playwright.chromium.launch(channel="chrome
     expect(page.locator(".sheet:not(.key)")).to_have_count(2)
     expect(page.locator(".duplex")).to_have_count(0)
 
+    # All seven examples and 29 problems fit on two pages. The scale and QR share the last key page.
+    page.goto(base + "#l=de&g=5&m=t&s=25483")
+    page.click("[data-set=fractions]")
+    page.click('[data-m="t"]')
+    expect(page.locator(".sheet:not(.key)")).to_have_count(2)
+    expect(page.locator(".sheet:not(.key) .p")).to_have_count(29)
+    expect(page.locator(".example")).to_have_count(7)
+    expect(page.locator(".key")).to_have_count(2)
+    expect(page.locator(".key:last-child .scale")).to_have_count(1)
+    expect(page.locator(".key:last-child .scan")).to_have_count(1)
+    expect(page.locator("#summary")).to_contain_text("34")
+
     # A4 includes its margins. Verify the contents fit above the page numbers.
     page.emulate_media(media="print")
     page.set_viewport_size({"width": 794, "height": 1123})
@@ -294,6 +323,7 @@ with sync_playwright() as playwright, playwright.chromium.launch(channel="chrome
             page.goto(base + f"#l={language}&g={grade}&s=12345")
             expect(page.locator("html")).to_have_attribute("lang", language)
             expect(page.locator(f'.sheet.g{grade}:visible')).to_have_count(2)
+            assert page.locator(".example").count() == page.locator(".topic").count()
             assert page.locator(".sheet:visible").evaluate_all("""pages => pages.every(s => {
                 const paper = s.querySelector('.paper'), folio = s.querySelector('.folio')
                 return paper.lastElementChild.getBoundingClientRect().bottom <= paper.getBoundingClientRect().bottom
@@ -314,4 +344,4 @@ with sync_playwright() as playwright, playwright.chromium.launch(channel="chrome
     assert not page.locator(".sheet").count() and page.is_visible("#summary.warning")
     assert all(url.startswith(("file:", "data:")) for url in requests), requests
     assert not errors, errors
-    print("ok: editor, tables, mobile, duplex, guides, manual scores, follow-up practice, QR and prompt, locales, offline requests")
+    print("ok: editor, solved examples, tables, mobile, duplex, guides, manual scores, follow-up practice, QR and prompt, locales, offline requests")

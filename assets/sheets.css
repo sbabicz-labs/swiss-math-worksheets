@@ -123,6 +123,42 @@
 .key .fig { width: 27mm; margin-bottom: .5mm; }
 .fig text { font-size: 9px; }
 
+/* The unnumbered example stays with the first row. A border and bold type
+   distinguish the filled-in values even with monochrome printing. */
+.with-examples h2 { margin: 2mm 0; padding-block: 1.2mm; }
+.with-examples .grid { padding-bottom: 2.8mm; }
+.with-examples .section-title p { margin: 0 0 2mm; }
+.example {
+  grid-column: 1 / -1; display: flex; align-items: center; gap: 1mm 4mm; flex-wrap: wrap;
+  margin-bottom: 2.6mm; padding: 1mm 3mm; border-left: .85mm solid #248178;
+  background: #eff9f6; font-size: .93em; border-radius: 0 1.5mm 1.5mm 0;
+}
+.example > b { font-size: 10.5pt; color: #095d53; }
+.example strong { font-weight: 800; color: #075d53; }
+.method-step { font-size: .88em; color: #2b4d5b; }
+.kind-col .example { grid-column: auto; flex-direction: column; padding-inline: 1mm; margin: 0; }
+.kind-col .grid:has(.example) .p { align-self: center; }
+.kind-story .example { display: block; font-size: 11pt; }
+.kind-story .example b { margin-right: 2mm; }
+.kind-story .model strong { display: block; margin-top: .8mm; }
+.example .fig { float: left; width: 34mm; margin: 0 3mm 0 0; }
+.kind-fig .model { min-width: 18em; white-space: nowrap; }
+.example .clock { display: inline-block; width: 17mm; height: 17mm; vertical-align: middle; margin: 0 3mm 0 0; }
+.kind-sequence .model { display: grid; grid-template-columns: repeat(6, 1fr); text-align: center; }
+.kind-sequence .example .cell { background: #fff; margin: 0 .8mm; }
+.kind-line .model, .kind-sequence .model { order: 1; flex-basis: 100%; }
+.kind-line .example .cell { padding-block: 1mm; }
+.kind-digits .model strong::before { content: ' → '; }
+.kind-forms .example { position: relative; display: block; padding: 0; border: 0; margin: 0 0 0 1.8em; font-size: inherit; }
+.kind-forms .model { display: grid; grid-template-columns: 18% 44% 38%; font-size: 10.5pt; }
+.kind-forms .example b { position: absolute; width: 18%; text-align: center; top: 1mm; font-size: 9pt; }
+.kind-forms .model .cell:first-child { padding-top: 5.5mm; }
+.with-examples .kind-forms .grid { padding-bottom: 0; }
+.fraction-set.with-examples .grid { padding-bottom: 1.9mm; }
+.fraction-set.with-examples .example { padding-block: .7mm; margin-bottom: 1.7mm; }
+.fraction-set.with-examples h2 { margin-block: 1.5mm; }
+.fraction-set.with-examples .kind-story .blank { height: 16mm; }
+
 .result { display: flex; align-items: center; gap: 2.5mm; margin-top: 0; padding-top: 3mm; border-top: 1px solid #c3c9d2; font-size: 11pt; break-inside: avoid; break-before: avoid; }
 .result i { display: inline-block; width: 14mm; height: 1em; border-bottom: 1px solid #6b7280; }
 .faces { display: flex; gap: 2.5mm; margin-left: auto; }

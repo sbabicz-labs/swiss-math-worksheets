@@ -5,7 +5,8 @@
    and what the parent narrowed down (o.rows: the times tables to use).
    It returns { q, a }: q is the task with one {?} per blank, a the answers in order.
    F decides how things look (HTML in the page, plain expressions in test.js).
-   F.working adds optional calculation steps for parents checking by hand. */
+   F.working adds calculation steps for parents checking by hand.
+   F.examples adds a separate solved example to each section for the child. */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.MathGen = factory();
@@ -27,7 +28,11 @@
 
   const gcd = (a, b) => (b ? gcd(b, a % b) : a);
   const P = (q, ...a) => ({ q, a: a.map(String) });
-  const eq = (lhs, answer) => P(lhs + ' = {?}', answer);
+  function eq(lhs, answer, steps) {
+    const task = P(lhs + ' = {?}', answer);
+    if (steps) task.working = steps + ' = ' + answer;
+    return task;
+  }
 
   // Two addends whose sum stays inside the number range of the grade:
   // 20, 100, 1000, then round thousands up to a million.
@@ -73,6 +78,7 @@
   }
 
   const colRange = g => [[100, 899], [1000, 99999], [100000, 899999]][g - 3];
+  const placeParts = n => [...String(n)].map((digit, i, digits) => digit * 10 ** (digits.length - i - 1)).filter(Boolean);
 
   const UNITS = [   // big unit, small unit, factor, first grade
     ['m', 'cm', 100, 2], ['fr', 'rp', 100, 2], ['h', 'min', 60, 2],
@@ -177,7 +183,8 @@
 
     times: { g: [2, 3, 4], cols: 3, rows: true, make(g, R, F, o) {
       const [a, b] = factors(g, R, o);
-      return eq(R.chance(0.5) ? `${a} ${F.mul} ${b}` : `${b} ${F.mul} ${a}`, a * b);
+      const [x, y] = R.chance(0.5) ? [a, b] : [b, a];
+      return eq(`${x} ${F.mul} ${y}`, a * b, F.working && x >= 2 && x <= 5 && Array(x).fill(y).join(' + '));
     } },
 
     divide: { g: [2, 3, 4], cols: 3, rows: true, make(g, R, F, o) {
@@ -187,7 +194,9 @@
 
     divrem: { g: [3, 4, 5], cols: 2, make(g, R, F, o) {
       const d = R.int(o.hard ? 7 : 2, o.easy ? 5 : g < 5 ? 10 : 12), q = R.int(o.hard ? 31 : 1, [10, 30, 99][g - 3]), r = R.int(1, d - 1);
-      return P(`${F.n(d * q + r)} ${F.div} ${d} = {?} R {?}`, q, r);
+      const task = P(`${F.n(d * q + r)} ${F.div} ${d} = {?} R {?}`, q, r);
+      if (F.working) task.working = `${q} ${F.mul} ${d} + ${r} = ${F.n(d * q + r)}`;
+      return task;
     } },
 
     tens: { g: [3, 4, 5], cols: g => (g < 4 ? 3 : 2), make(g, R, F, o) {
@@ -231,32 +240,41 @@
     colmul: { g: [4, 5, 6], cols: 2, kind: 'work', make(g, R, F, o) {
       const a = g === 4 ? R.int(112, o.easy ? 999 : 9999) : g === 5 ? R.int(112, 999) : R.int(1012, 9999);
       const b = g === 4 ? R.int(2, o.easy ? 5 : 9) : R.int(o.hard ? 52 : 12, 99);
-      return eq(`${F.n(a)} ${F.mul} ${F.n(b)}`, F.n(a * b));
+      let steps;
+      if (F.working) {
+        const pieces = placeParts(b >= 10 ? b : a);
+        const terms = pieces.map(p => b >= 10 ? `${F.n(a)} ${F.mul} ${p}` : `${F.n(p)} ${F.mul} ${b}`);
+        if (pieces.length > 1) steps = terms.join(' + ') + ' = ' + pieces.map(p => F.n(p * (b >= 10 ? a : b))).join(' + ');
+        else if (b >= 10) steps = `${F.n(a)} ${F.mul} ${b / 10} ${F.mul} 10`;
+      }
+      return eq(`${F.n(a)} ${F.mul} ${F.n(b)}`, F.n(a * b), steps);
     } },
 
     coldiv: { g: [4, 5, 6], cols: 2, kind: 'work', make(g, R, F, o) {
       const d = g === 4 ? R.int(2, o.easy ? 5 : 9) : g === 5 ? R.pick([3, 4, 6, 7, 8, 9, 11, 12, 15, 20, 25]) : R.int(o.hard ? 31 : 12, 49);
       const q = g === 4 ? R.int(12, o.easy ? 49 : 199) : g === 5 ? R.int(112, 999) : R.int(23, 499);
-      return eq(`${F.n(d * q)} ${F.div} ${F.n(d)}`, F.n(q));
+      const terms = F.working && placeParts(q);
+      const steps = terms && terms.length > 1 && `(${terms.map(p => F.n(d * p)).join(' + ')}) ${F.div} ${d} = ${terms.join(' + ')}`;
+      return eq(`${F.n(d * q)} ${F.div} ${F.n(d)}`, F.n(q), steps);
     } },
 
     order: { g: [4, 5, 6], cols: 2, make(g, R, F, o) {
       const s = () => R.int(2, g < 6 ? 9 : 12), m = () => R.int(2, g < 6 ? 20 : 50);
       const X = F.mul, D = F.div, M = F.minus;
       const forms = [   // grade 4 uses the first four, grade 5 adds brackets, grade 6 the rest
-        () => { const a = m(), b = s(), c = s(); return [`${a} + ${b} ${X} ${c}`, a + b * c]; },
-        () => { const a = s(), b = s(), c = R.int(1, a * b); return [`${a} ${X} ${b} ${M} ${c}`, a * b - c]; },
-        () => { const a = m(), c = s(), k = s(); return [`${a} + ${c * k} ${D} ${c}`, a + k]; },
-        () => { const c = s(), k = s(), a = k + m(); return [`${a} ${M} ${c * k} ${D} ${c}`, a - k]; },
-        () => { const a = m(), b = m(), c = s(); return [`(${a} + ${b}) ${X} ${c}`, (a + b) * c]; },
-        () => { const a = s(), c = R.int(1, 9), b = c + s(); return [`${a} ${X} (${b} ${M} ${c})`, a * (b - c)]; },
-        () => { const c = s(), k = s(), a = R.int(1, c * k - 1); return [`(${a} + ${c * k - a}) ${D} ${c}`, k]; },
-        () => { const b = m(), c = m(), a = b + c + R.int(0, 30); return [`${a} ${M} (${b} + ${c})`, a - b - c]; },
-        () => { const a = m(), b = m(), d = R.int(1, 9), c = d + s(); return [`(${a} + ${b}) ${X} (${c} ${M} ${d})`, (a + b) * (c - d)]; },
-        () => { const a = s(), b = s(), c = s(), d = s(); return [`${a} ${X} ${b} + ${c} ${X} ${d}`, a * b + c * d]; },
+        () => { const a = m(), b = s(), c = s(); return [`${a} + ${b} ${X} ${c}`, a + b * c, `${a} + ${b * c}`]; },
+        () => { const a = s(), b = s(), c = R.int(1, a * b); return [`${a} ${X} ${b} ${M} ${c}`, a * b - c, `${a * b} ${M} ${c}`]; },
+        () => { const a = m(), c = s(), k = s(); return [`${a} + ${c * k} ${D} ${c}`, a + k, `${a} + ${k}`]; },
+        () => { const c = s(), k = s(), a = k + m(); return [`${a} ${M} ${c * k} ${D} ${c}`, a - k, `${a} ${M} ${k}`]; },
+        () => { const a = m(), b = m(), c = s(); return [`(${a} + ${b}) ${X} ${c}`, (a + b) * c, `${a + b} ${X} ${c}`]; },
+        () => { const a = s(), c = R.int(1, 9), b = c + s(); return [`${a} ${X} (${b} ${M} ${c})`, a * (b - c), `${a} ${X} ${b - c}`]; },
+        () => { const c = s(), k = s(), a = R.int(1, c * k - 1); return [`(${a} + ${c * k - a}) ${D} ${c}`, k, `${c * k} ${D} ${c}`]; },
+        () => { const b = m(), c = m(), a = b + c + R.int(0, 30); return [`${a} ${M} (${b} + ${c})`, a - b - c, `${a} ${M} ${b + c}`]; },
+        () => { const a = m(), b = m(), d = R.int(1, 9), c = d + s(); return [`(${a} + ${b}) ${X} (${c} ${M} ${d})`, (a + b) * (c - d), `${a + b} ${X} ${c - d}`]; },
+        () => { const a = s(), b = s(), c = s(), d = s(); return [`${a} ${X} ${b} + ${c} ${X} ${d}`, a * b + c * d, `${a * b} + ${c * d}`]; },
       ];
-      const [lhs, answer] = R.pick(forms.slice(o.hard ? 4 : 0, o.easy ? 2 : [4, 8, 10][g - 4]))();
-      return eq(lhs, F.n(answer));
+      const [lhs, answer, step] = R.pick(forms.slice(o.hard ? 4 : 0, o.easy ? 2 : [4, 8, 10][g - 4]))();
+      return eq(lhs, F.n(answer), F.working && step);
     } },
 
     round: { g: [3, 4, 5, 6], cols: g => (g === 4 || g === 5 ? 1 : 2), make(g, R, F, o) {
@@ -413,9 +431,9 @@
 
     decmul: { g: [6], cols: 2, make(g, R, F, o) {
       return R.pick([
-        () => { const k = R.int(11, 999), n = R.int(2, 9); return eq(`${F.n(k / 10)} ${F.mul} ${n}`, F.n(k * n / 10)); },
-        () => { const a = R.int(2, 99), b = R.int(2, 9); return eq(`${F.n(a / 10)} ${F.mul} ${F.n(b / 10)}`, F.n(a * b / 100)); },
-        () => { const scale = R.pick([10, 100]), q = R.int(11, 999), d = R.int(2, 9); return eq(`${F.n(q * d / scale)} ${F.div} ${d}`, F.n(q / scale)); },
+        () => { const k = R.int(11, 999), n = R.int(2, 9); return eq(`${F.n(k / 10)} ${F.mul} ${n}`, F.n(k * n / 10), F.working && `(${k} ${F.mul} ${n}) ${F.div} 10`); },
+        () => { const a = R.int(2, 99), b = R.int(2, 9); return eq(`${F.n(a / 10)} ${F.mul} ${F.n(b / 10)}`, F.n(a * b / 100), F.working && `(${a} ${F.mul} ${b}) ${F.div} 100`); },
+        () => { const scale = R.pick([10, 100]), q = R.int(11, 999), d = R.int(2, 9); return eq(`${F.n(q * d / scale)} ${F.div} ${d}`, F.n(q / scale), F.working && `(${F.n(q * d)} ${F.div} ${d}) ${F.div} ${scale}`); },
       ].slice(o.hard ? 1 : 0, o.easy ? 1 : 3))();
     } },
 
@@ -524,6 +542,7 @@
         const start = b === d ? '' : `${F.frac(x, common)} ${op} ${F.frac(y, common)} = `;
         task.working = start + F.frac(`(${x} ${op} ${y})`, common) + ' = ' + F.frac(sum, common);
         if (gcd(sum, common) > 1) task.working += ' = ' + task.a[0];
+        else if (sum > common) task.working += ' = ' + F.mixed(Math.floor(sum / common), sum % common, common);
       }
       return task;
     } },
@@ -553,13 +572,15 @@
 
     percent: { g: [6], cols: 2, make(g, R, F, o) {
       const p = R.pick(o.easy ? [10, 25, 50] : o.hard ? [15, 30, 40, 60, 75] : [1, 5, 10, 15, 20, 25, 30, 40, 50, 60, 75]), base = 100 / gcd(p, 100) * R.int(2, 40);
-      return eq(`${F.pct(p)} ${F.of} ${F.n(base)}`, F.n(p * base / 100));
+      return eq(`${F.pct(p)} ${F.of} ${F.n(base)}`, F.n(p * base / 100), F.working && `${F.n(base)} ${F.mul} ${p} ${F.div} 100`);
     } },
 
     // Which share of the whole, in percent: 12 out of 48 is 25 %.
     pctof: { g: [6], cols: 2, make(g, R, F, o) {
       const p = R.pick(o.easy ? [10, 25, 50] : o.hard ? [5, 30, 60, 70, 75, 90] : [5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90]), base = 100 / gcd(p, 100) * R.int(1, 12);
-      return P(`${F.n(p * base / 100)} ${F.outOf} ${F.n(base)} = ${F.pct('{?}')}`, p);
+      const task = P(`${F.n(p * base / 100)} ${F.outOf} ${F.n(base)} = ${F.pct('{?}')}`, p);
+      if (F.working) task.working = `${F.n(p * base / 100)} ${F.div} ${F.n(base)} ${F.mul} 100 = ${p}`;
+      return task;
     } },
 
     prop: { g: [5, 6], cols: 2, make(g, R, F, o) {
@@ -568,7 +589,9 @@
       let x2 = R.int(2, 15);
       if (x2 === x1) x2 += 1;
       const amount = v => (pair[1] === 'fr' && v % 1 ? F.n(v, 2) : F.n(v));   // money keeps its Rappen: 22.50
-      return P(`${x1} ${a} → ${amount(rate * x1)} ${b}${F.br}${x2} ${a} → {?} ${b}`, amount(rate * x2));
+      const task = P(`${x1} ${a} → ${amount(rate * x1)} ${b}${F.br}${x2} ${a} → {?} ${b}`, amount(rate * x2));
+      if (F.working) task.working = `${amount(rate * x1)} ${F.div} ${x1} ${F.mul} ${x2} = ${amount(rate)} ${F.mul} ${x2} = ${task.a[0]}`;
+      return task;
     } },
 
     units: { g: [2, 3, 4, 5, 6], tune: true, cols: 2, make(g, R, F, o) {
@@ -634,7 +657,9 @@
       const list = Array.from({ length: count }, () => R.int(o.hard ? 27 : 1, o.easy ? 10 : g === 5 ? 20 : 60));
       const sum = () => list.reduce((s, x) => s + x);
       if (g === 5) list[0] += (count - sum() % count) % count;
-      return P(`${list.map(x => F.n(x)).join(F.gap)} → {?}`, F.n(sum() / count));
+      const task = P(`${list.map(x => F.n(x)).join(F.gap)} → {?}`, F.n(sum() / count));
+      if (F.working) task.working = `(${list.join(' + ')}) ${F.div} ${count} = ${task.a[0]}`;
+      return task;
     } },
 
     // A rectangle drawn to scale, sides labelled. No side is more than four times the other,
@@ -649,7 +674,9 @@
         if (o.hard) b -= R.int(1, 9);
       } while (Math.max(a, b) > 4 * Math.min(a, b));
       if (R.chance(0.5)) [a, b] = [b, a];
-      return P(`${F.shape([a / s, b / s], u)}${F.per} = {?} ${u}${F.br}A = {?} ${u}²`, F.n(2 * (a + b) / s), F.n(a * b / (s * s)));
+      const task = P(`${F.shape([a / s, b / s], u)}${F.per} = {?} ${u}${F.br}A = {?} ${u}²`, F.n(2 * (a + b) / s), F.n(a * b / (s * s)));
+      if (F.working) task.working = `2 ${F.mul} (${F.n(a / s)} + ${F.n(b / s)}) = ${task.a[0]}${F.br}${F.n(a / s)} ${F.mul} ${F.n(b / s)} = ${task.a[1]}`;
+      return task;
     } },
 
     // A cuboid in oblique view with whole-number edges, under the same limit as the rectangle.
@@ -658,7 +685,9 @@
       let sides;
       const side = max => R.int(o.hard ? 5 : 2, o.easy ? 5 : max);
       do sides = [side(12), side(10), side(10)]; while (Math.max(...sides) > 4 * Math.min(...sides));
-      return P(`${F.shape(sides, u)}V = {?} ${u}³`, F.n(sides[0] * sides[1] * sides[2]));
+      const task = P(`${F.shape(sides, u)}V = {?} ${u}³`, F.n(sides[0] * sides[1] * sides[2]));
+      if (F.working) task.working = sides.join(' ' + F.mul + ' ') + ' = ' + task.a[0];
+      return task;
     } },
   };
 
@@ -771,6 +800,51 @@
     return h;
   }
 
+  // Draw separately so examples never change a printed sheet's numbered questions.
+  // Keep the first story setting and the same table or level while there are fresh tasks.
+  function exampleFor(id, grade, options, seed, F, problems) {
+    const R = random(seed ^ hash('example/' + id)), model = { ...F, working: true };
+    const o = { ...options, index: 0 };
+    const fact = ({ q, a, key }) => {
+      if (key) return key;
+      if (id === 'times') return q.split(' = ')[0].split(' ' + F.mul + ' ').sort().join('/');
+      if (id === 'bonds' || id === 'mixed') return q.replace('{?}', a[0]).split(' = ').sort().join('=');
+      return q;
+    };
+    const used = new Set(problems.map(fact));
+    // Prefer the first question's format (e.g. which side of a conversion is blank).
+    // Pictures and stories already have a matching diagram or scenario.
+    const pattern = q => q.replace(/\d+(?:[.,’']\d+)*/g, '#');
+    const first = ['bar', 'fig', 'clock', 'line', 'story'].includes(TOPICS[id].kind) ? '' : pattern(problems[0].q);
+    let alternative;
+    for (let attempt = 0; attempt < 48; attempt++) {
+      if (attempt === 16 && alternative) return alternative;
+      if (attempt === 16 && TOPICS[id].rows) {
+        // A single full table can use every multiplier. Zero is always left.
+        const rows = o.rows || [2, 5, 10, 3, 4, 6, 7, 8, 9];
+        for (let b = o.upto; b >= 0; b--) {
+          for (const a of rows) {
+            const task = id === 'times' ? eq(`${a} ${F.mul} ${b}`, a * b) : eq(`${a * b} ${F.div} ${a}`, b);
+            if (!used.has(fact(task))) return task;
+          }
+        }
+      }
+      if (attempt === 16) Object.assign(o, { easy: false, hard: false, order: null });
+      const task = TOPICS[id].make(grade, R, model, o);
+      if (used.has(fact(task))) continue;
+      if (!first || attempt >= 16 || pattern(task.q) === first) return task;
+      alternative ||= task;
+    }
+    // Small pools can be completely used up. Show a neighbouring fact instead.
+    if (id === 'bonds') return P('2 + {?} = 5', 3);
+    if (id === 'neighbours') return P('{?}' + F.gap + '20' + F.gap + '{?}', 19, 21);
+    if (id === 'double') return eq(F.dbl(F.n(0)), 0);
+    if (id === 'clock') return P(F.clock(3, 15) + '{?}', '3:15');
+    if (id === 'seq') return P([1, 2, 3, 4, '{?}', '{?}'].join(F.gap), 5, 6);
+    if (id === 'divisors') return P('7 → {?}' + F.gap + '{?}', 1, 7);
+    return TOPICS[id].make(grade, R, model, o);
+  }
+
   // One sheet: a section per picked topic, count problems each unless the pick says otherwise.
   // Each topic draws from its own random stream, so ticking another topic does not reshuffle
   // the ones already on the sheet. Long multiplication and division are worth two points.
@@ -797,6 +871,7 @@
       return {
         id: o.id, kind: topic.kind || '', cols: typeof topic.cols === 'function' ? topic.cols(grade) : topic.cols,
         grade, rows: pick.rows, points: topic.points || (topic.kind === 'work' ? 2 : 1), problems,
+        ...(F.examples ? { example: exampleFor(o.id, grade, options, seed, F, problems) } : {}),
       };
     });
   }

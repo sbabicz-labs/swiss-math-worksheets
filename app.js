@@ -71,24 +71,43 @@ function questionText(S, id, { q, a }, isKey) {
     : '<span class="blank"></span>');
 }
 
+function solvedExample(S, { id, example }) {
+  const { q, a } = example;
+  let step = example.working, i = 0;
+  const text = q.replace(/\{\?\}/g, () => {
+    const answer = a[i++], solved = `<strong>${TOPICS[id].open ? S.example + ' · ' : ''}${answer}</strong>`;
+    if (step && q.endsWith(' = {?}') && step.endsWith(' = ' + answer)) {
+      const chain = step.slice(0, -answer.length) + solved;
+      step = '';
+      return chain;
+    }
+    return solved;
+  });
+  const how = id === 'decline' || id === 'decseq' ? S.oneStep : S.calculation;
+  return `<div class="example"><b>${S.solved}</b><span class="model">${text}</span>${step ? `<span class="method-step">${how} · ${step}</span>` : ''}</div>`;
+}
+
 function paper(S, F, sections, number, isKey, count, points) {
   const test = state.m === 't', colon = S.colon || ':';
   const selection = formatPicks(state.t.map(pick => ({ ...pick, level: 0 })));
   const decimalTest = selection === PRESETS.decimals && !isKey;
-  const fractions = selection === PRESETS.fractions;
+  const fractions = selection === PRESETS.fractions && !isKey;
   const reasoning = selection === PRESETS.reasoning && !isKey;
   let index = 0;
   const body = sections.map(section => {
     const { id, problems, kind } = section;
     const limit = section.cols + (isKey && section.cols > 1 && kind !== 'bar' ? 1 : 0);
-    const cols = Math.ceil(problems.length / Math.ceil(problems.length / limit));
     const tasks = problems.map(problem => {
       const text = questionText(S, id, problem, isKey);
       return `<div class="p" data-item="${++index}"><span class="index">${index}.</span><span class="q">${text}</span>${kind === 'work' && !isKey ? '<span class="work"></span>' : ''}</div>`;
     });
+    // The model travels with the first real row, even across a page break.
+    const example = !isKey && section.example ? solvedExample(S, section) : '';
+    if (example && kind === 'col') tasks.unshift(example);
+    const cols = Math.ceil(tasks.length / Math.ceil(tasks.length / limit));
     let rows = '';
     for (let i = 0; i < tasks.length; i += cols) {
-      rows += `<div class="grid c${cols}">${tasks.slice(i, i + cols).join('')}</div>`;
+      rows += `<div class="grid c${cols}">${i || kind === 'col' ? '' : example}${tasks.slice(i, i + cols).join('')}</div>`;
     }
     const worth = test ? `<small>${problems.length} × ${section.points} ${S.pt}</small>` : '';
     const tip = !isKey && (S.tips[id] || S.tips[kind]);
@@ -102,7 +121,7 @@ function paper(S, F, sections, number, isKey, count, points) {
     ? `<div class="result">${S.points}${colon} <i></i> / ${points}<span class="mark">${S.mark}${colon} <i></i></span></div>`
     : `<div class="result">${S.correct}${colon} <i></i> / ${count}${FACES}</div>`;
   const title = isKey ? S.answers : S.math, label = sheetLabel(S, number);
-  return `<article class="sheet g${state.g}${isKey ? ' key' : ''}${decimalTest ? ' decimal-test' : fractions ? ' fraction-set' : reasoning ? ' reasoning-set' : ''}" data-number="${number}">
+  return `<article class="sheet g${state.g}${isKey ? ' key' : state.examples ? ' with-examples' : ''}${decimalTest ? ' decimal-test' : fractions ? ' fraction-set' : reasoning ? ' reasoning-set' : ''}" data-number="${number}">
     <div class="paper">
     <header>
       <div><h1>${title}</h1><small>${S.gradeLong(state.g)} · ${label}</small></div>
@@ -252,6 +271,7 @@ function readHash() {
   state.n = number('n', 2, 30, recommendedCounts[state.g]);
   state.c = number('c', 1, 10, 1);
   state.k = q.get('k') !== '0';
+  state.examples = q.get('examples') !== '0';
   state.qr = q.get('qr') !== '0';
   state.s = number('s', 10000, 99999, newSeed());
   return q.get('check') === '1' && state.k && state.c === 1 && q.get('s') === String(state.s)
@@ -259,7 +279,7 @@ function readHash() {
 }
 
 function parameters() {
-  return { l: state.l, g: state.g, t: formatPicks(state.t), m: state.m, n: state.n };
+  return { l: state.l, g: state.g, t: formatPicks(state.t), m: state.m, n: state.n, ...(!state.examples && { examples: 0 }) };
 }
 
 const worksheetTitle = S => `${S.app} – ${S.gradeLong(state.g)} – ${sheetLabel(S, state.s)}`;
@@ -270,7 +290,7 @@ function paintSheets(topic) {
     assessments.clear();
     markVersion = version;
   }
-  const S = L[state.l], F = formatters(S), pages = [], keys = [];
+  const S = L[state.l], F = { ...formatters(S), examples: state.examples }, pages = [], keys = [];
   const count = state.t.reduce((sum, pick) => sum + (pick.n || state.n), 0);
   // Bound rendering work even when a shared link selects every topic and ten copies.
   const tooLarge = count * state.c > 2100;
@@ -468,6 +488,7 @@ function paint() {
   $('focus').textContent = S.focus[state.g - 1];
   $('counts').innerHTML = stepper(S, 'n', S.perTopic, 30, state.n) + stepper(S, 'c', S.sheets, 10, state.c, 1);
   $('k').checked = state.k;
+  $('examples').checked = state.examples;
   paintMode();
   paintTopics();
 }
@@ -616,6 +637,7 @@ function sync(input) {
   state.n = +$('n').value;
   state.c = +$('c').value;
   state.k = $('k').checked;
+  state.examples = $('examples').checked;
   state.qr = $('qr').checked;
   const row = input.closest('.topic');
   if (row) {
@@ -743,7 +765,8 @@ function practiceURL(grade, picks) {
   let seed = newSeed();
   while ((seed - state.s + 90000) % 90000 < state.c) seed = newSeed();
   const topics = normalize(picks.map(p => ({ ...p, n: 0 })), grade);
-  return '#' + new URLSearchParams({ l: state.l, g: grade, t: formatPicks(topics), n: 3, s: seed, k: state.k ? 1 : 0, qr: state.qr ? 1 : 0 });
+  return '#' + new URLSearchParams({ l: state.l, g: grade, t: formatPicks(topics), n: 3, s: seed, k: state.k ? 1 : 0,
+    qr: state.qr ? 1 : 0, ...(!state.examples && { examples: 0 }) });
 }
 
 function guidePractice(S, key, lesson) {
@@ -878,7 +901,7 @@ function checkingPrompt() {
   const S = L[state.l], number = +$('checkSheet').value;
   const F = formatters(S);
   const sections = sheet(state.g, state.t, state.n, number, F);
-  const lines = [S.prompt, '', `${S.gradeLong(state.g)} · ${sheetLabel(S, number)}`];
+  const lines = [S.prompt + (state.examples ? ' ' + S.ignoreExamples : ''), '', `${S.gradeLong(state.g)} · ${sheetLabel(S, number)}`];
   if (state.m === 't') {
     const total = sections.reduce((sum, s) => sum + s.points * s.problems.length, 0);
     if (needsScoringNote(sections)) lines.push(S.scoreHelp);

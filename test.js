@@ -173,7 +173,7 @@ function checkProblem(id, q, a, where) {
 }
 
 // ---------- every topic, every grade, every level ----------
-let checked = 0;
+let checked = 0, examples = 0;
 for (let g = 1; g <= 6; g++) {
   const offered = offer(g), thisYear = offered.filter(o => !o.revision).map(o => o.id);
   assert.deepStrictEqual([...thisYear].sort(), topicsFor(g).sort(), `grade ${g}: this year's topics`);
@@ -182,7 +182,9 @@ for (let g = 1; g <= 6; g++) {
 
   for (const level of [-1, 0, 1]) {
     for (let seed = 1; seed <= 30; seed++) {
-      const sections = sheet(g, offered.map(o => ({ id: o.id, level })), 12, seed, F);
+      const picks = offered.map(o => ({ id: o.id, level }));
+      const sections = sheet(g, picks, 12, seed, { ...F, examples: true });
+      if (seed === 1) assert.deepStrictEqual(sections.map(({ example, ...rest }) => rest), sheet(g, picks, 12, seed, F));
       assert.deepStrictEqual(sections.map(s => s.id), offered.map(o => o.id), `grade ${g}: sections follow the order of the list`);
       sections.forEach((section, i) => {
         const o = offered[i], wanted = o.base + (level < 0 && o.easier ? -1 : level > 0 && o.harder ? 1 : 0);
@@ -190,6 +192,10 @@ for (let g = 1; g <= 6; g++) {
         assert(TOPICS[section.id].g.includes(section.grade), `grade ${g} ${section.id}: made with a grade that does not teach it`);
         assert(section.cols >= 1 && section.problems.length === 12, `grade ${g} ${section.id}: bad section`);
         assert.strictEqual(section.points, section.id === 'decline' ? 6 : ['work', 'forms', 'story'].includes(section.kind) ? 2 : 1);
+        const { example, id } = section;
+        checkProblem(id, example.q, example.a, `${id} example: ${example.q}`);
+        assert(!section.problems.some(p => p.q === example.q || (p.key && p.key === example.key)), id);
+        examples++;
         for (const { q, a } of section.problems) {
           checkProblem(section.id, q, a, `grade ${g} (numbers of grade ${section.grade}) ${section.id}: ${q}  ->  ${a.join(' ; ')}`);
           checked++;
@@ -199,23 +205,35 @@ for (let g = 1; g <= 6; g++) {
   }
 }
 
+// A single small table can exhaust the pool. Keep even that example distinct.
+for (const { id, example, problems } of sheet(3, ['times', 'divide'].map(id => ({ id, upto: 5, rows: [7] })), 40, 25483, { ...F, examples: true })) {
+  checkProblem(id, example.q, example.a, id);
+  assert(example.q.includes('7') && !problems.some(p => p.q === example.q));
+}
+
 // The calculation shown after a missed answer must match the printed exercise.
-const worked = ['fracsimp', 'fraccmp', 'fracadd', 'fracof', 'mixed', 'decseq', 'decline', 'decsum'];
-for (const level of [-1, 0, 1]) {
+const worked = ['fracsimp', 'fraccmp', 'fracadd', 'fracof', 'mixed', 'decseq', 'decline', 'decsum',
+  'times', 'divrem', 'colmul', 'coldiv', 'order', 'decmul', 'percent', 'pctof', 'mean', 'prop', 'rect', 'cuboid'];
+for (const grade of [5, 6]) for (const level of [-1, 0, 1]) {
   const picks = worked.map(id => ({ id, level }));
-  const printed = sheet(5, picks, 40, 53108, F);
-  sheet(5, picks, 40, 53108, { ...F, working: true }).forEach(({ id, problems }, i) => {
+  const printed = sheet(grade, picks, 40, 53108, F);
+  sheet(grade, picks, 40, 53108, { ...F, working: true }).forEach(({ id, problems }, i) => {
     problems.forEach(({ working, ...problem }, j) => {
       assert.deepStrictEqual(problem, printed[i].problems[j]);
       const { q, a } = problem;
+      if (!working && ['times', 'colmul', 'coldiv'].includes(id)) return;
       if (id === 'fraccmp') {
         const [x, op, y] = working.split(/ ([<>=]) /);
         assert.strictEqual(op, a[0]);
         assert(op === '=' ? near(value(x), value(y)) : op === '<' ? value(x) < value(y) : value(x) > value(y));
+      } else if (id === 'rect') {
+        const lines = working.split(F.br);
+        assert(lines.length === 2 && lines.every((line, k) => line.split(' = ').map(value).every(x => near(x, +a[k]))));
       } else {
         const sides = working.split(' = ').map(value);
         assert(sides.length >= 2 && sides.every(x => near(x, sides[0])), working);
-        if (id === 'decseq') assert(near(sides[0], +q.split(F.br).filter(x => x !== '{?}')[1]));
+        if (id === 'divrem') assert.strictEqual(sides[0], parseInt(q, 10));
+        else if (id === 'decseq') assert(near(sides[0], +q.split(F.br).filter(x => x !== '{?}')[1]));
         else if (id === 'decline') {
           const [, ticks] = JSON.parse(q.split(' ')[0]);
           assert(near(sides[0], (a[1] - a[0]) / (ticks[1] - ticks[0])));
@@ -355,4 +373,4 @@ assert.strictEqual(sheet(6, [{ id: 'round', level: -1 }], 6, 777, F)[0].cols, 1)
 assert.deepStrictEqual(sheet(1, ['percent', 'nope'], 12, 1, F), []);
 assert(Object.keys(TOPICS).every(id => TOPICS[id].g.length), 'a topic belongs to no grade');
 
-console.log(`ok: ${checked} problems checked`);
+console.log(`ok: ${checked} problems and ${examples} solved examples checked`);
