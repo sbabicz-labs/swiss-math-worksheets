@@ -12,7 +12,6 @@ with sync_playwright() as playwright, playwright.chromium.launch(channel="chrome
     page.goto(base + "#l=en&g=3&s=12345")
     page.evaluate("document.fonts.ready")
 
-    assert not any("print-and-check" in url for url in requests)
     # Difficulty and counts are always one tap away, and inherited counts work with arrow keys.
     times = page.locator("[data-id=times]")
     expect(times.locator("[data-level]:visible")).to_have_count(3)
@@ -76,6 +75,8 @@ with sync_playwright() as playwright, playwright.chromium.launch(channel="chrome
     assert page.is_disabled("#print") and page.is_visible("#undo")
     page.click("#undo")
     assert page.url == saved and page.locator(".sheet:not(.key) .q").all_inner_texts() == problems
+    # Switching languages in the editor should not download a walkthrough.
+    assert not any("print-and-check" in url for url in requests)
     # Home keeps the language. Both samples show questions from the actual print job.
     page.click("#home")
     expect(page.locator("html")).to_have_attribute("lang", "fr")
@@ -88,7 +89,20 @@ with sync_playwright() as playwright, playwright.chromium.launch(channel="chrome
     assert tour.evaluate("v => v.muted && v.playsInline && v.loop && v.duration > 18")
     page.click("#toggleTour")
     assert tour.evaluate("v => v.paused")
-    page.locator("#seekTour").fill("12")
+    assert tour.evaluate("v => v.currentSrc.endsWith('print-and-check-fr.mp4')")
+    # A paused walkthrough stays on the same example in the new language.
+    page.locator("#seekTour").fill("10.5")
+    for language, suffix in (("de", "-de"), ("it", "-it"), ("en", "")):
+        page.select_option("#langs", language)
+        page.wait_for_function("v => v.readyState >= 2 && !v.seeking", arg=tour.element_handle())
+        assert tour.evaluate("""(v, file) => v.paused && Math.abs(v.currentTime - 10.5) < 0.1
+            && v.lang === document.documentElement.lang && v.duration > 18
+            && v.currentSrc.endsWith(file + '.mp4') && v.poster.endsWith(file + '.png')
+        """, "print-and-check" + suffix)
+    page.click("#toggleTour")
+    page.select_option("#langs", "fr")
+    page.wait_for_function("""v => !v.paused && v.currentTime > 10.5
+        && v.currentSrc.endsWith('print-and-check-fr.mp4')""", arg=tour.element_handle())
     page.click("#replayTour")
     page.wait_for_function("v => !v.paused && v.currentTime < 2", arg=tour.element_handle())
     for topic, count in (("fractions", 29), ("times", 12)):
@@ -381,7 +395,7 @@ with sync_playwright() as playwright, playwright.chromium.launch(channel="chrome
     page.goto(base + "?test=locale")
     expect(page.locator("html")).to_have_attribute("lang", "it")
     expect(tour).to_be_visible()
-    assert tour.evaluate("v => v.paused && v.poster.endsWith('print-and-check.png')")
+    assert tour.evaluate("v => v.paused && v.poster.endsWith('print-and-check-it.png')")
     page.click("#toggleTour")
     page.wait_for_function("v => v.currentTime > 0", arg=tour.element_handle())
     page.goto(base + "#l=de&g=5&t=constructor,fracopen,%3Cimg%3E&s=12345")
@@ -394,4 +408,4 @@ with sync_playwright() as playwright, playwright.chromium.launch(channel="chrome
     assert not page.locator(".sheet").count() and page.is_visible("#summary.warning")
     assert all(url.startswith(("file:", "data:")) for url in requests), requests
     assert not errors, errors
-    print("ok: homepage walkthrough, samples and print, editor, solved examples, tables, mobile, duplex, guides, manual scores, follow-up practice, QR and prompt, locales, offline requests")
+    print("ok: localized homepage walkthrough, samples and print, editor, solved examples, tables, mobile, duplex, guides, manual scores, follow-up practice, QR and prompt, locales, offline requests")

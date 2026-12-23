@@ -4,7 +4,7 @@
 
 Make a free maths test or worksheet for Swiss primary school, **grades 1 to 6**. Each topic starts with a solved example. **Print the questions for your child and keep a separate answer key**, or save either as a PDF. No sign-up needed.
 
-<a href="https://sbabicz-labs.github.io/swiss-math-worksheets/#l=en">
+<a href="https://sbabicz-labs.github.io/swiss-math-worksheets/">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="assets/print-and-check.png">
     <img src="assets/print-and-check.gif" width="1120" alt="Try the interactive demo. Switch between fractions and times tables, see a solved example and the answer key, then choose Print / PDF. The Grade 5 test prints on pages 1–2 and the answers on pages 3–4.">
@@ -17,7 +17,7 @@ This project is **open source**. [Review the code](https://github.com/sbabicz-la
 
 ## Your first worksheet
 
-The homepage plays a 19-second demo. Choose **[Fractions](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=en&demo=fractions)** or **[Times tables](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=en&demo=times)** to try a sample. Select **Print / PDF** to print it or **Edit sample** to make changes.
+You can switch languages during the 19-second homepage demo without losing your place. Choose **[Fractions](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=en&demo=fractions)** or **[Times tables](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=en&demo=times)** to try a sample. Select **Print / PDF** to print it or **Edit sample** to make changes.
 
 1. **Make a fresh set.** Choose **Create a test** for a score and marking scale, or **Create a worksheet** for practice. Choose your child’s grade and use **Edit topics** to pick what to practise.
 2. **Adjust the worksheet.** Choose **Easy**, **Medium** or **Hard** on each topic. Tap **−** or **+** to change the number of problems, or type a number. Tap the bin to remove a topic. **Undo** restores it with its settings.

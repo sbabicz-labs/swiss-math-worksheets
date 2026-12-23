@@ -723,11 +723,22 @@ $('panel').addEventListener('focusout', event => {
 $('panel').addEventListener('submit', event => event.preventDefault());
 $('langs').addEventListener('change', () => {
   state.l = $('langs').value;
+  if (state.demo === 'tour') loadTour(tour.currentTime, !tour.paused);
   if (state.demo) history.replaceState(null, '', '#l=' + state.l + '&demo=' + state.demo);
   paint();
 });
 const tour = $('tour');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+function loadTour(time = 0, playing = !reducedMotion.matches) {
+  if (tour.lang !== state.l) {
+    const file = 'assets/print-and-check' + (state.l === 'en' ? '' : '-' + state.l);
+    tour.lang = state.l;
+    tour.poster = file + '.png';
+    tour.src = file + '.mp4';
+  }
+  if (tour.currentTime !== time) tour.currentTime = time;
+  if (playing) playTour();
+}
 function paintPlayback() {
   const button = $('toggleTour'), S = L[state.l];
   button.title = tour.paused ? S.play : S.pause;
@@ -1316,14 +1327,8 @@ function openWorksheet() {
   const showTour = state.demo === 'tour';
   $('player').hidden = !showTour;
   $('samplePages').hidden = $('sampleActions').hidden = showTour;
-  if (showTour) {
-    if (!tour.src) {
-      tour.poster = 'assets/print-and-check.png';
-      tour.src = tour.dataset.src;
-    }
-    if (tour.currentTime) tour.currentTime = 0;
-    if (!reducedMotion.matches) playTour();
-  } else tour.pause();
+  if (showTour) loadTour();
+  else tour.pause();
   showAnswers(false);
   paint();
   if (check) {
