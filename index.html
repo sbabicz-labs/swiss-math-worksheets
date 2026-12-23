@@ -5,116 +5,36 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Swiss Math Worksheets</title>
 <meta name="description" content="Free printable math worksheets for Swiss primary school, grades 1 to 6, with answer keys for parents. Mathe-Arbeitsblätter, fiches de maths, schede di matematica.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23d42e1f'/%3E%3Cpath d='M9 7v6M6 10h6M20 10h6M7 19l5 5M12 19l-5 5M20 22h6' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e82e39'/%3E%3Cpath d='M16 6v20M6 16h20' stroke='white' stroke-width='6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/app.css">
 <style>
-  :root { --accent: #d42e1f; --accent-ink: #9d1f13; --tint: #fdeeeb; --ink: #1e2430; --muted: #646c7a; --bg: #f4f0e9; --line: #e3ddd2; --rule: #2b2f38; }
-  * { box-sizing: border-box; }
-  body { margin: 0; font: 16px/1.45 "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif; color: var(--ink); background: var(--bg); }
-  button, input { font: inherit; color: inherit; }
-  button { cursor: pointer; }
-  :focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
-
-  /* ---------- app chrome ---------- */
-  .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 24px; }
-  .brand { display: flex; align-items: center; gap: 12px; }
-  .logo { display: grid; grid-template-columns: 1fr 1fr; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 12px; background: var(--accent); color: #fff; font-weight: 700; font-size: 15px; line-height: 1; padding: 5px; }
-  .brand strong { display: block; font-size: 19px; line-height: 1.2; }
-  .brand small { color: var(--muted); font-size: 14px; }
-  .langs { display: flex; padding: 3px; border-radius: 999px; background: #fff; border: 1px solid var(--line); }
-  .langs button { border: 0; background: none; padding: 6px 12px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--muted); }
-  .langs button[aria-pressed="true"] { background: var(--ink); color: #fff; }
-
-  main { display: grid; grid-template-columns: 404px minmax(0, 1fr); gap: 24px; padding: 0 24px 48px; align-items: start; }
-  .panel { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; background: #fff; border-radius: 18px; padding: 22px; box-shadow: 0 1px 2px rgb(0 0 0 / 5%), 0 10px 30px rgb(0 0 0 / 7%); }
-  fieldset { border: 0; padding: 0; margin: 0 0 22px; min-width: 0; }
-  legend { display: flex; align-items: center; gap: 10px; padding: 0; margin-bottom: 12px; font-weight: 700; font-size: 17px; }
-  legend b { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 14px; }
-
-  .grades { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
-  .grades button { height: 50px; border-radius: 12px; border: 2px solid var(--line); background: #fff; font-weight: 700; font-size: 18px; padding: 0; }
-  .grades button:hover { border-color: var(--accent); }
-  .grades button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
-
-  .focus { margin: 10px 0 0; color: var(--muted); font-size: 14px; }
-  .quick { display: flex; flex-wrap: wrap; gap: 6px; }
-  .quick button { border: 1.5px solid var(--line); background: #fff; padding: 5px 12px; border-radius: 999px; font-size: 13.5px; font-weight: 600; }
-  .quick button:hover { border-color: var(--accent); }
-  .area { margin: 16px 0 7px; font-size: 12px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
-
-  /* A topic: tick it, see a sample task, then narrow it down. */
-  .topic { margin-bottom: 6px; border: 1.5px solid var(--line); border-radius: 12px; }
-  .topic:hover { border-color: var(--accent); }
-  .topic:has(> label > input:checked) { border-color: var(--accent); background: var(--tint); }
-  .topic > label { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1px 11px; align-items: center; padding: 8px 12px; cursor: pointer; }
-  .topic > label > input { grid-row: span 2; width: 19px; height: 19px; margin: 0; accent-color: var(--accent); }
-  .tn { font-size: 15px; font-weight: 600; line-height: 1.3; }
-  .tn small { font-weight: 400; color: var(--muted); }
-  .ex { overflow: hidden; color: var(--muted); font-size: 13px; line-height: 1.5; white-space: nowrap; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
-  .ex .frac { font-size: .78em; }
-  .ex .clock { display: inline-block; width: 1.5em; height: 1.5em; margin: 0 .3em 0 0; vertical-align: middle; }
-  .hole { display: inline-block; width: 1.5em; height: .8em; border-bottom: 1.5px solid currentColor; }
-  .opts { display: none; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 2px 12px 11px 42px; font-size: 13.5px; }
-  .topic:has(> label > input:checked) .opts { display: flex; }
-  .seg { display: inline-flex; padding: 2px; border: 1.5px solid var(--line); border-radius: 999px; background: #fff; }
-  .seg button { border: 0; background: none; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--muted); }
-  .seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
-  .seg button:disabled { opacity: .35; cursor: not-allowed; }
-  .cnt { display: inline-flex; align-items: center; gap: 6px; }
-  .cnt input { width: 4.3em; padding: 3px 6px; border: 1.5px solid var(--line); border-radius: 8px; background: #fff; }
-  .rows { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; flex-basis: 100%; }
-  .rows > span { flex-basis: 100%; }   /* the label on its own line, so the nine rows fit in every language */
-  .rows label { position: relative; cursor: pointer; }
-  .rows input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
-  .rows label span { display: grid; place-items: center; min-width: 28px; height: 28px; border: 1.5px solid var(--line); border-radius: 8px; background: #fff; font-size: 13px; font-weight: 600; }
-  .rows input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; }
-  .rows input:focus-visible + span { outline: 3px solid #2563eb; outline-offset: 2px; }
-  .rev { margin-top: 14px; }
-  .rev summary { padding: 4px 0 8px; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--muted); }
-  .mode { display: flex; margin-bottom: 12px; }
-  .mode button { flex: 1; padding: 8px 10px; font-size: 14.5px; }
-  .mode + .hint { margin: -4px 0 14px; }
-  .warn { margin: 12px 0 0; color: var(--accent-ink); font-weight: 600; font-size: 14.5px; }
-
-  .row { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; margin-bottom: 14px; font-size: 15px; }
-  .row output { font-weight: 700; font-variant-numeric: tabular-nums; }
-  .row input { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); margin: 0; height: 28px; }
-  .check { display: flex; align-items: center; gap: 10px; font-size: 15px; cursor: pointer; }
-  .check input { width: 20px; height: 20px; accent-color: var(--accent); margin: 0; flex: none; }
-
-  .actions { display: grid; gap: 10px; }
-  .actions button { height: 52px; border-radius: 14px; font-weight: 700; font-size: 16.5px; }
-  .primary { border: 0; background: var(--accent); color: #fff; }
-  .primary:hover { background: #bd2618; }
-  .primary:disabled { background: #c9c4bb; cursor: not-allowed; }
-  .secondary { border: 2px solid var(--line); background: #fff; }
-  .secondary:hover { border-color: var(--ink); }
-  .hint { margin: 12px 0 0; color: var(--muted); font-size: 13.5px; }
-
   /* ---------- the sheets ---------- */
-  .preview { min-width: 0; }
-  .sheet { --fs: 14.5pt; width: 210mm; min-height: 297mm; margin: 0 auto 24px; padding: 15mm 16mm; background: #fff; color: #14171c; border-radius: 3px; box-shadow: 0 1px 2px rgb(0 0 0 / 6%), 0 12px 32px rgb(0 0 0 / 9%); font-size: var(--fs); line-height: 1.3; font-variant-numeric: tabular-nums; counter-reset: p; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-  .sheet.g1, .sheet.g2 { --fs: 17pt; }
+  .sheet { --fs: 14.5pt; width: 210mm; min-height: 297mm; margin: 0 auto; padding: 13mm 15mm; background: #fff; color: #19273d; border-radius: 5px; box-shadow: 0 1px 4px #1a35561a, 0 10px 32px #1a355615; font-size: var(--fs); line-height: 1.3; font-variant-numeric: tabular-nums; counter-reset: p; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  @media screen { .sheet + .sheet { margin-top: 24px; } .sheets.answers .sheet:not(.key) + .key { margin-top: 0; } }
+  .sheet.g1, .sheet.g2 { --fs: 16pt; }
   .sheet.g5, .sheet.g6 { --fs: 13pt; }
   .sheet.key { --fs: 10.5pt; }
   /* A harder topic brings the longer numbers of a later grade: give it that grade's type size. */
   .sheet:not(.key) .n3, .sheet:not(.key) .n4 { font-size: 14.5pt; }
   .sheet:not(.key) .n5, .sheet:not(.key) .n6 { font-size: 13pt; }
 
-  .sheet > header { display: flex; justify-content: space-between; align-items: flex-end; gap: 8mm; padding-bottom: 3mm; border-bottom: 2px solid var(--rule); }
-  .sheet h1 { margin: 0; font-size: 15pt; line-height: 1.2; }
-  .sheet > header small { font-size: 8.5pt; color: #6b7280; }
-  .meta { display: flex; gap: 7mm; font-size: 10.5pt; white-space: nowrap; }
-  .meta i { display: inline-block; width: 36mm; border-bottom: 1px solid #6b7280; }
-  .meta span + span i { width: 24mm; }
-  .sheet h2 { display: flex; justify-content: space-between; gap: 4mm; margin: 6mm 0 4.5mm; padding: 1.3mm 3mm; border-radius: 1.5mm; background: #eef0f3; font-size: 10.5pt; break-after: avoid; }
-  .sheet h2 small { font-size: 1em; font-weight: 400; white-space: nowrap; }
+  .sheet > header { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 5mm; }
+  .sheet h1 { margin: 0 0 1mm; font-size: 22pt; font-weight: 800; letter-spacing: -.035em; line-height: 1.15; }
+  .sheet > header small { display: block; font-size: 11pt; color: #4c5d74; }
+  .peaks { width: 32mm; }
+  .meta { display: flex; grid-column: 1 / -1; gap: 12mm; margin-top: 7mm; font-size: 11pt; }
+  .meta span { display: flex; flex: 1.7; gap: 2mm; }
+  .meta span + span { flex: 1; }
+  .meta i { flex: 1; border-bottom: 1px solid #8190a2; }
+  .sheet h2 { display: flex; justify-content: space-between; gap: 4mm; margin: 5mm 0 4mm; padding: 1.6mm 3mm; border-radius: 1.5mm; background: #edf2f8; font-size: 12pt; break-after: avoid; }
+  .sheet h2 small { font-size: .9em; font-weight: 400; white-space: nowrap; }
   .key h2 { margin: 4mm 0 3mm; font-size: 9pt; }
 
-  .grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 5.5mm 6mm; }
+  .grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 5mm 6mm; }
   .key .grid { gap: 2.5mm 5mm; }
   .key .q { white-space: normal; }
-  .p { display: grid; grid-template-columns: 2em minmax(0, 1fr); align-items: baseline; break-inside: avoid; }
-  .p::before { counter-increment: p; content: counter(p) "."; font-size: .58em; color: #7b818c; }
+  .p { display: grid; grid-template-columns: 1.8em minmax(0, 1fr); align-items: baseline; break-inside: avoid; }
+  .p::before { counter-increment: p; content: counter(p) "."; font-size: .58em; color: #596980; }
   .q { white-space: nowrap; }
   .blank { display: inline-block; min-width: 2.6em; height: 1em; border-bottom: 1.5px solid var(--rule); }
   .ans { color: #c02a1c; font-weight: 700; }
@@ -140,14 +60,14 @@
   .kind-clock .q { text-align: center; }
   .clock { display: block; width: 25mm; height: 25mm; margin: 0 auto 2.5mm; }
   .key .clock { width: 15mm; height: 15mm; margin-bottom: 1mm; }
-  .clock text { font: 700 11px "Avenir Next", "Segoe UI", system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; }
+  .clock text { font: 700 11px "DM Sans", system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; }
 
   .kind-fig .p { align-items: start; }
   .fig { display: block; width: 41mm; margin-bottom: 1.5mm; }
   .key .fig { width: 27mm; margin-bottom: .5mm; }
   .fig text { font-size: 9px; }
 
-  .sheet > footer { display: flex; align-items: center; gap: 2.5mm; margin-top: 9mm; padding-top: 3.5mm; border-top: 1px solid #c3c9d2; font-size: 11pt; break-inside: avoid; break-before: avoid; }
+  .sheet > footer { display: flex; align-items: center; gap: 2.5mm; margin-top: 7mm; padding-top: 3.5mm; border-top: 1px solid #c3c9d2; font-size: 11pt; break-inside: avoid; break-before: avoid; }
   .sheet > footer i { display: inline-block; width: 14mm; height: 1em; border-bottom: 1px solid #6b7280; }
   .faces { display: flex; gap: 2.5mm; margin-left: auto; }
   .faces svg { width: 8.5mm; height: 8.5mm; }
@@ -167,17 +87,11 @@
   .note { margin: 2mm 0 0; font-size: 8.5pt; color: #4b5563; }
   .empty { padding: 80px 24px; text-align: center; color: var(--muted); font-size: 18px; }
 
-  @media (max-width: 920px) {
-    .top { flex-wrap: wrap; padding: 14px 16px; }
-    main { grid-template-columns: minmax(0, 1fr); padding: 0 16px 32px; }
-    .panel { position: static; max-height: none; }
-  }
-
   @page { size: A4; margin: 13mm 15mm; }
   @media print {
     body { background: #fff; }
-    .top, .panel { display: none; }
-    main { display: block; padding: 0; }
+    .top, .hero, .panel, .toolbar, .foot, dialog, .empty { display: none !important; }
+    main.wrap, .preview, .canvas { display: block; width: auto; padding: 0; margin: 0; border: 0; box-shadow: none; background: none; }
     .sheets { zoom: 1 !important; }
     .sheet { width: auto; min-height: 0; margin: 0; padding: 0; border-radius: 0; box-shadow: none; }
     .sheet + .sheet { break-before: page; }
@@ -186,44 +100,114 @@
 </head>
 <body>
 <header class="top">
-  <div class="brand">
-    <span class="logo" aria-hidden="true"><span>+</span><span>−</span><span>×</span><span>:</span></span>
-    <div><strong id="s-app">Swiss Math Worksheets</strong><small id="s-tagline"></small></div>
+  <div class="wrap">
+    <div class="brand"><span class="logo" aria-hidden="true"></span><strong id="s-app">Swiss Math Worksheets</strong></div>
+    <button type="button" id="help" aria-haspopup="dialog">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.4 9a2.7 2.7 0 1 1 4.3 2.2Q12 12 12 13.6M12 17h.01"/></svg>
+      <span id="s-help"></span>
+    </button>
+    <label class="language">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M3 9h18M3 15h18"/></svg>
+      <select id="langs" aria-label="Sprache / Langue / Lingua / Language">
+        <option lang="de" value="de">Deutsch</option><option lang="fr" value="fr">Français</option>
+        <option lang="it" value="it">Italiano</option><option lang="en" value="en">English</option>
+      </select>
+    </label>
   </div>
-  <nav class="langs" id="langs" aria-label="Sprache / Langue / Lingua / Language"></nav>
 </header>
+<section class="hero" aria-labelledby="s-title">
+  <div class="wrap"><h1 id="s-title"></h1><p id="s-tagline"></p></div>
+</section>
 
-<main>
+<main class="wrap" id="maker">
   <form class="panel" id="panel">
-    <fieldset>
-      <legend><b>1</b><span id="s-grade"></span></legend>
-      <div class="grades" id="grades"></div>
-      <p class="focus" id="focus"></p>
-    </fieldset>
-    <fieldset>
-      <legend><b>2</b><span id="s-what"></span></legend>
-      <div class="quick"><button type="button" id="s-rec"></button><button type="button" id="s-all"></button><button type="button" id="s-clear"></button></div>
+    <section aria-labelledby="s-grade">
+      <h2 id="s-grade"></h2>
+      <div class="grades" id="grades" role="group" aria-labelledby="s-grade"></div>
+      <p class="hint" id="focus"></p>
+    </section>
+    <section aria-labelledby="s-topics">
+      <div class="heading">
+        <h2 id="s-topics"></h2><span class="badge" id="total"></span>
+        <button type="button" class="link" id="edit" aria-haspopup="dialog">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M13 5H6a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-7M9 15l1-4 8.3-8.3a2.12 2.12 0 0 1 3 3L13 14z"/></svg>
+          <span id="s-edit"></span>
+        </button>
+      </div>
       <div id="topics"></div>
-      <p class="warn" id="s-none" hidden></p>
-    </fieldset>
-    <fieldset>
-      <legend><b>3</b><span id="s-layout"></span></legend>
-      <div class="seg mode" id="mode"><button type="button" data-m="p" id="s-practice"></button><button type="button" data-m="t" id="s-test"></button></div>
-      <p class="hint" id="s-testHint"></p>
-      <label class="row"><span id="s-perTopic"></span><output id="o-n"></output><input type="range" id="n" min="4" max="30" step="2"></label>
-      <label class="row"><span id="s-sheets"></span><output id="o-c"></output><input type="range" id="c" min="1" max="10"></label>
-      <label class="check"><input type="checkbox" id="k"><span id="s-key"></span></label>
-      <p class="hint" id="summary"></p>
-    </fieldset>
-    <div class="actions">
-      <button type="button" class="primary" id="s-print"></button>
-      <button type="button" class="secondary" id="s-fresh"></button>
-    </div>
-    <p class="hint" id="s-hint"></p>
-    <p class="hint" id="s-privacy"></p>
+      <p id="s-none" class="hint" hidden></p>
+    </section>
+    <section aria-labelledby="s-layout">
+      <h2 id="s-layout"></h2>
+      <div class="seg mode" id="mode" role="group" aria-labelledby="s-layout">
+        <button type="button" data-m="p">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 21l1.3-5.6L16.8 2.9a2.2 2.2 0 0 1 3.1 0l1.2 1.2a2.2 2.2 0 0 1 0 3.1L8.6 19.7zM14.5 5.2l4.3 4.3M4.3 15.4l4.3 4.3"/></svg>
+          <span id="s-practice"></span>
+        </button>
+        <button type="button" data-m="t">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1.4"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2M8.5 14l2.4 2.5 4.9-5.5"/></svg>
+          <span id="s-test"></span>
+        </button>
+      </div>
+      <p class="hint" id="s-testHint" hidden></p>
+      <div id="counts"></div>
+      <label class="row"><span id="s-key"></span><input type="checkbox" id="k" role="switch"></label>
+      <p class="hint" id="summary" role="status"></p>
+    </section>
   </form>
-  <section class="preview" id="preview" aria-live="polite"><div class="sheets" id="sheets"></div></section>
+  <section class="preview" id="preview">
+    <div class="toolbar">
+      <div class="views" id="views" role="group">
+        <button type="button" id="worksheet" aria-pressed="true">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 12h8m-8 4h6"/></svg>
+          <span id="s-worksheet"></span>
+        </button>
+        <button type="button" id="answers" aria-pressed="false">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M7.7 12.2l3 3.1 5.9-6.4"/></svg>
+          <span id="s-answerKey"></span>
+        </button>
+      </div>
+      <button type="button" id="fresh" class="secondary">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2c2.3 0 3.6-1.5 5-3.6m4-5C15.3 7.3 16.8 6 19 6h2m-3-3 3 3-3 3"/></svg>
+        <span id="s-fresh"></span>
+      </button>
+      <div class="actions">
+        <button type="button" class="secondary" id="mobile" aria-controls="panel preview">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12Q12-4 22 12 12 28 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span id="s-preview"></span><span id="s-back"></span>
+        </button>
+        <button type="button" class="primary" id="print">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H3a1 1 0 0 1-1-1v-5a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v5a1 1 0 0 1-1 1h-3M6 14h12v7H6zM18 11h.1"/></svg>
+          <span id="s-print"></span>
+        </button>
+      </div>
+    </div>
+    <div class="canvas" id="canvas"><div class="sheets" id="sheets"></div></div>
+  </section>
 </main>
+<footer class="foot wrap">
+  <span id="s-privacy"></span><a href="https://github.com/sbabicz/swiss-math-worksheets/blob/main/CONTRIBUTING.md" id="s-contribute"></a>
+</footer>
+
+<dialog id="picker" aria-labelledby="s-what">
+  <form method="dialog">
+    <div class="heading"><h2 id="s-what"></h2><button class="close" value="cancel" formnovalidate></button></div>
+    <input id="search" type="search" autocomplete="off">
+    <div class="quick">
+      <button type="button" id="s-rec"></button><button type="button" id="s-all"></button><button type="button" id="s-clear"></button>
+    </div>
+    <div id="choices"></div>
+    <p id="s-noResults" class="hint" hidden></p>
+    <footer><button value="cancel" class="secondary" id="s-cancel"></button><button value="apply" class="primary" id="apply"><span id="s-apply"></span><span id="selection"></span></button></footer>
+  </form>
+</dialog>
+<dialog id="guide" aria-labelledby="helpTitle">
+  <form method="dialog">
+    <div class="heading"><h2 id="helpTitle"></h2><button class="close"></button></div>
+    <ol><li id="s-start"></li><li id="s-change"></li><li id="s-hint"></li></ol>
+    <p class="hint" id="s-reuse"></p>
+  </form>
+</dialog>
 <noscript><p style="padding:24px">This page needs JavaScript to make the worksheets.</p></noscript>
 
 <script src="generators.js"></script>
@@ -236,83 +220,107 @@ const { TOPICS, DEFAULTS, offer, normalize, formatPicks, parsePicks, markScale, 
 const L = {
   de: {
     locale: 'de-CH', mul: '·', div: ':', of: 'von', outOf: 'von', per: 'U', units: { fr: 'Fr.', rp: 'Rp.' },
-    app: 'Mathe-Arbeitsblätter', tagline: 'Übungsblätter und Tests für die 1. bis 6. Klasse, mit Lösungen für Eltern',
-    grade: 'Klasse', topics: 'Themen', perTopic: 'Aufgaben pro Thema', sheets: 'Verschiedene Blätter',
-    key: 'Lösungen für Eltern anhängen', fresh: 'Neue Aufgaben würfeln', print: 'Drucken / als PDF speichern',
-    hint: 'Im Druckdialog «Als PDF speichern» wählen. Gleiche Blattnummer, gleiches Blatt: Der Link in der Adresszeile führt immer wieder zu genau diesen Aufgaben.',
-    privacy: 'Kostenlos und ohne Anmeldung. Alles bleibt in deinem Browser.', none: 'Wähle mindestens ein Thema.',
+    app: 'Mathe-Arbeitsblätter', title: 'Arbeitsblatt erstellen', tagline: 'Klasse und Themen wählen, dann drucken oder als PDF speichern.',
+    grade: 'Klasse', topics: 'Themen', perTopic: 'Aufgaben pro Thema', sheets: 'Anzahl Blätter',
+    key: 'Lösungen anhängen', fresh: 'Neu mischen', print: 'Drucken / PDF',
+    worksheet: 'Arbeitsblatt', answerKey: 'Lösungen', preview: 'Vorschau', back: 'Bearbeiten',
+    edit: 'Themen ändern', remove: 'Thema entfernen', reset: 'Zurücksetzen', search: 'Themen suchen', noResults: 'Kein Thema gefunden. Versuche ein anderes Wort.',
+    apply: 'Übernehmen', cancel: 'Abbrechen', less: 'Weniger', more: 'Mehr',
+    privacy: 'Kostenlos und ohne Anmeldung. Alles bleibt in deinem Browser.', none: 'Wähle mindestens ein Thema.', contribute: 'Thema wünschen oder Fehler melden',
+    help: 'So geht’s', start: 'Wähle die Klasse. Passende Themen sind schon ausgewählt. Mit «Themen ändern» kannst du andere hinzufügen oder abwählen.',
+    change: 'Öffne ein Thema, um die Anzahl, die Schwierigkeit oder einzelne Reihen anzupassen. «Neu mischen» gibt dir neue Aufgaben mit denselben Einstellungen.',
+    hint: 'Wähle «Drucken / PDF». Für eine Datei wähle im Druckfenster «Als PDF speichern». Wenn du Lösungen anhängst, kommen sie auf separate Seiten am Schluss.',
+    reuse: 'Speichere den Link als Lesezeichen, um dieses Blatt wieder zu öffnen. Mit einem PDF bleibt es auch nach Änderungen an der App genau gleich.',
     name: 'Name', date: 'Datum', sheet: 'Blatt', answers: 'Lösungen', correct: 'Richtig', math: 'Mathematik',
-    what: 'Was üben?', rec: 'Empfohlen', all: 'Alles', clear: 'Nichts', layout: 'Blatt', practice: 'Übungsblatt', test: 'Test',
+    what: 'Themen wählen', rec: 'Empfohlen', all: 'Ganze Klasse', clear: 'Alle abwählen', layout: 'Einstellungen', practice: 'Übungsblatt', test: 'Test',
     testHint: 'Mit Punkten, einem Feld für die Note und der Notenskala bei den Lösungen.',
-    level: 'Schwierigkeit', easier: 'leichter', normal: 'normal', harder: 'schwerer', count: 'Aufgaben', rows: 'Reihen', like: grade => `wie ${grade}`,
+    level: 'Schwierigkeit', easier: 'leichter', normal: 'normal', harder: 'schwerer', count: 'Aufgaben', rows: 'Reihen (ohne Auswahl alle)', like: grade => `wie ${grade}`,
     points: 'Punkte', pt: 'P.', mark: 'Note', tally: 'Auswertung', again: 'nochmals üben', scale: 'Notenskala', least: 'Punkte mindestens',
     scaleNote: 'Lineare Skala: Note = Punkte : Maximum · 5 + 1, auf halbe Noten gerundet. Ab Note 4 genügend. Schulen verwenden zum Teil eigene Skalen.',
     areas: { num: 'Zahlen verstehen', mental: 'Kopfrechnen', written: 'Schriftlich rechnen', frac: 'Brüche, Dezimalzahlen, Prozente', measure: 'Grössen, Geld und Zeit', geo: 'Geometrie', rev: 'Wiederholung aus früheren Klassen' },
-    focus: ['Zahlenraum bis 20: plus und minus, auf 10 ergänzen, verdoppeln und halbieren.', 'Zahlenraum bis 100: plus und minus, das Einmaleins (zuerst die 2er-, 5er- und 10er-Reihe), Geld und Uhr.', 'Zahlenraum bis 1000: das Einmaleins sicher können, Division mit Rest, die ersten schriftlichen Verfahren.', 'Zahlen bis 1 Million: schriftlich multiplizieren und dividieren, runden, Punkt vor Strich.', 'Dezimalzahlen und Brüche: rechnen und vergleichen, Grössen umrechnen, Proportionalität.', 'Brüche mit ungleichen Nennern, Prozente, Dezimalzahlen multiplizieren und dividieren.'],
+    focus: ['Bis 20 rechnen, auf 10 ergänzen, verdoppeln und halbieren.', 'Bis 100 rechnen, das kleine Einmaleins üben, Geld zählen und die Uhr lesen.', 'Bis 1’000 rechnen, das Einmaleins festigen, mit Rest teilen und schriftlich rechnen.', 'Bis 1 Million rechnen, runden, schriftlich multiplizieren und dividieren.', 'Mit Brüchen und Dezimalzahlen rechnen, Grössen umrechnen und Verhältnisse bestimmen.', 'Brüche mit verschiedenen Nennern, Prozente und Rechnen mit Dezimalzahlen üben.'],
     gradeLong: g => `${g}. Klasse`, gradeShort: g => `${g}.`,
     dbl: n => `Das Doppelte von ${n}`, half: n => `Die Hälfte von ${n}`,
     places: { '-2': 'Hundertstel', '-1': 'Zehntel', 0: 'Ganze', 1: 'Zehner', 2: 'Hunderter', 3: 'Tausender', 4: 'Zehntausender', 5: 'Hunderttausender' },
-    t: { add: 'Addition', sub: 'Subtraktion', bonds: 'Ergänzen', missing: 'Welche Zahl fehlt?', compare: 'Vergleichen: <, > oder =', seq: 'Zahlenfolgen fortsetzen', double: 'Verdoppeln und Halbieren', times: 'Einmaleins', divide: 'Teilen (Einmaleins)', divrem: 'Division mit Rest', tens: 'Rechnen mit Zehnerzahlen', coladd: 'Schriftliche Addition', colsub: 'Schriftliche Subtraktion', colmul: 'Schriftliche Multiplikation', coldiv: 'Schriftliche Division', order: 'Punkt vor Strich und Klammern', round: 'Runden', decadd: 'Dezimalzahlen: plus und minus', dec10: 'Dezimalzahlen: mal und durch 10, 100, 1000', decmul: 'Dezimalzahlen: mal und durch', fracsimp: 'Brüche kürzen', fraccmp: 'Brüche vergleichen', fracadd: 'Brüche: plus und minus', fracof: 'Bruchteile von Grössen', fracdec: 'Brüche, Dezimalzahlen, Prozente', percent: 'Prozentrechnen', prop: 'Proportionalität (Dreisatz)', units: 'Grössen umrechnen', money: 'Rechnen mit Geld', clock: 'Wie spät ist es?', chain: 'Plus und minus mit drei Zahlen', neighbours: 'Vorgänger und Nachfolger', place: 'Stellenwerte: Zahlen zerlegen', mul10: 'Mal und durch 10, 100, 1000', divisors: 'Alle Teiler einer Zahl', mixed: 'Brüche grösser als 1: gemischte Zahlen', pctof: 'Anteile in Prozent', duration: 'Zeitpunkt und Zeitdauer', mean: 'Durchschnitt (Mittelwert)', rect: 'Rechteck: Umfang und Fläche', cuboid: 'Quader: Volumen' },
+    t: { add: 'Addition', sub: 'Subtraktion', bonds: 'Ergänzen', missing: 'Welche Zahl fehlt?', compare: 'Vergleichen: <, > oder =', seq: 'Zahlenfolgen fortsetzen', double: 'Verdoppeln und Halbieren', times: 'Einmaleins', divide: 'Teilen (Einmaleins)', divrem: 'Division mit Rest', tens: 'Rechnen mit Zehnerzahlen', coladd: 'Schriftliche Addition', colsub: 'Schriftliche Subtraktion', colmul: 'Schriftliche Multiplikation', coldiv: 'Schriftliche Division', order: 'Punkt vor Strich und Klammern', round: 'Runden', decadd: 'Dezimalzahlen: plus und minus', dec10: 'Dezimalzahlen: mal und durch 10, 100, 1000', decmul: 'Dezimalzahlen: mal und durch', fracsimp: 'Brüche kürzen', fraccmp: 'Brüche vergleichen', fracadd: 'Brüche: plus und minus', fracof: 'Bruchteile von Grössen', fracdec: 'Brüche, Dezimalzahlen, Prozente', percent: 'Prozentrechnen', prop: 'Proportionalität (Dreisatz)', units: 'Grössen umrechnen', money: 'Rechnen mit Geld', clock: 'Uhr lesen', chain: 'Plus und minus mit drei Zahlen', neighbours: 'Vorgänger und Nachfolger', place: 'Stellenwerte: Zahlen zerlegen', mul10: 'Mal und durch 10, 100, 1000', divisors: 'Alle Teiler einer Zahl', mixed: 'Brüche grösser als 1: gemischte Zahlen', pctof: 'Anteile in Prozent', duration: 'Zeitpunkt und Zeitdauer', mean: 'Durchschnitt (Mittelwert)', rect: 'Rechteck: Umfang und Fläche', cuboid: 'Quader: Volumen' },
   },
   fr: {
     locale: 'fr-CH', mul: '×', div: ':', of: 'de', outOf: 'sur', per: 'P', colon: ' :', units: { fr: 'fr.', rp: 'ct.' },
-    app: 'Fiches de maths', tagline: 'Fiches d’exercices et évaluations de la 3H à la 8H, avec le corrigé pour les parents',
-    grade: 'Année', topics: 'Thèmes', perTopic: 'Exercices par thème', sheets: 'Fiches différentes',
-    key: 'Ajouter le corrigé pour les parents', fresh: 'Tirer de nouveaux exercices', print: 'Imprimer / enregistrer en PDF',
-    hint: 'Dans la fenêtre d’impression, choisir « Enregistrer au format PDF ». Même numéro de fiche, même fiche : le lien dans la barre d’adresse ramène toujours à ces exercices.',
-    privacy: 'Gratuit et sans inscription. Tout reste dans ton navigateur.', none: 'Choisis au moins un thème.',
+    app: 'Fiches de maths', title: 'Créer une fiche', tagline: 'Choisis l’année et les thèmes, puis imprime ou enregistre en PDF.',
+    grade: 'Année scolaire', topics: 'Thèmes', perTopic: 'Exercices par thème', sheets: 'Nombre de fiches',
+    key: 'Ajouter le corrigé', fresh: 'Mélanger', print: 'Imprimer / PDF',
+    worksheet: 'Fiche', answerKey: 'Corrigé', preview: 'Aperçu', back: 'Modifier',
+    edit: 'Modifier les thèmes', remove: 'Retirer ce thème', reset: 'Réinitialiser', search: 'Rechercher un thème', noResults: 'Aucun thème trouvé. Essaie un autre mot.',
+    apply: 'Appliquer', cancel: 'Annuler', less: 'Moins', more: 'Plus',
+    privacy: 'Gratuit et sans inscription. Tout reste dans ton navigateur.', none: 'Choisis au moins un thème.', contribute: 'Proposer un thème ou signaler une erreur',
+    help: 'Mode d’emploi', start: 'Choisis l’année scolaire. Plusieurs thèmes sont déjà sélectionnés. Pour en ajouter ou en retirer, choisis « Modifier les thèmes ».',
+    change: 'Ouvre un thème pour régler le nombre d’exercices, la difficulté ou les livrets. « Mélanger » génère de nouveaux exercices avec les mêmes réglages.',
+    hint: 'Choisis « Imprimer / PDF ». Pour garder un fichier, sélectionne « Enregistrer au format PDF » dans la fenêtre d’impression. Le corrigé, si tu l’ajoutes, vient à la fin sur des pages séparées.',
+    reuse: 'Ajoute la page aux favoris pour retrouver ta fiche. Garde un PDF pour conserver une copie identique même après une mise à jour.',
     name: 'Prénom', date: 'Date', sheet: 'Fiche', answers: 'Corrigé', correct: 'Juste', math: 'Mathématiques',
-    what: 'Que travailler ?', rec: 'Conseillé', all: 'Tout', clear: 'Rien', layout: 'Fiche', practice: 'Exercices', test: 'Évaluation',
+    what: 'Choisir les thèmes', rec: 'Conseillés', all: 'Toute l’année', clear: 'Tout décocher', layout: 'Réglages', practice: 'Exercices', test: 'Évaluation',
     testHint: 'Avec des points, une case pour la note et le barème dans le corrigé.',
-    level: 'Difficulté', easier: 'plus facile', normal: 'normal', harder: 'plus difficile', count: 'Exercices', rows: 'Livrets', like: grade => `comme en ${grade}`,
+    level: 'Difficulté', easier: 'plus facile', normal: 'normal', harder: 'plus difficile', count: 'Exercices', rows: 'Livrets (tous si aucun n’est coché)', like: grade => `comme en ${grade}`,
     points: 'Points', pt: 'pt', mark: 'Note', tally: 'Bilan', again: 'à retravailler', scale: 'Barème', least: 'Points au minimum',
     scaleNote: 'Barème linéaire : note = points : maximum × 5 + 1, arrondie au demi-point. Suffisant dès 4. Certaines écoles utilisent leur propre barème.',
     areas: { num: 'Comprendre les nombres', mental: 'Calcul mental', written: 'Calcul écrit', frac: 'Fractions, décimaux, pourcentages', measure: 'Grandeurs, argent et temps', geo: 'Géométrie', rev: 'Révision des années précédentes' },
-    focus: ['Nombres jusqu’à 20 : additions et soustractions, compléments à 10, doubles et moitiés.', 'Nombres jusqu’à 100 : additions et soustractions, les livrets (d’abord 2, 5 et 10), l’argent et l’heure.', 'Nombres jusqu’à 1000 : les livrets par cœur, la division avec reste, les premiers calculs en colonnes.', 'Nombres jusqu’à 1 million : multiplication et division écrites, arrondir, priorité des opérations.', 'Nombres décimaux et fractions : calculer et comparer, changer d’unité, proportionnalité.', 'Fractions de dénominateurs différents, pourcentages, multiplier et diviser des nombres décimaux.'],
+    focus: ['Calculer jusqu’à 20, compléter à 10 et trouver les doubles et les moitiés.', 'Calculer jusqu’à 100, apprendre les livrets, compter l’argent et lire l’heure.', 'Calculer jusqu’à 1 000, réviser les livrets, diviser avec reste et calculer en colonnes.', 'Calculer jusqu’à 1 million, arrondir et poser les multiplications et les divisions.', 'Calculer avec des fractions et des décimaux, convertir des unités et travailler les proportions.', 'Additionner des fractions de dénominateurs différents, calculer des pourcentages et travailler les décimaux.'],
     gradeLong: g => `${g + 2}H`, gradeShort: g => `${g + 2}H`,
     dbl: n => `Le double de ${n}`, half: n => `La moitié de ${n}`,
     places: { '-2': 'centième', '-1': 'dixième', 0: 'unité', 1: 'dizaine', 2: 'centaine', 3: 'millier', 4: 'dizaine de milliers', 5: 'centaine de milliers' },
-    t: { add: 'Addition', sub: 'Soustraction', bonds: 'Compléments', missing: 'Quel nombre manque ?', compare: 'Comparer : <, > ou =', seq: 'Continuer les suites', double: 'Doubles et moitiés', times: 'Livrets', divide: 'Division (livrets)', divrem: 'Division avec reste', tens: 'Calculs avec des dizaines et des centaines', coladd: 'Addition en colonnes', colsub: 'Soustraction en colonnes', colmul: 'Multiplication en colonnes', coldiv: 'Division écrite', order: 'Priorité des opérations', round: 'Arrondir', decadd: 'Nombres décimaux : plus et moins', dec10: 'Nombres décimaux : fois et divisé par 10, 100, 1000', decmul: 'Nombres décimaux : fois et divisé', fracsimp: 'Simplifier des fractions', fraccmp: 'Comparer des fractions', fracadd: 'Fractions : plus et moins', fracof: 'Fraction d’une quantité', fracdec: 'Fractions, décimaux, pourcentages', percent: 'Pourcentages', prop: 'Proportionnalité', units: 'Changer d’unité', money: 'Calculer avec l’argent', clock: 'Quelle heure est-il ?', chain: 'Plus et moins avec trois nombres', neighbours: 'Nombre précédent et nombre suivant', place: 'Décomposer les nombres', mul10: 'Fois et divisé par 10, 100, 1000', divisors: 'Tous les diviseurs d’un nombre', mixed: 'Fractions plus grandes que 1', pctof: 'Quel pourcentage ?', duration: 'Horaires et durées', mean: 'Moyenne', rect: 'Rectangle : périmètre et aire', cuboid: 'Parallélépipède rectangle : volume' },
+    t: { add: 'Addition', sub: 'Soustraction', bonds: 'Compléments', missing: 'Quel nombre manque ?', compare: 'Comparer : <, > ou =', seq: 'Continuer les suites', double: 'Doubles et moitiés', times: 'Livrets', divide: 'Division (livrets)', divrem: 'Division avec reste', tens: 'Calculs avec des dizaines et des centaines', coladd: 'Addition en colonnes', colsub: 'Soustraction en colonnes', colmul: 'Multiplication en colonnes', coldiv: 'Division écrite', order: 'Priorité des opérations', round: 'Arrondir', decadd: 'Nombres décimaux : plus et moins', dec10: 'Nombres décimaux : fois et divisé par 10, 100, 1000', decmul: 'Nombres décimaux : fois et divisé', fracsimp: 'Simplifier des fractions', fraccmp: 'Comparer des fractions', fracadd: 'Fractions : plus et moins', fracof: 'Fraction d’une quantité', fracdec: 'Fractions, décimaux, pourcentages', percent: 'Pourcentages', prop: 'Proportionnalité', units: 'Changer d’unité', money: 'Calculer avec l’argent', clock: 'Lire l’heure', chain: 'Plus et moins avec trois nombres', neighbours: 'Nombre précédent et nombre suivant', place: 'Décomposer les nombres', mul10: 'Fois et divisé par 10, 100, 1000', divisors: 'Tous les diviseurs d’un nombre', mixed: 'Fractions plus grandes que 1', pctof: 'Quel pourcentage ?', duration: 'Horaires et durées', mean: 'Moyenne', rect: 'Rectangle : périmètre et aire', cuboid: 'Parallélépipède rectangle : volume' },
   },
   it: {
     locale: 'it-CH', mul: '×', div: ':', of: 'di', outOf: 'su', per: 'P', units: { fr: 'fr.', rp: 'ct.' },
-    app: 'Schede di matematica', tagline: 'Schede di esercizi e verifiche dalla 1ª elementare alla 1ª media, con le soluzioni per i genitori',
-    grade: 'Classe', topics: 'Argomenti', perTopic: 'Esercizi per argomento', sheets: 'Schede diverse',
-    key: 'Aggiungi le soluzioni per i genitori', fresh: 'Estrai nuovi esercizi', print: 'Stampa / salva come PDF',
-    hint: 'Nella finestra di stampa scegli «Salva come PDF». Stesso numero di scheda, stessa scheda: il link nella barra degli indirizzi riporta sempre a questi esercizi.',
-    privacy: 'Gratis e senza registrazione. Tutto resta nel tuo browser.', none: 'Scegli almeno un argomento.',
+    app: 'Schede di matematica', title: 'Crea una scheda', tagline: 'Scegli la classe e gli argomenti, poi stampa o salva in PDF.',
+    grade: 'Classe', topics: 'Argomenti', perTopic: 'Esercizi per argomento', sheets: 'Numero di schede',
+    key: 'Aggiungi le soluzioni', fresh: 'Mescola', print: 'Stampa / PDF',
+    worksheet: 'Scheda', answerKey: 'Soluzioni', preview: 'Anteprima', back: 'Modifica',
+    edit: 'Modifica argomenti', remove: 'Rimuovi argomento', reset: 'Ripristina', search: 'Cerca un argomento', noResults: 'Nessun argomento trovato. Prova un’altra parola.',
+    apply: 'Applica', cancel: 'Annulla', less: 'Meno', more: 'Più',
+    privacy: 'Gratis e senza registrazione. Tutto resta nel tuo browser.', none: 'Scegli almeno un argomento.', contribute: 'Proponi un argomento o segnala un errore',
+    help: 'Come funziona', start: 'Scegli la classe. Alcuni argomenti sono già selezionati. Per aggiungerne o toglierne altri scegli «Modifica argomenti».',
+    change: 'Apri un argomento per regolare il numero di esercizi, la difficoltà o le tabelline. «Mescola» crea nuovi esercizi con le stesse impostazioni.',
+    hint: 'Scegli «Stampa / PDF». Per ottenere un file, seleziona «Salva come PDF» nella finestra di stampa. Se aggiungi le soluzioni, le trovi su pagine separate alla fine.',
+    reuse: 'Salva la pagina nei preferiti per ritrovare la scheda. Salva il PDF per conservarne una copia identica anche dopo un aggiornamento.',
     name: 'Nome', date: 'Data', sheet: 'Scheda', answers: 'Soluzioni', correct: 'Giuste', math: 'Matematica',
-    what: 'Cosa esercitare?', rec: 'Consigliato', all: 'Tutto', clear: 'Niente', layout: 'Scheda', practice: 'Esercizi', test: 'Verifica',
+    what: 'Scegli gli argomenti', rec: 'Consigliati', all: 'Tutta la classe', clear: 'Deseleziona', layout: 'Impostazioni', practice: 'Esercizi', test: 'Verifica',
     testHint: 'Con i punti, una casella per la nota e la scala delle note nelle soluzioni.',
-    level: 'Difficoltà', easier: 'più facile', normal: 'normale', harder: 'più difficile', count: 'Esercizi', rows: 'Tabelline', like: grade => `come in ${grade}`,
+    level: 'Difficoltà', easier: 'più facile', normal: 'normale', harder: 'più difficile', count: 'Esercizi', rows: 'Tabelline (tutte se non scegli nulla)', like: grade => `come in ${grade}`,
     points: 'Punti', pt: 'pt', mark: 'Nota', tally: 'Riepilogo', again: 'da ripassare', scale: 'Scala delle note', least: 'Punti minimi',
     scaleNote: 'Scala lineare: nota = punti : massimo × 5 + 1, arrotondata al mezzo punto. Sufficiente dal 4. Alcune scuole usano una scala propria.',
     areas: { num: 'Capire i numeri', mental: 'Calcolo mentale', written: 'Calcolo scritto', frac: 'Frazioni, decimali, percentuali', measure: 'Grandezze, denaro e tempo', geo: 'Geometria', rev: 'Ripasso degli anni precedenti' },
-    focus: ['Numeri fino a 20: addizioni e sottrazioni, complementi a 10, doppio e metà.', 'Numeri fino a 100: addizioni e sottrazioni, le tabelline (prima del 2, del 5 e del 10), denaro e orologio.', 'Numeri fino a 1000: le tabelline a memoria, la divisione con resto, i primi calcoli in colonna.', 'Numeri fino a 1 milione: moltiplicazione e divisione scritte, arrotondare, ordine delle operazioni.', 'Numeri decimali e frazioni: calcolare e confrontare, equivalenze, proporzionalità.', 'Frazioni con denominatori diversi, percentuali, moltiplicare e dividere numeri decimali.'],
+    focus: ['Calcolare fino a 20, completare a 10 e trovare il doppio e la metà.', 'Calcolare fino a 100, imparare le tabelline, contare i soldi e leggere l’ora.', 'Calcolare fino a 1’000, ripassare le tabelline, dividere con il resto e calcolare in colonna.', 'Calcolare fino a 1 milione, arrotondare, moltiplicare e dividere in colonna.', 'Calcolare con frazioni e decimali, fare equivalenze e risolvere proporzioni.', 'Sommare frazioni con denominatori diversi, calcolare percentuali e lavorare con i decimali.'],
     gradeLong: g => (g < 6 ? `${g}ª elementare` : '1ª media'), gradeShort: g => (g < 6 ? `${g}ª` : '1ªm'),
     dbl: n => `Il doppio di ${n}`, half: n => `La metà di ${n}`,
     places: { '-2': 'centesimi', '-1': 'decimi', 0: 'unità', 1: 'decine', 2: 'centinaia', 3: 'migliaia', 4: 'decine di migliaia', 5: 'centinaia di migliaia' },
-    t: { add: 'Addizione', sub: 'Sottrazione', bonds: 'Complementi', missing: 'Quale numero manca?', compare: 'Confrontare: <, > o =', seq: 'Continua le successioni', double: 'Doppio e metà', times: 'Tabelline', divide: 'Divisione (tabelline)', divrem: 'Divisione con resto', tens: 'Calcoli con decine e centinaia', coladd: 'Addizione in colonna', colsub: 'Sottrazione in colonna', colmul: 'Moltiplicazione in colonna', coldiv: 'Divisione scritta', order: 'Ordine delle operazioni', round: 'Arrotondare', decadd: 'Numeri decimali: più e meno', dec10: 'Numeri decimali: per e diviso 10, 100, 1000', decmul: 'Numeri decimali: per e diviso', fracsimp: 'Semplificare le frazioni', fraccmp: 'Confrontare le frazioni', fracadd: 'Frazioni: più e meno', fracof: 'Frazione di una quantità', fracdec: 'Frazioni, decimali, percentuali', percent: 'Percentuali', prop: 'Proporzionalità', units: 'Equivalenze', money: 'Calcolare con il denaro', clock: 'Che ore sono?', chain: 'Più e meno con tre numeri', neighbours: 'Precedente e successivo', place: 'Scomporre i numeri', mul10: 'Per e diviso 10, 100, 1000', divisors: 'Tutti i divisori di un numero', mixed: 'Frazioni improprie e numeri misti', pctof: 'Che percentuale è?', duration: 'Orari e durate', mean: 'Media aritmetica', rect: 'Rettangolo: perimetro e area', cuboid: 'Parallelepipedo rettangolo: volume' },
+    t: { add: 'Addizione', sub: 'Sottrazione', bonds: 'Complementi', missing: 'Quale numero manca?', compare: 'Confrontare: <, > o =', seq: 'Continua le successioni', double: 'Doppio e metà', times: 'Tabelline', divide: 'Divisione (tabelline)', divrem: 'Divisione con resto', tens: 'Calcoli con decine e centinaia', coladd: 'Addizione in colonna', colsub: 'Sottrazione in colonna', colmul: 'Moltiplicazione in colonna', coldiv: 'Divisione scritta', order: 'Ordine delle operazioni', round: 'Arrotondare', decadd: 'Numeri decimali: più e meno', dec10: 'Numeri decimali: per e diviso 10, 100, 1000', decmul: 'Numeri decimali: per e diviso', fracsimp: 'Semplificare le frazioni', fraccmp: 'Confrontare le frazioni', fracadd: 'Frazioni: più e meno', fracof: 'Frazione di una quantità', fracdec: 'Frazioni, decimali, percentuali', percent: 'Percentuali', prop: 'Proporzionalità', units: 'Equivalenze', money: 'Calcolare con il denaro', clock: 'Leggere l’ora', chain: 'Più e meno con tre numeri', neighbours: 'Precedente e successivo', place: 'Scomporre i numeri', mul10: 'Per e diviso 10, 100, 1000', divisors: 'Tutti i divisori di un numero', mixed: 'Frazioni improprie e numeri misti', pctof: 'Che percentuale è?', duration: 'Orari e durate', mean: 'Media aritmetica', rect: 'Rettangolo: perimetro e area', cuboid: 'Parallelepipedo rettangolo: volume' },
   },
   en: {
     locale: 'en-CH', mul: '×', div: '÷', of: 'of', outOf: 'out of', per: 'P', units: { fr: 'Fr.', rp: 'Rp.' },
-    app: 'Swiss Math Worksheets', tagline: 'Practice sheets and tests for grades 1 to 6, with an answer key for parents',
-    grade: 'Grade', topics: 'Topics', perTopic: 'Problems per topic', sheets: 'Different sheets',
-    key: 'Add the answer key for parents', fresh: 'Roll new problems', print: 'Print / save as PDF',
-    hint: 'Choose “Save as PDF” in the print dialog. Same sheet number, same sheet: the link in the address bar always leads back to these problems.',
-    privacy: 'Free, no sign-up. Everything stays in your browser.', none: 'Pick at least one topic.',
+    app: 'Swiss Math Worksheets', title: 'Create a worksheet', tagline: 'Choose a grade and topics, then print or save as a PDF.',
+    grade: 'Grade', topics: 'Topics', perTopic: 'Problems per topic', sheets: 'Number of sheets',
+    key: 'Include answer key', fresh: 'Shuffle', print: 'Print / PDF',
+    worksheet: 'Worksheet', answerKey: 'Answer key', preview: 'Preview', back: 'Edit worksheet',
+    edit: 'Edit topics', remove: 'Remove topic', reset: 'Reset topic', search: 'Search topics', noResults: 'No topics found. Try another word.',
+    apply: 'Apply', cancel: 'Cancel', less: 'Decrease', more: 'Increase',
+    privacy: 'Free, with no sign-up. Everything stays in your browser.', none: 'Choose at least one topic.', contribute: 'Request a topic or report a problem',
+    help: 'How it works', start: 'Choose a grade. We’ve picked some topics to start with. Select “Edit topics” to add or remove any of them.',
+    change: 'Open a topic to adjust the number of problems, difficulty or times tables. Shuffle gives you new problems with the same settings.',
+    hint: 'Choose “Print / PDF”. For a file, select “Save as PDF” in the print window. If you include an answer key, it prints on separate pages at the end.',
+    reuse: 'Bookmark the page to return to this worksheet. Save a PDF to keep an exact copy even after the app changes.',
     name: 'Name', date: 'Date', sheet: 'Sheet', answers: 'Answers', correct: 'Correct', math: 'Mathematics',
-    what: 'What to practice?', rec: 'Recommended', all: 'All', clear: 'None', layout: 'Sheet', practice: 'Practice', test: 'Test',
+    what: 'Choose topics', rec: 'Recommended', all: 'All in grade', clear: 'Clear all', layout: 'Worksheet settings', practice: 'Practice', test: 'Test',
     testHint: 'With points, a box for the mark, and the mark scale in the answer key.',
-    level: 'Difficulty', easier: 'easier', normal: 'standard', harder: 'harder', count: 'Problems', rows: 'Tables', like: grade => `as in ${grade}`,
+    level: 'Difficulty', easier: 'easier', normal: 'standard', harder: 'harder', count: 'Problems', rows: 'Tables (leave blank for all)', like: grade => `as in ${grade}`,
     points: 'Points', pt: 'pt', mark: 'Mark', tally: 'Results', again: 'practice again', scale: 'Mark scale', least: 'Points needed',
     scaleNote: 'Linear scale: mark = points ÷ maximum × 5 + 1, rounded to the nearest half. 4 is a pass. Schools may use their own scale.',
     areas: { num: 'Understanding numbers', mental: 'Mental arithmetic', written: 'Written arithmetic', frac: 'Fractions, decimals, percentages', measure: 'Measures, money and time', geo: 'Geometry', rev: 'Revision from earlier grades' },
-    focus: ['Numbers to 20: adding and subtracting, number bonds to 10, doubles and halves.', 'Numbers to 100: adding and subtracting, times tables (first 2, 5 and 10), money and the clock.', 'Numbers to 1000: times tables by heart, division with remainder, first column arithmetic.', 'Numbers to 1 million: long multiplication and division, rounding, order of operations.', 'Decimals and fractions: calculating and comparing, converting units, proportions.', 'Fractions with unlike denominators, percentages, multiplying and dividing decimals.'],
+    focus: ['Add and subtract up to 20, make 10, and practise doubles and halves.', 'Work with numbers up to 100, learn times tables, count money and tell the time.', 'Practise times tables, division with remainders and column sums up to 1’000.', 'Work with numbers up to a million, round numbers and practise long multiplication and division.', 'Calculate with decimals and fractions, convert units and work with proportions.', 'Add fractions with different denominators, find percentages and work with decimals.'],
     gradeLong: g => `Grade ${g}`, gradeShort: g => `${g}`,
     dbl: n => `Double ${n}`, half: n => `Half of ${n}`,
     places: { '-2': 'hundredth', '-1': 'tenth', 0: 'whole number', 1: 'ten', 2: 'hundred', 3: 'thousand', 4: 'ten thousand', 5: 'hundred thousand' },
-    t: { add: 'Addition', sub: 'Subtraction', bonds: 'Number bonds', missing: 'Which number is missing?', compare: 'Compare: <, > or =', seq: 'Continue the sequences', double: 'Doubles and halves', times: 'Times tables', divide: 'Division (times tables)', divrem: 'Division with remainder', tens: 'Multiples of 10, 100 and 1000', coladd: 'Column addition', colsub: 'Column subtraction', colmul: 'Long multiplication', coldiv: 'Long division', order: 'Order of operations', round: 'Rounding', decadd: 'Decimals: add and subtract', dec10: 'Decimals: times and divided by 10, 100, 1000', decmul: 'Decimals: multiply and divide', fracsimp: 'Simplify fractions', fraccmp: 'Compare fractions', fracadd: 'Fractions: add and subtract', fracof: 'Fraction of a quantity', fracdec: 'Fractions, decimals, percentages', percent: 'Percentages', prop: 'Proportions', units: 'Convert units', money: 'Money', clock: 'What time is it?', chain: 'Add and subtract three numbers', neighbours: 'Number before and after', place: 'Place value: split numbers', mul10: 'Times and divided by 10, 100, 1000', divisors: 'All factors of a number', mixed: 'Improper fractions and mixed numbers', pctof: 'What percentage?', duration: 'Times and durations', mean: 'Mean (average)', rect: 'Rectangle: perimeter and area', cuboid: 'Cuboid: volume' },
+    t: { add: 'Addition', sub: 'Subtraction', bonds: 'Number bonds', missing: 'Which number is missing?', compare: 'Compare: <, > or =', seq: 'Continue the sequences', double: 'Doubles and halves', times: 'Times tables', divide: 'Division (times tables)', divrem: 'Division with remainder', tens: 'Multiples of 10, 100 and 1000', coladd: 'Column addition', colsub: 'Column subtraction', colmul: 'Long multiplication', coldiv: 'Long division', order: 'Order of operations', round: 'Rounding', decadd: 'Decimals: add and subtract', dec10: 'Decimals: times and divided by 10, 100, 1000', decmul: 'Decimals: multiply and divide', fracsimp: 'Simplify fractions', fraccmp: 'Compare fractions', fracadd: 'Fractions: add and subtract', fracof: 'Fraction of a quantity', fracdec: 'Fractions, decimals, percentages', percent: 'Percentages', prop: 'Proportions', units: 'Convert units', money: 'Money', clock: 'Reading the clock', chain: 'Add and subtract three numbers', neighbours: 'Number before and after', place: 'Place value: split numbers', mul10: 'Times and divided by 10, 100, 1000', divisors: 'All factors of a number', mixed: 'Improper fractions and mixed numbers', pctof: 'What percentage?', duration: 'Times and durations', mean: 'Mean (average)', rect: 'Rectangle: perimeter and area', cuboid: 'Cuboid: volume' },
   },
 };
 const LANGS = Object.keys(L);
@@ -373,14 +381,28 @@ function page(S, F, sections, number, isKey) {
       return `<div class="p"><span class="q">${text}</span>${section.kind === 'work' && !isKey ? '<span class="work"></span>' : ''}</div>`;
     }).join('');
     const worth = test ? `<small>${section.problems.length} × ${section.points} ${S.pt}</small>` : '';
-    return `<h2><span>${heading(S, section)}</span>${worth}</h2><div class="grid kind-${section.kind}${section.grade > state.g ? ' n' + section.grade : ''}" style="--cols:${section.cols + (isKey && section.cols > 1 ? 1 : 0)}">${tasks}</div>`;
+    // Balance the last row without exceeding the topic's column limit.
+    const limit = section.cols + (isKey && section.cols > 1 ? 1 : 0);
+    const rows = Math.ceil(section.problems.length / limit);
+    const cols = Math.ceil(section.problems.length / rows);
+    return `<h2><span>${heading(S, section)}</span>${worth}</h2><div class="grid kind-${section.kind}${section.grade > state.g ? ' n' + section.grade : ''}" style="--cols:${cols}">${tasks}</div>`;
   }).join('');
   const footer = test
     ? `<footer>${S.points}${colon} <i></i> / ${points}<span class="mark">${S.mark}${colon} <i></i></span></footer>`
     : `<footer>${S.correct}${colon} <i></i> / ${count}${FACES}</footer>`;
   return `<article class="sheet g${state.g}${isKey ? ' key' : ''}">
     <header>
-      <div><h1>${S.math} · ${S.gradeLong(state.g)}${test ? ' · ' + S.test : ''}${isKey ? ' · ' + S.answers : ''}</h1><small>${S.sheet} ${number}</small></div>
+      <div><h1>${isKey ? S.answers : S.math}</h1>
+        <small>${S.gradeLong(state.g)} · ${test ? S.test : S.practice} · ${S.sheet} ${number}</small></div>
+      <svg class="peaks" viewBox="0 0 120 53" aria-hidden="true">
+        <circle cx="88" cy="21" r="10" fill="#ffdb85"/>
+        <path fill="#dbeafa" d="M7 49l25-31 13 17 17-24 17 23 10-8 19 23Z"/>
+        <g stroke="currentColor" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M3 49h113M9 49l23-31 12 15m-11 16 29-38 29 38m-10-14 8-9 19 23M24 29l5-1 3 3 3-4 5 1M49 29l8-2 5 5 5-7 7 2M62 11V1"/>
+          <path d="M10 22h7m-2-5h6m80 15h10"/>
+        </g>
+        <path fill="#ec3840" d="M63 1h14v9H63z"/><path stroke="white" stroke-width="2" d="M70 2.5v6m-3-3h6"/>
+      </svg>
       ${isKey ? '' : `<div class="meta"><span>${S.name}${colon} <i></i></span><span>${S.date}${colon} <i></i></span></div>`}
     </header>
     ${body}
@@ -402,12 +424,14 @@ function review(S, F, sections, points) {
     <tr><th>${S.least}</th>${marks.map(m => `<td>${m.from}</td>`).join('')}</tr></table>
     <p class="note">${S.scaleNote}</p>` : '';
   return `<h2><span>${S.tally}</span></h2>
-    <table class="tally"><tr><th>${S.topics}</th><th>${test ? S.points : S.correct}</th><th></th></tr>${lines}</table>${scale}`;
+    <table class="tally"><tr><th>${S.topics}</th><th>${test ? S.points : S.correct}</th><td></td></tr>${lines}</table>${scale}`;
 }
 
 // ---------- state: lives in the URL, so a link is a worksheet ----------
 const $ = id => document.getElementById(id);
 const state = {};
+// Room for working out long division and multiplication on a single A4 sheet.
+const recommendedCounts = [0, 12, 12, 6, 2, 2, 6];
 const newSeed = () => 10000 + Math.floor(Math.random() * 90000);
 
 // The address bar is user input: take only known languages and topics, and numbers in range.
@@ -420,7 +444,7 @@ function readHash() {
   const asked = parsePicks(q.get('t') || '', state.g);
   state.t = asked.length ? asked : normalize(DEFAULTS[state.g], state.g);
   state.m = q.get('m') === 't' ? 't' : 'p';
-  state.n = number('n', 4, 30, 12);
+  state.n = number('n', 2, 30, recommendedCounts[state.g]);
   state.c = number('c', 1, 10, 1);
   state.k = q.get('k') !== '0';
   state.s = number('s', 10000, 99999, newSeed());
@@ -436,11 +460,20 @@ function paintSheets() {
     if (state.k) keys.push(page(S, F, sections, state.s + i, true));
   }
   $('sheets').innerHTML = pages.concat(keys).join('') || `<p class="empty">${S.none}</p>`;
-  $('s-none').hidden = state.t.length > 0;
-  $('s-print').disabled = state.t.length === 0;
-  $('o-n').textContent = state.n;
-  $('o-c').textContent = state.c;
-  $('summary').textContent = state.t.length ? `${count} ${S.count}` + (state.m === 't' ? ` · ${points} ${S.points}` : '') : '';
+  const empty = !state.t.length;
+  $('s-none').hidden = !empty;
+  $('total').textContent = state.t.length;
+  if (empty) $('maker').classList.remove('show-preview');
+  $('print').disabled = $('fresh').disabled = $('mobile').disabled = empty;
+  for (const input of $('panel').querySelectorAll('[type=number]')) {
+    const value = +(input.value || input.placeholder);
+    input.previousElementSibling.disabled = value <= +input.min;
+    input.nextElementSibling.disabled = value >= +input.max;
+  }
+  $('answers').hidden = !state.k || empty;
+  if ($('answers').hidden) showAnswers(false);
+  const total = state.c > 1 ? `${state.c} × ${count}` : count;
+  $('summary').textContent = empty ? '' : `${total} ${S.count}` + (state.m === 't' ? ` · ${points} ${S.points}` : '');
   document.title = `${S.app} – ${S.gradeLong(state.g)} – ${S.sheet} ${state.s}`;   // also the PDF's file name
   history.replaceState(null, '', '#' + new URLSearchParams({ l: state.l, g: state.g, t: formatPicks(state.t), m: state.m, n: state.n, c: state.c, k: state.k ? 1 : 0, s: state.s }));
 }
@@ -449,93 +482,248 @@ function paintSheets() {
 function sample(S, pick) {
   const F = { ...formatters(S), gap: ', ', br: '; ', col: (a, b, op) => `${a} ${op} ${b} = {?}` };
   F.shape = (sides, unit) => sides.map(x => `${F.n(x)} ${unit}`).join(' × ') + '; ';
-  return sheet(state.g, [{ ...pick, n: 2 }], 2, 7, F)[0].problems[0].q.replace(/\{\?\}/g, '<i class="hole"></i>');
+  return sheet(state.g, [{ ...pick, n: 2 }], 2, state.s, F)[0].problems[0].q.replace(/\{\?\}/g, '<i class="hole"></i>');
 }
 
-function topicRow(S, o, picked) {
-  const pick = picked || normalize([o.id], state.g)[0];
-  const level = (value, label, exists) => `<button type="button" data-level="${value}" aria-pressed="${pick.level === value}"${exists ? '' : ' disabled'}>${label}</button>`;
-  const tables = [2, 3, 4, 5, 6, 7, 8, 9, 10].map(r => `<label><input type="checkbox" data-row value="${r}"${pick.rows.includes(r) ? ' checked' : ''}><span>${r}</span></label>`).join('');
-  return `<div class="topic" data-id="${o.id}">
-    <label><input type="checkbox" data-topic${picked ? ' checked' : ''}><span class="tn">${S.t[o.id]}${o.revision ? ` <small>${S.like(S.gradeLong(o.base))}</small>` : ''}</span><span class="ex">${sample(S, pick)}</span></label>
+function stepper(S, id, label, max, value, min = 2) {
+  return `<div class="row"><label for="${id}">${label}</label>
+    <div class="stepper">
+      <button type="button" data-step="-1" aria-label="${S.less} – ${label}">−</button>
+      <input type="number" id="${id}" min="${min}" max="${max}" inputmode="numeric" placeholder="${state.n}" value="${value || ''}">
+      <button type="button" data-step="1" aria-label="${S.more} – ${label}">+</button>
+    </div></div>`;
+}
+
+function symbol(id) {
+  const [text, color] = ({
+    times: ['×', 'violet'], colmul: ['×', 'violet'], divide: ['÷', 'green'], coldiv: ['÷', 'green'],
+    divrem: ['÷', 'green'], add: ['+', ''], coladd: ['+', ''], sub: ['−', 'orange'], colsub: ['−', 'orange'],
+    decadd: ['±', ''], decmul: ['×', 'violet'], order: ['( )', 'orange'], percent: ['%', 'green'], pctof: ['%', 'green'],
+    clock: ['◷', 'orange'], money: ['Fr.', 'green'], rect: ['▭', 'rose'], cuboid: ['◇', 'rose'],
+    round: ['≈', 'rose'], tens: ['10', ''], compare: ['≷', 'orange'], missing: ['?', 'violet'],
+    bonds: ['+', 'green'], chain: ['±', 'green'], double: ['×2', 'violet'], seq: ['…', ''], neighbours: ['↔', 'violet'],
+    place: ['10', 'rose'], mul10: ['×', 'violet'], divisors: ['÷', 'green'], dec10: ['10', 'rose'],
+    prop: [':', 'green'], units: ['m', 'orange'], duration: ['◷', 'green'], mean: ['x̄', 'rose'],
+  })[id] || ['½', 'violet'];
+  return `<span class="symbol ${color}" aria-hidden="true">${text}</span>`;
+}
+
+function topicCaption(S, pick) {
+  const level = pick.level < 0 ? S.easier : pick.level > 0 ? S.harder : '';
+  const count = pick.n ? `${pick.n} ${S.count}` : '';
+  const detail = [sample(S, pick), level, count].filter(Boolean).join(' · ');
+  return `${heading(S, pick)}<span class="ex">${detail}</span>`;
+}
+
+const customized = pick => pick.n || pick.level || pick.rows.length;
+
+function topicRow(S, o, pick) {
+  const level = (value, label) => `<button type="button" data-level="${value}" aria-pressed="${pick.level === value}">${label}</button>`;
+  const tables = TOPICS[o.id].rows ? [2, 3, 4, 5, 6, 7, 8, 9, 10].map(r => `<label><input type="checkbox" data-row value="${r}"${pick.rows.includes(r) ? ' checked' : ''}><span>${r}</span></label>`).join('') : '';
+  return `<details class="topic" data-id="${o.id}">
+    <summary>${symbol(o.id)}<span class="tn">${topicCaption(S, pick)}</span></summary>
     <div class="opts">
-      ${o.easier || o.harder ? `<span class="seg" role="group" aria-label="${S.level}">${level(-1, S.easier, o.easier)}${level(0, S.normal, true)}${level(1, S.harder, o.harder)}</span>` : ''}
-      <label class="cnt">${S.count} <input type="number" data-count min="2" max="40" inputmode="numeric" placeholder="${state.n}" value="${pick.n || ''}"></label>
-      ${TOPICS[o.id].rows ? `<span class="rows" role="group" aria-label="${S.rows}"><span>${S.rows}</span>${tables}</span>` : ''}
+      ${o.easier || o.harder ? `<div class="seg" role="group" aria-label="${S.level}">${o.easier ? level(-1, S.easier) : ''}${level(0, S.normal)}${o.harder ? level(1, S.harder) : ''}</div>` : ''}
+      ${stepper(S, 'count-' + o.id, S.count, 40, pick.n)}
+      ${tables ? `<div class="rows" role="group" aria-label="${S.rows}"><span>${S.rows}</span>${tables}</div>` : ''}
+      <div class="topic-actions">
+        <button type="button" class="link" data-remove>${S.remove}</button>
+        <button type="button" class="link" data-reset${customized(pick) ? '' : ' hidden'}>${S.reset}</button>
+      </div>
     </div>
-  </div>`;
+  </details>`;
+}
+
+function paintTopics() {
+  const chosen = new Map(state.t.map(pick => [pick.id, pick]));
+  $('topics').innerHTML = offer(state.g).filter(o => chosen.has(o.id))
+    .map(o => topicRow(L[state.l], o, chosen.get(o.id))).join('');
+  paintSheets();
+}
+
+function paintMode() {
+  for (const button of $('mode').children) button.setAttribute('aria-pressed', button.dataset.m === state.m);
+  $('s-testHint').hidden = state.m !== 't';
 }
 
 function paint() {
   const S = L[state.l];
   document.documentElement.lang = state.l;
-  for (const key of ['app', 'tagline', 'grade', 'what', 'rec', 'all', 'clear', 'layout', 'practice', 'test', 'testHint', 'perTopic', 'sheets', 'key', 'fresh', 'print', 'hint', 'privacy', 'none']) $('s-' + key).textContent = S[key];
-  $('langs').innerHTML = LANGS.map(l => `<button type="button" data-l="${l}" aria-pressed="${l === state.l}">${l.toUpperCase()}</button>`).join('');
+  for (const el of document.querySelectorAll('[id^="s-"]')) el.textContent = S[el.id.slice(2)];
+  $('langs').value = state.l;
+  $('helpTitle').textContent = S.help;
+  for (const id of ['help', 'fresh', 'preview', 'views']) $(id).setAttribute('aria-label', S[id] || S.preview);
+  for (const el of document.querySelectorAll('.close')) el.setAttribute('aria-label', S.cancel);
+  $('search').placeholder = S.search;
+  $('search').setAttribute('aria-label', S.search);
   $('grades').innerHTML = [1, 2, 3, 4, 5, 6].map(g => `<button type="button" data-g="${g}" aria-pressed="${g === state.g}" aria-label="${S.gradeLong(g)}">${S.gradeShort(g)}</button>`).join('');
   $('focus').textContent = S.focus[state.g - 1];
-
-  // This year's topics by area, then revision, folded away until someone wants it.
-  const chosen = new Map(state.t.map(pick => [pick.id, pick])), folded = $('topics').querySelector('details');
-  let html = '', revision = '', area = '';
-  for (const o of offer(state.g)) {
-    if (o.revision) { revision += topicRow(S, o, chosen.get(o.id)); continue; }
-    if (o.area !== area) html += `<h3 class="area">${S.areas[area = o.area]}</h3>`;
-    html += topicRow(S, o, chosen.get(o.id));
-  }
-  const open = (folded && folded.open) || offer(state.g).some(o => o.revision && chosen.has(o.id));
-  $('topics').innerHTML = html + (revision ? `<details class="rev"${open ? ' open' : ''}><summary>${S.areas.rev}</summary>${revision}</details>` : '');
-
-  for (const button of $('mode').children) button.setAttribute('aria-pressed', button.dataset.m === state.m);
-  $('s-testHint').hidden = state.m !== 't';
-  $('n').value = state.n;
-  $('c').value = state.c;
+  $('counts').innerHTML = stepper(S, 'n', S.perTopic, 30, state.n) + stepper(S, 'c', S.sheets, 10, state.c, 1);
   $('k').checked = state.k;
-  paintSheets();
+  paintMode();
+  paintTopics();
 }
 
-// The form is the source of truth while someone is using it: read it, redraw the sheets.
-// The topic list itself is not rebuilt here, so focus stays where the parent is typing.
-function sync() {
-  const S = L[state.l];
+function showAnswers(on) {
+  $('sheets').classList.toggle('answers', on);
+  $('worksheet').setAttribute('aria-pressed', !on);
+  $('answers').setAttribute('aria-pressed', on);
+}
+
+function selectionCount() {
+  const count = $('choices').querySelectorAll(':checked').length;
+  $('selection').textContent = '(' + count + ')';
+  $('apply').disabled = !count;
+}
+
+// The dialog is a draft. Closing it or pressing Escape leaves the sheet untouched.
+function editTopics() {
+  const S = L[state.l], chosen = new Map(state.t.map(pick => [pick.id, pick]));
+  let html = '', area = '';
+  for (const o of offer(state.g)) {
+    const key = o.revision ? 'rev' : o.area;
+    if (key !== area) html += `<h3 class="area">${S.areas[area = key]}</h3>`;
+    const pick = chosen.get(o.id);
+    html += `<label class="choice">
+      <input type="checkbox" data-topic value="${o.id}"${pick ? ' checked' : ''}${o.revision ? ' data-revision' : ''}>
+      <span class="tn">${S.t[o.id]}${o.revision ? ` <small>${S.like(S.gradeLong(o.base))}</small>` : ''}
+      <span class="ex">${sample(S, pick || { id: o.id })}</span></span></label>`;
+  }
+  $('choices').innerHTML = html;
+  $('search').value = '';
+  $('s-noResults').hidden = true;
+  selectionCount();
+  $('picker').showModal();
+  $('choices').scrollTop = 0;
+}
+
+$('choices').addEventListener('change', selectionCount);
+$('search').addEventListener('input', () => {
+  const fold = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  const term = fold($('search').value.trim());
+  let heading, any = false;
+  for (const el of $('choices').children) {
+    if (el.matches('.area')) { heading = el; heading.hidden = true; continue; }
+    const name = L[state.l].t[el.querySelector('input').value];
+    el.hidden = !fold(heading.textContent + ' ' + name).includes(term);
+    if (!el.hidden) { heading.hidden = false; any = true; }
+  }
+  $('s-noResults').hidden = any;
+});
+$('search').addEventListener('keydown', event => {
+  if (event.key === 'Enter') event.preventDefault();
+});
+$('picker').querySelector('.quick').addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  for (const input of $('choices').querySelectorAll('input')) {
+    input.checked = button.id === 's-rec' ? DEFAULTS[state.g].includes(input.value) : button.id === 's-all' && !input.hasAttribute('data-revision');
+  }
+  selectionCount();
+});
+$('picker').addEventListener('submit', event => {
+  if (event.submitter !== $('apply')) return;
+  const picked = [...$('choices').querySelectorAll(':checked')].map(input => state.t.find(p => p.id === input.value) || input.value);
+  state.t = normalize(picked, state.g);
+  paintTopics();
+});
+
+// Update just the open controls so keyboard focus and typing survive the refresh.
+function sync(input) {
+  if (input.type === 'number' && (!input.validity.valid || (!input.value && !input.closest('.topic')))) return;
   state.n = +$('n').value;
   state.c = +$('c').value;
   state.k = $('k').checked;
-  state.t = [];
-  for (const row of $('topics').querySelectorAll('.topic')) {
-    const pressed = row.querySelector('[data-level][aria-pressed="true"]'), count = row.querySelector('[data-count]');
-    const [pick] = normalize([{ id: row.dataset.id, level: pressed ? +pressed.dataset.level : 0, n: +count.value, rows: [...row.querySelectorAll('[data-row]:checked')].map(input => +input.value) }], state.g);
-    row.querySelector('.ex').innerHTML = sample(S, pick);
-    count.placeholder = state.n;
-    if (row.querySelector('[data-topic]').checked) state.t.push(pick);
+  const row = input.closest('.topic');
+  if (row) {
+    const level = row.querySelector('[data-level][aria-pressed=true]');
+    const pick = state.t.find(p => p.id === row.dataset.id);
+    pick.level = level ? +level.dataset.level : 0;
+    pick.n = +row.querySelector('[type=number]').value;
+    pick.rows = [...row.querySelectorAll('[data-row]:checked')].map(el => +el.value);
+    row.querySelector('.tn').innerHTML = topicCaption(L[state.l], pick);
+    row.querySelector('[data-reset]').hidden = !customized(pick);
   }
+  if (input.id === 'n') for (const count of $('topics').querySelectorAll('[type=number]')) count.placeholder = state.n;
   paintSheets();
 }
 
-// Shrink the A4 preview to the space there is. Print always gets the real size.
-function fit() { $('sheets').style.zoom = Math.min(1, $('preview').clientWidth / 800); }
-
-document.addEventListener('click', event => {
+$('panel').addEventListener('input', event => sync(event.target));
+$('panel').addEventListener('focusout', event => {
+  const input = event.target;
+  if (input.type !== 'number') return;
+  if (!input.validity.valid || !input.value) {
+    input.value = input.value ? Math.round(Math.min(+input.max, Math.max(+input.min, input.valueAsNumber))) : state[input.id] || '';
+    sync(input);
+  }
+});
+$('panel').addEventListener('submit', event => event.preventDefault());
+$('langs').addEventListener('change', () => { state.l = $('langs').value; paint(); });
+$('help').addEventListener('click', () => $('guide').showModal());
+$('edit').addEventListener('click', editTopics);
+$('panel').addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button) return;
-  const all = offer(state.g).filter(o => !o.revision).map(o => state.t.find(pick => pick.id === o.id) || o.id);
-  if (button.dataset.l) { state.l = button.dataset.l; paint(); $('langs').querySelector('[aria-pressed="true"]').focus(); }
-  if (button.dataset.g) { state.g = +button.dataset.g; state.t = normalize(DEFAULTS[state.g], state.g); paint(); $('grades').querySelector('[aria-pressed="true"]').focus(); }
-  if (button.dataset.m) { state.m = button.dataset.m; paint(); }
-  if (button.dataset.level) { for (const b of button.parentNode.children) b.setAttribute('aria-pressed', b === button); sync(); }
-  if (button.id === 's-rec') { state.t = normalize(DEFAULTS[state.g], state.g); paint(); }
-  if (button.id === 's-all') { state.t = normalize(all, state.g); paint(); }
-  if (button.id === 's-clear') { state.t = []; paint(); }
-  if (button.id === 's-fresh') { state.s = newSeed(); paintSheets(); }
-  if (button.id === 's-print') window.print();
+  const { g, m, level, step, reset, remove } = button.dataset;
+  if (g && +g !== state.g) {
+    if (state.n === recommendedCounts[state.g]) state.n = recommendedCounts[g];
+    state.g = +g;
+    state.t = normalize(DEFAULTS[state.g], state.g);
+    paint();
+    $('grades').querySelector('[aria-pressed=true]').focus();
+  }
+  if (m) { state.m = m; paintMode(); paintSheets(); }
+  if (level || reset !== undefined) {
+    const row = button.closest('.topic');
+    if (reset !== undefined) {
+      row.querySelector('summary').focus();
+      row.querySelector('[type=number]').value = '';
+      for (const box of row.querySelectorAll('[data-row]')) box.checked = false;
+    }
+    for (const b of row.querySelectorAll('[data-level]')) b.setAttribute('aria-pressed', b.dataset.level === (level || '0'));
+    sync(button);
+  }
+  if (step) {
+    const input = button.parentNode.querySelector('input');
+    if (!input.value) input.value = input.placeholder;
+    input.stepUp(+step);
+    sync(input);
+  }
+  if (remove !== undefined) {
+    const row = button.closest('.topic');
+    state.t = state.t.filter(p => p.id !== row.dataset.id);
+    row.remove();
+    $('edit').focus();
+    paintSheets();
+  }
 });
-$('panel').addEventListener('input', sync);
-$('panel').addEventListener('submit', event => event.preventDefault());   // Enter in a number field must not reload the page
+
+$('worksheet').addEventListener('click', () => showAnswers(false));
+$('answers').addEventListener('click', () => showAnswers(true));
+$('fresh').addEventListener('click', () => {
+  state.s = newSeed();
+  for (const pick of state.t) {
+    const row = $('topics').querySelector(`[data-id="${pick.id}"] .tn`);
+    row.innerHTML = topicCaption(L[state.l], pick);
+  }
+  paintSheets();
+});
+$('print').addEventListener('click', () => window.print());
+$('mobile').addEventListener('click', () => {
+  const preview = $('maker').classList.toggle('show-preview');
+  (preview ? $('views').querySelector('[aria-pressed=true]') : $('grades').querySelector('[aria-pressed=true]')).focus({ preventScroll: true });
+  window.scrollTo(0, 0);
+});
+
+// Scale to the canvas's content width, even when a phone switches views.
+new ResizeObserver(([entry]) => {
+  const width = entry.contentRect.width;
+  if (width) requestAnimationFrame(() => { $('sheets').style.zoom = Math.min(1, width / 794); });
+}).observe($('canvas'));
 addEventListener('hashchange', () => { readHash(); paint(); });
-addEventListener('resize', fit);
 
 readHash();
 paint();
-fit();
 </script>
 </body>
 </html>

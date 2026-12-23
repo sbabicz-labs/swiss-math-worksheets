@@ -175,7 +175,7 @@
       return P(`${F.n(d * q + r)} ${F.div} ${d} = {?} R {?}`, q, r);
     } },
 
-    tens: { g: [3, 4, 5], cols: g => (g < 5 ? 3 : 2), make(g, R, F) {
+    tens: { g: [3, 4, 5], cols: g => (g < 4 ? 3 : 2), make(g, R, F) {
       const [ea, eb] = [[[0], [1]], [[0, 1, 2], [1, 2]], [[1, 2, 3], [1, 2, 3]]][g - 3];
       const x = R.int(2, 9) * 10 ** R.pick(ea), y = R.int(2, 9) * 10 ** R.pick(eb);
       if (R.chance(0.5)) return eq(`${F.n(x)} ${F.mul} ${F.n(y)}`, F.n(x * y));
@@ -239,7 +239,7 @@
       return eq(lhs, F.n(answer));
     } },
 
-    round: { g: [3, 4, 5, 6], cols: 2, make(g, R, F) {
+    round: { g: [3, 4, 5, 6], cols: g => (g === 4 || g === 5 ? 1 : 2), make(g, R, F) {
       let N, D = 0, k;   // the number is N / 10^D, rounded to the place 10^k
       if (g === 3) { N = R.int(11, 999); k = 1; }
       else if (g === 4 || (g === 5 && R.chance(0.5))) { N = R.int(1000, 999999); k = g - 1; }

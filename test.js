@@ -186,6 +186,10 @@ assert.notDeepStrictEqual(sheet(3, pick, 12, 777, F), sheet(3, pick, 12, 778, F)
 assert.deepStrictEqual(sheet(3, ['times'], 12, 777, F)[0], sheet(3, pick, 12, 777, F)[0]);
 // A harder level changes the numbers, not the topic.
 assert.notDeepStrictEqual(sheet(3, [{ id: 'add', level: 1 }], 12, 777, F)[0].problems, sheet(3, ['add'], 12, 777, F)[0].problems);
+// Longer numbers and place names must fit at the chosen level, including revision.
+const wide = sheet(3, [{ id: 'tens', level: 1 }, { id: 'round', level: 1 }], 6, 777, F);
+assert.deepStrictEqual(wide.map(s => [s.id, s.cols]), [['round', 1], ['tens', 2]]);
+assert.strictEqual(sheet(6, [{ id: 'round', level: -1 }], 6, 777, F)[0].cols, 1);
 // Topics a grade does not offer are ignored.
 assert.deepStrictEqual(sheet(1, ['percent', 'nope'], 12, 1, F), []);
 assert(Object.keys(TOPICS).every(id => TOPICS[id].g.length), 'a topic belongs to no grade');

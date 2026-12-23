@@ -1,73 +1,88 @@
 # Swiss Math Worksheets
 
-Printable math practice sheets and tests for Swiss primary school, grades 1 to 6, with an answer key for parents.
+**[Make a worksheet](https://sbabicz.github.io/swiss-math-worksheets/)** · [Deutsch](https://sbabicz.github.io/swiss-math-worksheets/#l=de) · [Français](https://sbabicz.github.io/swiss-math-worksheets/#l=fr) · [Italiano](https://sbabicz.github.io/swiss-math-worksheets/#l=it) · [English](https://sbabicz.github.io/swiss-math-worksheets/#l=en)
 
-One page in the browser: pick the grade, decide what your child should practice, print or save as PDF.
+Free printable maths practice for Swiss primary school, grades 1 to 6. Each worksheet comes with a separate answer key for parents. No account or installation needed.
 
-![The worksheet maker with a grade 3 sheet](screenshot.png)
+## Your first worksheet
 
-## What you get
+1. **Choose your child’s grade.** A worksheet is ready straight away. You can print it as it is.
+2. **Make it your own.** Select **Edit topics** to add or remove topics, then **Apply**. Open a topic to change the difficulty, the number of problems or the times tables.
+3. **Choose Print / PDF.** Pick your printer or **Save as PDF** in the print window. The answer key comes at the end. Turn off **Include answer key** to print just the exercises.
 
-- **Grades 1 to 6**, 41 topics, from number bonds to 10 up to fractions, percentages, proportions, and the perimeter, area and volume of rectangles and cuboids.
-- **You decide what is practiced.** Topics are grouped by area, each with a sample task. For every topic you can choose easier or harder, the number of problems, and for times tables the rows.
-- **Revision.** Every grade also offers the topics of the years before.
-- **Practice sheet or test.** A test prints what each task is worth and has a box for the mark.
-- **An answer key** on its own pages, so it can stay with the parent. It ends with a line per topic to note how it went and what to practice again. For a test it also has the scale from points to the Swiss marks 6 to 1.
-- **Four languages**: Deutsch, français, italiano, English. Grades are named the way each region names them: 1.–6. Klasse, 3H–8H, 1ª elementare–1ª media.
-- **Swiss conventions**: 1'000 separators, `·` and `:` where school uses them, Franken and Rappen in 5-Rappen steps, squared paper under written multiplication and division.
-- **A week in one PDF**: up to ten different sheets at once, answer keys at the end.
-- **Repeatable**: every sheet has a number. The same number always gives the same sheet, and the link in the address bar leads back to it.
-- **Private**: no sign-up, no tracking, no network requests. It works offline.
+On a phone, tap **Preview** to see the sheet and **Edit worksheet** to return to your choices. **Shuffle** gives you new problems without changing those choices.
 
-## Use
+[![Grade 3 worksheet with a topic list, preview, answer key and print button](screenshot.png)](https://sbabicz.github.io/swiss-math-worksheets/#l=en&g=3&t=times,divide,coladd,colsub&n=6&s=12345)
 
-Open **<https://sbabicz.github.io/swiss-math-worksheets/>**. There is nothing to install.
+## Try a ready-made worksheet
 
-1. **Pick the grade.** The line under the buttons says what that school year is about.
-2. **Tick what to practice.** "Recommended" ticks a sensible start for the grade. "Revision from earlier grades" at the end of the list holds what the years before covered.
-3. **Narrow a ticked topic down**, if you want to:
-   - *easier* or *harder*: the same topic with the numbers of the grade below or above,
-   - *problems*: how many of this topic, when it should differ from the rest of the sheet,
-   - *tables*: which times tables, for example only 6, 7 and 8.
-4. **Choose practice sheet or test**, the number of problems per topic, and how many different sheets you want.
-5. **Print.** For a PDF, choose "Save as PDF" in the print dialog.
+- [Grade 1 — Addition and subtraction up to 20](https://sbabicz.github.io/swiss-math-worksheets/#l=en&g=1&t=add,sub&n=6)
+- [Grade 3 — Just the 6, 7 and 8 times tables](https://sbabicz.github.io/swiss-math-worksheets/#l=en&g=3&t=times.r6-7-8&n=12)
+- [Grade 6 — A short test on fractions and percentages](https://sbabicz.github.io/swiss-math-worksheets/#l=en&g=6&t=fracadd,percent&n=4&m=t)
 
-The link in the address bar holds the whole selection and the sheet number. Bookmark it or send it, and it opens the same sheet again.
+You can change the language at the top of the page. The grade names follow local usage, from **1.–6. Klasse** to **3H–8H** and **1ª elementare–1ª media**.
 
-Marks on a test follow the linear scale that is common in Switzerland: mark = points ÷ maximum × 5 + 1, rounded to half marks, so 60 percent is a 4. Schools may use their own scale, and many give no marks in the first years.
+## Missing a topic or spotted a mistake?
 
-It also works without a connection: download the repository and open `index.html` in a browser.
+[Request an exercise](https://github.com/sbabicz/swiss-math-worksheets/issues/new?template=content.yml) or [report a problem](https://github.com/sbabicz/swiss-math-worksheets/issues/new?template=problem.yml) on GitHub. The [contributing guide](CONTRIBUTING.md) shows what to include. Requests are public, so please leave out personal details about children.
 
-## Topics
+## Common questions
 
-| Grade | Numbers | Topics |
-| --- | --- | --- |
-| 1 | up to 20 | addition, subtraction, number bonds, missing number, sums of three numbers, comparing, sequences, the number before and after, doubles and halves, clock (full and half hours) |
-| 2 | up to 100 | the above, plus place value (tens and ones), times tables, division, unit conversion, money, clock (quarter hours) |
-| 3 | up to 1000 | times tables, division with remainder, multiples of ten, times and divided by 10 and 100, column addition and subtraction, place value, rounding, units, money, clock (5 minutes), time spans in minutes |
-| 4 | up to 1 million | long multiplication and division, order of operations, times and divided by 10, 100, 1000, place value, rounding, column arithmetic, units, money, time spans in hours and minutes, perimeter and area of rectangles |
-| 5 | decimals, fractions | decimals (add, subtract, ×/÷ 10, 100, 1000), fractions (simplify, compare, add, of a quantity, mixed numbers), all divisors of a number, proportions, mean, time spans to the minute, perimeter and area of rectangles, long multiplication and division |
-| 6 | decimals, fractions, percent | fractions with unlike denominators, fractions ↔ decimals ↔ percent, percentages (a percentage of a number, and what percentage one number is of another), decimal multiplication and division, proportions, divisors, mean, order of operations, rectangles with decimal sides, volume of a cuboid |
+<details>
+<summary>How do I make a test or a week of practice?</summary>
 
-The grade mapping follows the progression of Lehrplan 21 (cycle 1 for grades 1–2, cycle 2 for grades 3–6) and common Swiss textbooks. The Plan d'études romand and the Piano di studio differ in places, and so do classes: tick what your child is working on. This is practice material, not an official teaching resource.
+Under **Worksheet settings**, choose **Practice** or **Test**. A test shows the points for each section and leaves a space for the mark. Its answer key includes a marking scale.
 
-## How it is built
+Set **Number of sheets** to 5 for one different sheet per school day. You can make up to 10 at once. All the worksheets print first, followed by the answer keys. Match them by the sheet number near the top.
 
-| File | What it is |
+A long worksheet can use several pages. Reduce **Problems per topic** or choose fewer topics for a shorter session.
+
+</details>
+
+<details>
+<summary>What can my child practise?</summary>
+
+Choose from 41 topics. Under **Edit topics**, you can also find earlier topics for revision. Each topic shows a sample problem.
+
+| Grade | Examples |
 | --- | --- |
-| `index.html` | the page, its print stylesheet and the four languages |
-| `generators.js` | the problem generators, the selection a link carries, and the mark scale: pure functions on a seeded random number generator |
-| `test.js` | self-check |
+| 1 | Numbers to 20, addition, subtraction, making 10, doubles, half hours |
+| 2 | Numbers to 100, times tables, division, money, quarter hours |
+| 3 | Numbers to 1’000, remainders, column addition and subtraction, rounding, telling time |
+| 4 | Numbers to a million, long multiplication and division, order of operations, perimeter and area |
+| 5 | Decimals, fractions, factors, proportions, averages and time intervals |
+| 6 | Fractions with different denominators, percentages, decimal multiplication and division, volume |
 
-No build step and no dependencies. The PDF comes from the browser's own print dialog.
+The suggested topics broadly follow Lehrplan 21. Classes and regions cover material in different orders. Pick what your child is learning now. This is independent practice material.
 
-```sh
-node test.js   # generates 162,000 problems at every level and re-derives the answers independently
-```
+</details>
 
-## Versions
+<details>
+<summary>How do I check the answers and marks?</summary>
 
-Every version is a release whose tag names one commit. In this repository a tag cannot be moved or deleted, and the files of a release cannot be replaced, by anyone, the owner included. Only the text of the release notes can still be edited. So the commit hash is the version: ask for that hash and you get exactly these files, or an error.
+Open **Answer key** in the preview or look at the pages after the worksheets. The results table lets you note which topics to practise again.
+
+For tests, the mark is the points earned divided by the maximum, multiplied by 5, plus 1. The result rounds to the nearest half mark. For example, 12 points out of 20 gives a 4. Your child’s school may use a different scale.
+
+</details>
+
+<details>
+<summary>Can I save, share or use a worksheet offline?</summary>
+
+Bookmark the page or copy the full address to share the same settings and problems. If you need an exact copy after an update, save a PDF.
+
+To work offline, [download the ZIP file](https://github.com/sbabicz/swiss-math-worksheets/archive/refs/heads/main.zip), unzip it and open `index.html` in your browser. Keep the files together. The app makes the problems in your browser without tracking or sending your choices to a server.
+
+</details>
+
+<details>
+<summary>Technical notes and previous versions</summary>
+
+The app runs directly in a browser with no build step. `index.html` contains the editor, translations and print layout. `assets/` holds the styles, illustration and font. `generators.js` creates problems and handles worksheet links and marks. Run `node test.js` to check the maths. An optional interface check runs with `python3 test-ui.py` if Google Chrome and Playwright for Python are installed.
+
+### Versions
+
+The releases below are immutable. Their tags and files are fixed, while the release notes can still be edited. Use the matching version to reproduce an older worksheet.
 
 | Version | Date | Commit |
 | --- | --- | --- |
@@ -78,19 +93,13 @@ A version is added to this table in the commit after its release, because a comm
 
 ### Get exactly one version
 
-The [hosted page](https://sbabicz.github.io/swiss-math-worksheets/) always shows the newest version. A sheet number gives the same sheet only within one version, so keep one version if you want to reprint old sheets later:
+The [hosted page](https://sbabicz.github.io/swiss-math-worksheets/) can change after an update. To keep a specific version, [download the v1.1.0 ZIP](https://github.com/sbabicz/swiss-math-worksheets/archive/8aa162ce316fb1844c51f3aa43e29ce308c39f08.zip), unzip it and open `index.html`. If you use Git, you can also check out the commit directly.
 
 ```sh
 git clone https://github.com/sbabicz/swiss-math-worksheets
 cd swiss-math-worksheets
 git checkout --detach 8aa162ce316fb1844c51f3aa43e29ce308c39f08   # v1.1.0
 open index.html                                                     # macOS. Linux: xdg-open index.html. Windows: start index.html
-```
-
-Without git, download that commit as a zip and open `index.html` from it:
-
-```
-https://github.com/sbabicz/swiss-math-worksheets/archive/8aa162ce316fb1844c51f3aa43e29ce308c39f08.zip
 ```
 
 ### Check a version
@@ -101,10 +110,8 @@ gh release verify v1.1.0 -R sbabicz/swiss-math-worksheets   # checks GitHub's si
 git rev-parse HEAD   # inside a clone: the commit you are on
 ```
 
-## Contributing
-
-Not accepted. You are welcome to fork it under the license.
+</details>
 
 ## License
 
-MIT
+[MIT](LICENSE). The bundled [DM Sans](https://fontsource.org/fonts/dm-sans) typeface uses the [SIL Open Font License](assets/OFL.txt).

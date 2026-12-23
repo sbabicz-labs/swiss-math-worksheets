@@ -1,0 +1,29 @@
+name: Request a topic or exercise
+description: Suggest something your child or class would like to practise.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write in English, Deutsch, français or italiano. This request will be public.
+        Please leave out names, schools and other personal details.
+  - type: input
+    id: grade
+    attributes:
+      label: Which school year is this for?
+      placeholder: For example, Grade 2, 2. Klasse, 4H or 2ª elementare
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to practise?
+      description: Tell us the topic and what the child should be able to do.
+      placeholder: Work out the change from a 5-franc coin when buying one item.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Can you give an example?
+      description: A question in your own words and the answer are helpful. Mention the language if it matters.
+      placeholder: A bread roll costs Fr. 1.20. I pay Fr. 5. How much change do I get? Fr. 3.80.
