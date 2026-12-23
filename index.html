@@ -24,7 +24,7 @@
   .langs button { border: 0; background: none; padding: 6px 12px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--muted); }
   .langs button[aria-pressed="true"] { background: var(--ink); color: #fff; }
 
-  main { display: grid; grid-template-columns: 372px minmax(0, 1fr); gap: 24px; padding: 0 24px 48px; align-items: start; }
+  main { display: grid; grid-template-columns: 404px minmax(0, 1fr); gap: 24px; padding: 0 24px 48px; align-items: start; }
   .panel { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; background: #fff; border-radius: 18px; padding: 22px; box-shadow: 0 1px 2px rgb(0 0 0 / 5%), 0 10px 30px rgb(0 0 0 / 7%); }
   fieldset { border: 0; padding: 0; margin: 0 0 22px; min-width: 0; }
   legend { display: flex; align-items: center; gap: 10px; padding: 0; margin-bottom: 12px; font-weight: 700; font-size: 17px; }
@@ -35,13 +35,44 @@
   .grades button:hover { border-color: var(--accent); }
   .grades button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
 
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .chips label { position: relative; cursor: pointer; }
-  .chips input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
-  .chips span { display: block; padding: 7px 13px; border-radius: 999px; border: 1.5px solid var(--line); font-size: 14.5px; line-height: 1.3; }
-  .chips label:hover span { border-color: var(--accent); }
-  .chips input:checked + span { background: var(--tint); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
-  .chips input:focus-visible + span { outline: 3px solid #2563eb; outline-offset: 2px; }
+  .focus { margin: 10px 0 0; color: var(--muted); font-size: 14px; }
+  .quick { display: flex; flex-wrap: wrap; gap: 6px; }
+  .quick button { border: 1.5px solid var(--line); background: #fff; padding: 5px 12px; border-radius: 999px; font-size: 13.5px; font-weight: 600; }
+  .quick button:hover { border-color: var(--accent); }
+  .area { margin: 16px 0 7px; font-size: 12px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+
+  /* A topic: tick it, see a sample task, then narrow it down. */
+  .topic { margin-bottom: 6px; border: 1.5px solid var(--line); border-radius: 12px; }
+  .topic:hover { border-color: var(--accent); }
+  .topic:has(> label > input:checked) { border-color: var(--accent); background: var(--tint); }
+  .topic > label { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1px 11px; align-items: center; padding: 8px 12px; cursor: pointer; }
+  .topic > label > input { grid-row: span 2; width: 19px; height: 19px; margin: 0; accent-color: var(--accent); }
+  .tn { font-size: 15px; font-weight: 600; line-height: 1.3; }
+  .tn small { font-weight: 400; color: var(--muted); }
+  .ex { overflow: hidden; color: var(--muted); font-size: 13px; line-height: 1.5; white-space: nowrap; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+  .ex .frac { font-size: .78em; }
+  .ex .clock { display: inline-block; width: 1.5em; height: 1.5em; margin: 0 .3em 0 0; vertical-align: middle; }
+  .hole { display: inline-block; width: 1.5em; height: .8em; border-bottom: 1.5px solid currentColor; }
+  .opts { display: none; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 2px 12px 11px 42px; font-size: 13.5px; }
+  .topic:has(> label > input:checked) .opts { display: flex; }
+  .seg { display: inline-flex; padding: 2px; border: 1.5px solid var(--line); border-radius: 999px; background: #fff; }
+  .seg button { border: 0; background: none; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .seg button:disabled { opacity: .35; cursor: not-allowed; }
+  .cnt { display: inline-flex; align-items: center; gap: 6px; }
+  .cnt input { width: 4.3em; padding: 3px 6px; border: 1.5px solid var(--line); border-radius: 8px; background: #fff; }
+  .rows { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; flex-basis: 100%; }
+  .rows > span { flex-basis: 100%; }   /* the label on its own line, so the nine rows fit in every language */
+  .rows label { position: relative; cursor: pointer; }
+  .rows input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .rows label span { display: grid; place-items: center; min-width: 28px; height: 28px; border: 1.5px solid var(--line); border-radius: 8px; background: #fff; font-size: 13px; font-weight: 600; }
+  .rows input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .rows input:focus-visible + span { outline: 3px solid #2563eb; outline-offset: 2px; }
+  .rev { margin-top: 14px; }
+  .rev summary { padding: 4px 0 8px; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--muted); }
+  .mode { display: flex; margin-bottom: 12px; }
+  .mode button { flex: 1; padding: 8px 10px; font-size: 14.5px; }
+  .mode + .hint { margin: -4px 0 14px; }
   .warn { margin: 12px 0 0; color: var(--accent-ink); font-weight: 600; font-size: 14.5px; }
 
   .row { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; margin-bottom: 14px; font-size: 15px; }
@@ -65,6 +96,9 @@
   .sheet.g1, .sheet.g2 { --fs: 17pt; }
   .sheet.g5, .sheet.g6 { --fs: 13pt; }
   .sheet.key { --fs: 10.5pt; }
+  /* A harder topic brings the longer numbers of a later grade: give it that grade's type size. */
+  .sheet:not(.key) .n3, .sheet:not(.key) .n4 { font-size: 14.5pt; }
+  .sheet:not(.key) .n5, .sheet:not(.key) .n6 { font-size: 13pt; }
 
   .sheet > header { display: flex; justify-content: space-between; align-items: flex-end; gap: 8mm; padding-bottom: 3mm; border-bottom: 2px solid var(--rule); }
   .sheet h1 { margin: 0; font-size: 15pt; line-height: 1.2; }
@@ -72,7 +106,8 @@
   .meta { display: flex; gap: 7mm; font-size: 10.5pt; white-space: nowrap; }
   .meta i { display: inline-block; width: 36mm; border-bottom: 1px solid #6b7280; }
   .meta span + span i { width: 24mm; }
-  .sheet h2 { margin: 6mm 0 4.5mm; padding: 1.3mm 3mm; border-radius: 1.5mm; background: #eef0f3; font-size: 10.5pt; break-after: avoid; }
+  .sheet h2 { display: flex; justify-content: space-between; gap: 4mm; margin: 6mm 0 4.5mm; padding: 1.3mm 3mm; border-radius: 1.5mm; background: #eef0f3; font-size: 10.5pt; break-after: avoid; }
+  .sheet h2 small { font-size: 1em; font-weight: 400; white-space: nowrap; }
   .key h2 { margin: 4mm 0 3mm; font-size: 9pt; }
 
   .grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 5.5mm 6mm; }
@@ -111,6 +146,20 @@
   .sheet > footer i { display: inline-block; width: 14mm; height: 1em; border-bottom: 1px solid #6b7280; }
   .faces { display: flex; gap: 2.5mm; margin-left: auto; }
   .faces svg { width: 8.5mm; height: 8.5mm; }
+  .sheet > footer .mark { margin-left: auto; }
+
+  /* for the parent, under the answers */
+  .tally { width: 100%; border-collapse: collapse; font-size: 9.5pt; break-inside: avoid; }
+  .tally th, .tally td { padding: 1.3mm 2mm; border-bottom: 1px solid #c3c9d2; text-align: left; }
+  .tally th { font-size: 8.5pt; color: #4b5563; }
+  .tally td + td, .tally th + th { width: 1%; padding-left: 8mm; white-space: nowrap; }
+  .tally i { display: inline-block; width: 9mm; height: 1em; border-bottom: 1px solid #6b7280; }
+  .tally small { color: #4b5563; }
+  .box { display: inline-block; width: 3.2mm; height: 3.2mm; margin-right: 1.5mm; border: 1px solid #3a3f48; border-radius: .5mm; vertical-align: -.4mm; }
+  .scale { border-collapse: collapse; font-size: 9.5pt; break-inside: avoid; }
+  .scale th, .scale td { padding: 1mm 2.3mm; border: 1px solid #c3c9d2; text-align: center; }
+  .scale th { text-align: left; font-weight: 600; }
+  .note { margin: 2mm 0 0; font-size: 8.5pt; color: #4b5563; }
   .empty { padding: 80px 24px; text-align: center; color: var(--muted); font-size: 18px; }
 
   @media (max-width: 920px) {
@@ -144,17 +193,22 @@
     <fieldset>
       <legend><b>1</b><span id="s-grade"></span></legend>
       <div class="grades" id="grades"></div>
+      <p class="focus" id="focus"></p>
     </fieldset>
     <fieldset>
-      <legend><b>2</b><span id="s-topics"></span></legend>
-      <div class="chips" id="topics"></div>
+      <legend><b>2</b><span id="s-what"></span></legend>
+      <div class="quick"><button type="button" id="s-rec"></button><button type="button" id="s-all"></button><button type="button" id="s-clear"></button></div>
+      <div id="topics"></div>
       <p class="warn" id="s-none" hidden></p>
     </fieldset>
     <fieldset>
-      <legend><b>3</b><span id="s-amount"></span></legend>
+      <legend><b>3</b><span id="s-layout"></span></legend>
+      <div class="seg mode" id="mode"><button type="button" data-m="p" id="s-practice"></button><button type="button" data-m="t" id="s-test"></button></div>
+      <p class="hint" id="s-testHint"></p>
       <label class="row"><span id="s-perTopic"></span><output id="o-n"></output><input type="range" id="n" min="4" max="30" step="2"></label>
       <label class="row"><span id="s-sheets"></span><output id="o-c"></output><input type="range" id="c" min="1" max="10"></label>
       <label class="check"><input type="checkbox" id="k"><span id="s-key"></span></label>
+      <p class="hint" id="summary"></p>
     </fieldset>
     <div class="actions">
       <button type="button" class="primary" id="s-print"></button>
@@ -170,19 +224,26 @@
 <script src="generators.js"></script>
 <script>
 'use strict';
-const { DEFAULTS, topicsFor, sheet } = MathGen;
+const { TOPICS, DEFAULTS, offer, normalize, formatPicks, parsePicks, markScale, sheet } = MathGen;
 
 // Everything a language needs: interface text, how school writes its sums, topic names.
 // Grades are named the way each region names them: 1.-6. Klasse, 3H-8H, 1ª elementare - 1ª media.
 const L = {
   de: {
     locale: 'de-CH', mul: '·', div: ':', of: 'von', units: { fr: 'Fr.', rp: 'Rp.' },
-    app: 'Mathe-Arbeitsblätter', tagline: 'Übungsblätter für die 1. bis 6. Klasse, mit Lösungen für Eltern',
-    grade: 'Klasse', topics: 'Themen', amount: 'Umfang', perTopic: 'Aufgaben pro Thema', sheets: 'Verschiedene Blätter',
+    app: 'Mathe-Arbeitsblätter', tagline: 'Übungsblätter und Tests für die 1. bis 6. Klasse, mit Lösungen für Eltern',
+    grade: 'Klasse', topics: 'Themen', perTopic: 'Aufgaben pro Thema', sheets: 'Verschiedene Blätter',
     key: 'Lösungen für Eltern anhängen', fresh: 'Neue Aufgaben würfeln', print: 'Drucken / als PDF speichern',
     hint: 'Im Druckdialog «Als PDF speichern» wählen. Gleiche Blattnummer, gleiches Blatt: Der Link in der Adresszeile führt immer wieder zu genau diesen Aufgaben.',
     privacy: 'Kostenlos und ohne Anmeldung. Alles bleibt in deinem Browser.', none: 'Wähle mindestens ein Thema.',
     name: 'Name', date: 'Datum', sheet: 'Blatt', answers: 'Lösungen', correct: 'Richtig', math: 'Mathematik',
+    what: 'Was üben?', rec: 'Empfohlen', all: 'Alles', clear: 'Nichts', layout: 'Blatt', practice: 'Übungsblatt', test: 'Test',
+    testHint: 'Mit Punkten, einem Feld für die Note und der Notenskala bei den Lösungen.',
+    level: 'Schwierigkeit', easier: 'leichter', normal: 'normal', harder: 'schwerer', count: 'Aufgaben', rows: 'Reihen', like: grade => `wie ${grade}`,
+    points: 'Punkte', pt: 'P.', mark: 'Note', tally: 'Auswertung', again: 'nochmals üben', scale: 'Notenskala', least: 'Punkte mindestens',
+    scaleNote: 'Lineare Skala: Note = Punkte : Maximum · 5 + 1, auf halbe Noten gerundet. Ab Note 4 genügend. Schulen verwenden zum Teil eigene Skalen.',
+    areas: { num: 'Zahlen verstehen', mental: 'Kopfrechnen', written: 'Schriftlich rechnen', frac: 'Brüche, Dezimalzahlen, Prozente', measure: 'Grössen, Geld und Zeit', rev: 'Wiederholung aus früheren Klassen' },
+    focus: ['Zahlenraum bis 20: plus und minus, auf 10 ergänzen, verdoppeln und halbieren.', 'Zahlenraum bis 100: plus und minus, das Einmaleins (zuerst die 2er-, 5er- und 10er-Reihe), Geld und Uhr.', 'Zahlenraum bis 1000: das Einmaleins sicher können, Division mit Rest, die ersten schriftlichen Verfahren.', 'Zahlen bis 1 Million: schriftlich multiplizieren und dividieren, runden, Punkt vor Strich.', 'Dezimalzahlen und Brüche: rechnen und vergleichen, Grössen umrechnen, Proportionalität.', 'Brüche mit ungleichen Nennern, Prozente, Dezimalzahlen multiplizieren und dividieren.'],
     gradeLong: g => `${g}. Klasse`, gradeShort: g => `${g}.`,
     dbl: n => `Das Doppelte von ${n}`, half: n => `Die Hälfte von ${n}`,
     places: { '-2': 'Hundertstel', '-1': 'Zehntel', 0: 'Ganze', 1: 'Zehner', 2: 'Hunderter', 3: 'Tausender', 4: 'Zehntausender', 5: 'Hunderttausender' },
@@ -190,12 +251,19 @@ const L = {
   },
   fr: {
     locale: 'fr-CH', mul: '×', div: ':', of: 'de', colon: ' :', units: { fr: 'fr.', rp: 'ct.' },
-    app: 'Fiches de maths', tagline: 'Fiches d’exercices de la 3H à la 8H, avec le corrigé pour les parents',
-    grade: 'Année', topics: 'Thèmes', amount: 'Quantité', perTopic: 'Exercices par thème', sheets: 'Fiches différentes',
+    app: 'Fiches de maths', tagline: 'Fiches d’exercices et évaluations de la 3H à la 8H, avec le corrigé pour les parents',
+    grade: 'Année', topics: 'Thèmes', perTopic: 'Exercices par thème', sheets: 'Fiches différentes',
     key: 'Ajouter le corrigé pour les parents', fresh: 'Tirer de nouveaux exercices', print: 'Imprimer / enregistrer en PDF',
     hint: 'Dans la fenêtre d’impression, choisir « Enregistrer au format PDF ». Même numéro de fiche, même fiche : le lien dans la barre d’adresse ramène toujours à ces exercices.',
     privacy: 'Gratuit et sans inscription. Tout reste dans ton navigateur.', none: 'Choisis au moins un thème.',
     name: 'Prénom', date: 'Date', sheet: 'Fiche', answers: 'Corrigé', correct: 'Juste', math: 'Mathématiques',
+    what: 'Que travailler ?', rec: 'Conseillé', all: 'Tout', clear: 'Rien', layout: 'Fiche', practice: 'Exercices', test: 'Évaluation',
+    testHint: 'Avec des points, une case pour la note et le barème dans le corrigé.',
+    level: 'Difficulté', easier: 'plus facile', normal: 'normal', harder: 'plus difficile', count: 'Exercices', rows: 'Livrets', like: grade => `comme en ${grade}`,
+    points: 'Points', pt: 'pt', mark: 'Note', tally: 'Bilan', again: 'à retravailler', scale: 'Barème', least: 'Points au minimum',
+    scaleNote: 'Barème linéaire : note = points : maximum × 5 + 1, arrondie au demi-point. Suffisant dès 4. Certaines écoles utilisent leur propre barème.',
+    areas: { num: 'Comprendre les nombres', mental: 'Calcul mental', written: 'Calcul écrit', frac: 'Fractions, décimaux, pourcentages', measure: 'Grandeurs, argent et temps', rev: 'Révision des années précédentes' },
+    focus: ['Nombres jusqu’à 20 : additions et soustractions, compléments à 10, doubles et moitiés.', 'Nombres jusqu’à 100 : additions et soustractions, les livrets (d’abord 2, 5 et 10), l’argent et l’heure.', 'Nombres jusqu’à 1000 : les livrets par cœur, la division avec reste, les premiers calculs en colonnes.', 'Nombres jusqu’à 1 million : multiplication et division écrites, arrondir, priorité des opérations.', 'Nombres décimaux et fractions : calculer et comparer, changer d’unité, proportionnalité.', 'Fractions de dénominateurs différents, pourcentages, multiplier et diviser des nombres décimaux.'],
     gradeLong: g => `${g + 2}H`, gradeShort: g => `${g + 2}H`,
     dbl: n => `Le double de ${n}`, half: n => `La moitié de ${n}`,
     places: { '-2': 'centième', '-1': 'dixième', 0: 'unité', 1: 'dizaine', 2: 'centaine', 3: 'millier', 4: 'dizaine de milliers', 5: 'centaine de milliers' },
@@ -203,12 +271,19 @@ const L = {
   },
   it: {
     locale: 'it-CH', mul: '×', div: ':', of: 'di', units: { fr: 'fr.', rp: 'ct.' },
-    app: 'Schede di matematica', tagline: 'Schede di esercizi dalla 1ª elementare alla 1ª media, con le soluzioni per i genitori',
-    grade: 'Classe', topics: 'Argomenti', amount: 'Quantità', perTopic: 'Esercizi per argomento', sheets: 'Schede diverse',
+    app: 'Schede di matematica', tagline: 'Schede di esercizi e verifiche dalla 1ª elementare alla 1ª media, con le soluzioni per i genitori',
+    grade: 'Classe', topics: 'Argomenti', perTopic: 'Esercizi per argomento', sheets: 'Schede diverse',
     key: 'Aggiungi le soluzioni per i genitori', fresh: 'Estrai nuovi esercizi', print: 'Stampa / salva come PDF',
     hint: 'Nella finestra di stampa scegli «Salva come PDF». Stesso numero di scheda, stessa scheda: il link nella barra degli indirizzi riporta sempre a questi esercizi.',
     privacy: 'Gratis e senza registrazione. Tutto resta nel tuo browser.', none: 'Scegli almeno un argomento.',
     name: 'Nome', date: 'Data', sheet: 'Scheda', answers: 'Soluzioni', correct: 'Giuste', math: 'Matematica',
+    what: 'Cosa esercitare?', rec: 'Consigliato', all: 'Tutto', clear: 'Niente', layout: 'Scheda', practice: 'Esercizi', test: 'Verifica',
+    testHint: 'Con i punti, una casella per la nota e la scala delle note nelle soluzioni.',
+    level: 'Difficoltà', easier: 'più facile', normal: 'normale', harder: 'più difficile', count: 'Esercizi', rows: 'Tabelline', like: grade => `come in ${grade}`,
+    points: 'Punti', pt: 'pt', mark: 'Nota', tally: 'Riepilogo', again: 'da ripassare', scale: 'Scala delle note', least: 'Punti minimi',
+    scaleNote: 'Scala lineare: nota = punti : massimo × 5 + 1, arrotondata al mezzo punto. Sufficiente dal 4. Alcune scuole usano una scala propria.',
+    areas: { num: 'Capire i numeri', mental: 'Calcolo mentale', written: 'Calcolo scritto', frac: 'Frazioni, decimali, percentuali', measure: 'Grandezze, denaro e tempo', rev: 'Ripasso degli anni precedenti' },
+    focus: ['Numeri fino a 20: addizioni e sottrazioni, complementi a 10, doppio e metà.', 'Numeri fino a 100: addizioni e sottrazioni, le tabelline (prima del 2, del 5 e del 10), denaro e orologio.', 'Numeri fino a 1000: le tabelline a memoria, la divisione con resto, i primi calcoli in colonna.', 'Numeri fino a 1 milione: moltiplicazione e divisione scritte, arrotondare, ordine delle operazioni.', 'Numeri decimali e frazioni: calcolare e confrontare, equivalenze, proporzionalità.', 'Frazioni con denominatori diversi, percentuali, moltiplicare e dividere numeri decimali.'],
     gradeLong: g => (g < 6 ? `${g}ª elementare` : '1ª media'), gradeShort: g => (g < 6 ? `${g}ª` : '1ªm'),
     dbl: n => `Il doppio di ${n}`, half: n => `La metà di ${n}`,
     places: { '-2': 'centesimi', '-1': 'decimi', 0: 'unità', 1: 'decine', 2: 'centinaia', 3: 'migliaia', 4: 'decine di migliaia', 5: 'centinaia di migliaia' },
@@ -216,12 +291,19 @@ const L = {
   },
   en: {
     locale: 'en-CH', mul: '×', div: '÷', of: 'of', units: { fr: 'Fr.', rp: 'Rp.' },
-    app: 'Swiss Math Worksheets', tagline: 'Practice sheets for grades 1 to 6, with an answer key for parents',
-    grade: 'Grade', topics: 'Topics', amount: 'Amount', perTopic: 'Problems per topic', sheets: 'Different sheets',
+    app: 'Swiss Math Worksheets', tagline: 'Practice sheets and tests for grades 1 to 6, with an answer key for parents',
+    grade: 'Grade', topics: 'Topics', perTopic: 'Problems per topic', sheets: 'Different sheets',
     key: 'Add the answer key for parents', fresh: 'Roll new problems', print: 'Print / save as PDF',
     hint: 'Choose “Save as PDF” in the print dialog. Same sheet number, same sheet: the link in the address bar always leads back to these problems.',
     privacy: 'Free, no sign-up. Everything stays in your browser.', none: 'Pick at least one topic.',
     name: 'Name', date: 'Date', sheet: 'Sheet', answers: 'Answers', correct: 'Correct', math: 'Mathematics',
+    what: 'What to practice?', rec: 'Recommended', all: 'All', clear: 'None', layout: 'Sheet', practice: 'Practice', test: 'Test',
+    testHint: 'With points, a box for the mark, and the mark scale in the answer key.',
+    level: 'Difficulty', easier: 'easier', normal: 'standard', harder: 'harder', count: 'Problems', rows: 'Tables', like: grade => `as in ${grade}`,
+    points: 'Points', pt: 'pt', mark: 'Mark', tally: 'Results', again: 'practice again', scale: 'Mark scale', least: 'Points needed',
+    scaleNote: 'Linear scale: mark = points ÷ maximum × 5 + 1, rounded to the nearest half. 4 is a pass. Schools may use their own scale.',
+    areas: { num: 'Understanding numbers', mental: 'Mental arithmetic', written: 'Written arithmetic', frac: 'Fractions, decimals, percentages', measure: 'Measures, money and time', rev: 'Revision from earlier grades' },
+    focus: ['Numbers to 20: adding and subtracting, number bonds to 10, doubles and halves.', 'Numbers to 100: adding and subtracting, times tables (first 2, 5 and 10), money and the clock.', 'Numbers to 1000: times tables by heart, division with remainder, first column arithmetic.', 'Numbers to 1 million: long multiplication and division, rounding, order of operations.', 'Decimals and fractions: calculating and comparing, converting units, proportions.', 'Fractions with unlike denominators, percentages, multiplying and dividing decimals.'],
     gradeLong: g => `Grade ${g}`, gradeShort: g => `${g}`,
     dbl: n => `Double ${n}`, half: n => `Half of ${n}`,
     places: { '-2': 'hundredth', '-1': 'tenth', 0: 'whole number', 1: 'ten', 2: 'hundred', 3: 'thousand', 4: 'ten thousand', 5: 'hundred thousand' },
@@ -260,27 +342,52 @@ function formatters(S) {
 const face = mouth => `<svg viewBox="0 0 24 24" fill="none" stroke="#3a3f48" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M8.5 9.5v1M15.5 9.5v1M${mouth}"/></svg>`;
 const FACES = `<span class="faces" aria-hidden="true">${face('8 14.5q4 3.5 8 0')}${face('8 15.5h8')}${face('8 16.5q4 -3.5 8 0')}</span>`;
 
+const heading = (S, section) => S.t[section.id] + (section.rows.length ? ` (${section.rows.join(', ')})` : '');
+
 // One page: the worksheet, or the same tasks with the blanks filled in.
-function page(S, sections, number, isKey) {
-  let total = 0;
-  const colon = S.colon || ':';
+// A test shows what each task is worth and asks for points and a mark instead of smileys.
+function page(S, F, sections, number, isKey) {
+  const test = state.m === 't', colon = S.colon || ':';
+  let count = 0, points = 0;
   const body = sections.map(section => {
-    total += section.problems.length;
+    count += section.problems.length;
+    points += section.problems.length * section.points;
     const tasks = section.problems.map(({ q, a }) => {
       let i = 0;
       const text = q.replace(/\{\?\}/g, () => (isKey ? `<span class="ans">${a[i++]}</span>` : '<span class="blank"></span>'));
       return `<div class="p"><span class="q">${text}</span>${section.kind === 'work' && !isKey ? '<span class="work"></span>' : ''}</div>`;
     }).join('');
-    return `<h2>${S.t[section.id]}</h2><div class="grid kind-${section.kind}" style="--cols:${section.cols + (isKey && section.cols > 1 ? 1 : 0)}">${tasks}</div>`;
+    const worth = test ? `<small>${section.problems.length} × ${section.points} ${S.pt}</small>` : '';
+    return `<h2><span>${heading(S, section)}</span>${worth}</h2><div class="grid kind-${section.kind}${section.grade > state.g ? ' n' + section.grade : ''}" style="--cols:${section.cols + (isKey && section.cols > 1 ? 1 : 0)}">${tasks}</div>`;
   }).join('');
+  const footer = test
+    ? `<footer>${S.points}${colon} <i></i> / ${points}<span class="mark">${S.mark}${colon} <i></i></span></footer>`
+    : `<footer>${S.correct}${colon} <i></i> / ${count}${FACES}</footer>`;
   return `<article class="sheet g${state.g}${isKey ? ' key' : ''}">
     <header>
-      <div><h1>${S.math} · ${S.gradeLong(state.g)}${isKey ? ' · ' + S.answers : ''}</h1><small>${S.sheet} ${number}</small></div>
+      <div><h1>${S.math} · ${S.gradeLong(state.g)}${test ? ' · ' + S.test : ''}${isKey ? ' · ' + S.answers : ''}</h1><small>${S.sheet} ${number}</small></div>
       ${isKey ? '' : `<div class="meta"><span>${S.name}${colon} <i></i></span><span>${S.date}${colon} <i></i></span></div>`}
     </header>
     ${body}
-    ${isKey ? '' : `<footer>${S.correct}${colon} <i></i> / ${total}${FACES}</footer>`}
+    ${isKey ? review(S, F, sections, points) : footer}
   </article>`;
+}
+
+// Under the answers, for the parent: a line per topic to note how it went and what needs
+// another round. A test also gets the scale that turns points into a mark.
+function review(S, F, sections, points) {
+  const test = state.m === 't';
+  const lines = sections.map(section => {
+    const like = section.grade === state.g ? '' : ` <small>(${S.like(S.gradeLong(section.grade))})</small>`;
+    return `<tr><td>${heading(S, section)}${like}</td><td><i></i> / ${section.problems.length * (test ? section.points : 1)}</td><td><span class="box"></span>${S.again}</td></tr>`;
+  }).join('');
+  const marks = markScale(points);
+  const scale = test ? `<h2><span>${S.scale}</span></h2>
+    <table class="scale"><tr><th>${S.mark}</th>${marks.map(m => `<td>${F.n(m.mark)}</td>`).join('')}</tr>
+    <tr><th>${S.least}</th>${marks.map(m => `<td>${m.from}</td>`).join('')}</tr></table>
+    <p class="note">${S.scaleNote}</p>` : '';
+  return `<h2><span>${S.tally}</span></h2>
+    <table class="tally"><tr><th>${S.topics}</th><th>${test ? S.points : S.correct}</th><th></th></tr>${lines}</table>${scale}`;
 }
 
 // ---------- state: lives in the URL, so a link is a worksheet ----------
@@ -295,8 +402,9 @@ function readHash() {
   const browser = (navigator.language || '').slice(0, 2);
   state.l = LANGS.includes(q.get('l')) ? q.get('l') : LANGS.includes(browser) ? browser : 'en';
   state.g = number('g', 1, 6, 3);
-  const asked = (q.get('t') || '').split(',').filter(id => topicsFor(state.g).includes(id));
-  state.t = asked.length ? asked : DEFAULTS[state.g].slice();
+  const asked = parsePicks(q.get('t') || '', state.g);
+  state.t = asked.length ? asked : normalize(DEFAULTS[state.g], state.g);
+  state.m = q.get('m') === 't' ? 't' : 'p';
   state.n = number('n', 4, 30, 12);
   state.c = number('c', 1, 10, 1);
   state.k = q.get('k') !== '0';
@@ -305,30 +413,85 @@ function readHash() {
 
 function paintSheets() {
   const S = L[state.l], F = formatters(S), pages = [], keys = [];
+  let count = 0, points = 0;
   for (let i = 0; i < state.c && state.t.length; i++) {
     const sections = sheet(state.g, state.t, state.n, state.s + i, F);
-    pages.push(page(S, sections, state.s + i, false));
-    if (state.k) keys.push(page(S, sections, state.s + i, true));
+    if (i === 0) for (const section of sections) { count += section.problems.length; points += section.problems.length * section.points; }
+    pages.push(page(S, F, sections, state.s + i, false));
+    if (state.k) keys.push(page(S, F, sections, state.s + i, true));
   }
   $('sheets').innerHTML = pages.concat(keys).join('') || `<p class="empty">${S.none}</p>`;
   $('s-none').hidden = state.t.length > 0;
   $('s-print').disabled = state.t.length === 0;
   $('o-n').textContent = state.n;
   $('o-c').textContent = state.c;
+  $('summary').textContent = state.t.length ? `${count} ${S.count}` + (state.m === 't' ? ` · ${points} ${S.points}` : '') : '';
   document.title = `${S.app} – ${S.gradeLong(state.g)} – ${S.sheet} ${state.s}`;   // also the PDF's file name
-  history.replaceState(null, '', '#' + new URLSearchParams({ l: state.l, g: state.g, t: state.t.join(','), n: state.n, c: state.c, k: state.k ? 1 : 0, s: state.s }));
+  history.replaceState(null, '', '#' + new URLSearchParams({ l: state.l, g: state.g, t: formatPicks(state.t), m: state.m, n: state.n, c: state.c, k: state.k ? 1 : 0, s: state.s }));
+}
+
+// A sample task on one line, so a parent sees what a topic and its level mean before printing.
+function sample(S, pick) {
+  const F = { ...formatters(S), gap: ', ', br: '; ', col: (a, b, op) => `${a} ${op} ${b} = {?}` };
+  return sheet(state.g, [{ ...pick, n: 2 }], 2, 7, F)[0].problems[0].q.replace(/\{\?\}/g, '<i class="hole"></i>');
+}
+
+function topicRow(S, o, picked) {
+  const pick = picked || normalize([o.id], state.g)[0];
+  const level = (value, label, exists) => `<button type="button" data-level="${value}" aria-pressed="${pick.level === value}"${exists ? '' : ' disabled'}>${label}</button>`;
+  const tables = [2, 3, 4, 5, 6, 7, 8, 9, 10].map(r => `<label><input type="checkbox" data-row value="${r}"${pick.rows.includes(r) ? ' checked' : ''}><span>${r}</span></label>`).join('');
+  return `<div class="topic" data-id="${o.id}">
+    <label><input type="checkbox" data-topic${picked ? ' checked' : ''}><span class="tn">${S.t[o.id]}${o.revision ? ` <small>${S.like(S.gradeLong(o.base))}</small>` : ''}</span><span class="ex">${sample(S, pick)}</span></label>
+    <div class="opts">
+      ${o.easier || o.harder ? `<span class="seg" role="group" aria-label="${S.level}">${level(-1, S.easier, o.easier)}${level(0, S.normal, true)}${level(1, S.harder, o.harder)}</span>` : ''}
+      <label class="cnt">${S.count} <input type="number" data-count min="2" max="40" inputmode="numeric" placeholder="${state.n}" value="${pick.n || ''}"></label>
+      ${TOPICS[o.id].rows ? `<span class="rows" role="group" aria-label="${S.rows}"><span>${S.rows}</span>${tables}</span>` : ''}
+    </div>
+  </div>`;
 }
 
 function paint() {
   const S = L[state.l];
   document.documentElement.lang = state.l;
-  for (const key of ['app', 'tagline', 'grade', 'topics', 'amount', 'perTopic', 'sheets', 'key', 'fresh', 'print', 'hint', 'privacy', 'none']) $('s-' + key).textContent = S[key];
+  for (const key of ['app', 'tagline', 'grade', 'what', 'rec', 'all', 'clear', 'layout', 'practice', 'test', 'testHint', 'perTopic', 'sheets', 'key', 'fresh', 'print', 'hint', 'privacy', 'none']) $('s-' + key).textContent = S[key];
   $('langs').innerHTML = LANGS.map(l => `<button type="button" data-l="${l}" aria-pressed="${l === state.l}">${l.toUpperCase()}</button>`).join('');
   $('grades').innerHTML = [1, 2, 3, 4, 5, 6].map(g => `<button type="button" data-g="${g}" aria-pressed="${g === state.g}" aria-label="${S.gradeLong(g)}">${S.gradeShort(g)}</button>`).join('');
-  $('topics').innerHTML = topicsFor(state.g).map(id => `<label><input type="checkbox" value="${id}"${state.t.includes(id) ? ' checked' : ''}><span>${S.t[id]}</span></label>`).join('');
+  $('focus').textContent = S.focus[state.g - 1];
+
+  // This year's topics by area, then revision, folded away until someone wants it.
+  const chosen = new Map(state.t.map(pick => [pick.id, pick])), folded = $('topics').querySelector('details');
+  let html = '', revision = '', area = '';
+  for (const o of offer(state.g)) {
+    if (o.revision) { revision += topicRow(S, o, chosen.get(o.id)); continue; }
+    if (o.area !== area) html += `<h3 class="area">${S.areas[area = o.area]}</h3>`;
+    html += topicRow(S, o, chosen.get(o.id));
+  }
+  const open = (folded && folded.open) || offer(state.g).some(o => o.revision && chosen.has(o.id));
+  $('topics').innerHTML = html + (revision ? `<details class="rev"${open ? ' open' : ''}><summary>${S.areas.rev}</summary>${revision}</details>` : '');
+
+  for (const button of $('mode').children) button.setAttribute('aria-pressed', button.dataset.m === state.m);
+  $('s-testHint').hidden = state.m !== 't';
   $('n').value = state.n;
   $('c').value = state.c;
   $('k').checked = state.k;
+  paintSheets();
+}
+
+// The form is the source of truth while someone is using it: read it, redraw the sheets.
+// The topic list itself is not rebuilt here, so focus stays where the parent is typing.
+function sync() {
+  const S = L[state.l];
+  state.n = +$('n').value;
+  state.c = +$('c').value;
+  state.k = $('k').checked;
+  state.t = [];
+  for (const row of $('topics').querySelectorAll('.topic')) {
+    const pressed = row.querySelector('[data-level][aria-pressed="true"]'), count = row.querySelector('[data-count]');
+    const [pick] = normalize([{ id: row.dataset.id, level: pressed ? +pressed.dataset.level : 0, n: +count.value, rows: [...row.querySelectorAll('[data-row]:checked')].map(input => +input.value) }], state.g);
+    row.querySelector('.ex').innerHTML = sample(S, pick);
+    count.placeholder = state.n;
+    if (row.querySelector('[data-topic]').checked) state.t.push(pick);
+  }
   paintSheets();
 }
 
@@ -338,18 +501,19 @@ function fit() { $('sheets').style.zoom = Math.min(1, $('preview').clientWidth /
 document.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button) return;
+  const all = offer(state.g).filter(o => !o.revision).map(o => state.t.find(pick => pick.id === o.id) || o.id);
   if (button.dataset.l) { state.l = button.dataset.l; paint(); $('langs').querySelector('[aria-pressed="true"]').focus(); }
-  if (button.dataset.g) { state.g = +button.dataset.g; state.t = DEFAULTS[state.g].slice(); paint(); $('grades').querySelector('[aria-pressed="true"]').focus(); }
+  if (button.dataset.g) { state.g = +button.dataset.g; state.t = normalize(DEFAULTS[state.g], state.g); paint(); $('grades').querySelector('[aria-pressed="true"]').focus(); }
+  if (button.dataset.m) { state.m = button.dataset.m; paint(); }
+  if (button.dataset.level) { for (const b of button.parentNode.children) b.setAttribute('aria-pressed', b === button); sync(); }
+  if (button.id === 's-rec') { state.t = normalize(DEFAULTS[state.g], state.g); paint(); }
+  if (button.id === 's-all') { state.t = normalize(all, state.g); paint(); }
+  if (button.id === 's-clear') { state.t = []; paint(); }
   if (button.id === 's-fresh') { state.s = newSeed(); paintSheets(); }
   if (button.id === 's-print') window.print();
 });
-$('panel').addEventListener('input', () => {
-  state.t = [...$('topics').querySelectorAll('input:checked')].map(input => input.value);
-  state.n = +$('n').value;
-  state.c = +$('c').value;
-  state.k = $('k').checked;
-  paintSheets();
-});
+$('panel').addEventListener('input', sync);
+$('panel').addEventListener('submit', event => event.preventDefault());   // Enter in a number field must not reload the page
 addEventListener('hashchange', () => { readHash(); paint(); });
 addEventListener('resize', fit);
 

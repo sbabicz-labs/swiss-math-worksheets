@@ -1,7 +1,8 @@
 /* Problem generators for Swiss primary-school math worksheets, grades 1 to 6.
    Pure functions, no DOM. Browser: window.MathGen. Node: require('./generators.js').
 
-   Every generator is called as make(g, R, F): grade, seeded random helpers, formatters.
+   Every generator is called as make(g, R, F, o): grade, seeded random helpers, formatters,
+   and what the parent narrowed down (o.rows: the times tables to use).
    It returns { q, a }: q is the task with one {?} per blank, a the answers in order.
    F decides how things look (HTML in the page, plain expressions in test.js). */
 (function (root, factory) {
@@ -40,7 +41,10 @@
   }
 
   // Times-table factors. Grade 2 leans on the rows it starts with: 2, 5 and 10.
-  const factors = (g, R) => [g === 2 ? R.pick([2, 5, 10, 2, 5, 10, 3, 4]) : R.int(2, 10), R.int(g === 2 ? 1 : 2, 10)];
+  // A parent who ticks rows gets exactly those rows, each from 1 to 10.
+  const factors = (g, R, o) => (o && o.rows
+    ? [R.pick(o.rows), R.int(1, 10)]
+    : [g === 2 ? R.pick([2, 5, 10, 2, 5, 10, 3, 4]) : R.int(2, 10), R.int(g === 2 ? 1 : 2, 10)]);
 
   const DEN = [2, 3, 4, 5, 6, 8, 10];   // the denominators Lehrplan 21 works with in cycle 2
   const proper = (d, R) => R.int(1, d - 1);
@@ -120,13 +124,13 @@
       return R.chance(0.5) ? eq(F.dbl(F.n(n)), F.n(2 * n)) : eq(F.half(F.n(2 * n)), F.n(n));
     } },
 
-    times: { g: [2, 3, 4], cols: 3, make(g, R, F) {
-      const [a, b] = factors(g, R);
+    times: { g: [2, 3, 4], cols: 3, rows: true, make(g, R, F, o) {
+      const [a, b] = factors(g, R, o);
       return eq(R.chance(0.5) ? `${a} ${F.mul} ${b}` : `${b} ${F.mul} ${a}`, a * b);
     } },
 
-    divide: { g: [2, 3, 4], cols: 3, make(g, R, F) {
-      const [a, b] = factors(g, R);
+    divide: { g: [2, 3, 4], cols: 3, rows: true, make(g, R, F, o) {
+      const [a, b] = factors(g, R, o);
       return eq(`${a * b} ${F.div} ${a}`, b);
     } },
 
@@ -335,28 +339,105 @@
 
   const topicsFor = g => Object.keys(TOPICS).filter(id => TOPICS[id].g.includes(g));
 
+  // How the topics are grouped for the parent, and the order they take on the sheet.
+  const AREAS = {
+    num: ['compare', 'seq', 'round'],
+    mental: ['add', 'sub', 'bonds', 'missing', 'double', 'times', 'divide', 'divrem', 'tens', 'order'],
+    written: ['coladd', 'colsub', 'colmul', 'coldiv'],
+    frac: ['decadd', 'dec10', 'decmul', 'fracsimp', 'fraccmp', 'fracadd', 'fracof', 'fracdec', 'percent'],
+    measure: ['units', 'money', 'clock', 'prop'],
+  };
+
+  // What a parent can pick in grade g: this year's topics first, then revision, which is
+  // every topic that an earlier year finished. base is the grade whose numbers a topic uses.
+  // ponytail: "easier" and "harder" are the same topic with the numbers of the grade below
+  // or above, so they exist only where the topic is taught in that grade too.
+  function offer(g) {
+    const list = [];
+    for (const area of Object.keys(AREAS)) {
+      for (const id of AREAS[area]) {
+        const grades = TOPICS[id].g, base = Math.min(g, grades[grades.length - 1]);
+        if (grades[0] <= g) list.push({ id, area, base, revision: base < g, easier: grades.includes(base - 1), harder: grades.includes(base + 1) });
+      }
+    }
+    return list.filter(o => !o.revision).concat(list.filter(o => o.revision));
+  }
+
+  // A selection comes from a link or from the form. Keep only topics the grade offers,
+  // levels that exist, counts from 2 to 40 (0: the sheet's default) and rows from 2 to 10.
+  function normalize(picks, g) {
+    const offered = new Map(offer(g).map(o => [o.id, o])), out = new Map();
+    for (const p of picks) {
+      const pick = typeof p === 'string' ? { id: p } : p || {}, o = offered.get(pick.id);
+      if (!o || out.has(o.id)) continue;
+      const n = Math.floor(Number(pick.n)), level = Math.sign(Number(pick.level)) || 0;
+      const rows = TOPICS[o.id].rows && Array.isArray(pick.rows) ? pick.rows.map(Number).filter(r => Number.isInteger(r) && r >= 2 && r <= 10) : [];
+      out.set(o.id, {
+        id: o.id,
+        n: n >= 2 ? Math.min(n, 40) : 0,
+        level: (level < 0 && o.easier) || (level > 0 && o.harder) ? level : 0,
+        rows: [...new Set(rows)].sort((a, b) => a - b),
+      });
+    }
+    return [...out.values()];
+  }
+
+  // The link form of a selection: add,times.n20.h.r6-7-8
+  const formatPicks = picks => picks.map(p => p.id + (p.n ? '.n' + p.n : '') + (p.level < 0 ? '.e' : p.level > 0 ? '.h' : '') +
+    (p.rows.length ? '.r' + p.rows.join('-') : '')).join(',');
+
+  function parsePicks(text, g) {
+    return normalize(String(text).slice(0, 2000).split(',').map(entry => {
+      const [id, ...flags] = entry.split('.'), pick = { id };
+      for (const flag of flags) {
+        if (flag === 'e') pick.level = -1;
+        else if (flag === 'h') pick.level = 1;
+        else if (/^n\d{1,3}$/.test(flag)) pick.n = Number(flag.slice(1));
+        else if (/^r[\d-]{1,40}$/.test(flag)) pick.rows = flag.slice(1).split('-');
+      }
+      return pick;
+    }), g);
+  }
+
+  // Swiss marks: 6 is the best, 4 passes. The linear scale 1 + 5 * points / max, rounded to
+  // half marks. Whole-number arithmetic, so that mark() and markScale() agree at the edges.
+  const mark = (points, max) => Math.floor((5 * max + 20 * points) / (2 * max)) / 2;
+  // The fewest points each mark needs, from 6 down to 1.
+  function markScale(max) {
+    const scale = [];
+    for (let k = 12; k >= 2; k--) scale.push({ mark: k / 2, from: Math.max(0, Math.ceil((2 * k - 5) * max / 20)) });
+    return scale;
+  }
+
   function hash(text) {
     let h = 0;
     for (let i = 0; i < text.length; i++) h = (Math.imul(h, 31) + text.charCodeAt(i)) | 0;
     return h;
   }
 
-  // One sheet: a section per topic. Each topic draws from its own random stream,
-  // so ticking another topic does not reshuffle the ones already on the sheet.
-  function sheet(g, ids, count, seed, F) {
-    return topicsFor(g).filter(id => ids.includes(id)).map(id => {
-      const topic = TOPICS[id], R = random(seed ^ hash(id)), seen = new Set(), problems = [];
+  // One sheet: a section per picked topic, count problems each unless the pick says otherwise.
+  // Each topic draws from its own random stream, so ticking another topic does not reshuffle
+  // the ones already on the sheet. Long multiplication and division are worth two points.
+  function sheet(g, picks, count, seed, F) {
+    const chosen = new Map(normalize(picks, g).map(pick => [pick.id, pick]));
+    return offer(g).filter(o => chosen.has(o.id)).map(o => {
+      const pick = chosen.get(o.id), topic = TOPICS[o.id], grade = o.base + pick.level, want = pick.n || count;
+      const options = { rows: pick.rows.length ? pick.rows : null };
+      const R = random(seed ^ hash(o.id)), seen = new Set(), problems = [];
       // ponytail: retries keep a section free of repeats until a small topic runs dry
-      // (number bonds to 10 has 22 tasks); after that it repeats instead of looping forever.
-      for (let tries = 0; problems.length < count; tries++) {
-        const p = topic.make(g, R, F);
-        if (seen.has(p.q) && tries < count * 20) continue;
+      // (one times table has 20 tasks); after that it repeats instead of looping forever.
+      for (let tries = 0; problems.length < want; tries++) {
+        const p = topic.make(grade, R, F, options);
+        if (seen.has(p.q) && tries < want * 20) continue;
         seen.add(p.q);
         problems.push(p);
       }
-      return { id, kind: topic.kind || '', cols: typeof topic.cols === 'function' ? topic.cols(g) : topic.cols, problems };
+      return {
+        id: o.id, kind: topic.kind || '', cols: typeof topic.cols === 'function' ? topic.cols(grade) : topic.cols,
+        grade, rows: pick.rows, points: topic.kind === 'work' ? 2 : 1, problems,
+      };
     });
   }
 
-  return { TOPICS, DEFAULTS, topicsFor, sheet };
+  return { TOPICS, DEFAULTS, AREAS, topicsFor, offer, normalize, formatPicks, parsePicks, mark, markScale, sheet };
 });
