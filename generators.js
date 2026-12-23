@@ -1,0 +1,362 @@
+/* Problem generators for Swiss primary-school math worksheets, grades 1 to 6.
+   Pure functions, no DOM. Browser: window.MathGen. Node: require('./generators.js').
+
+   Every generator is called as make(g, R, F): grade, seeded random helpers, formatters.
+   It returns { q, a }: q is the task with one {?} per blank, a the answers in order.
+   F decides how things look (HTML in the page, plain expressions in test.js). */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.MathGen = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  // mulberry32: a small seeded generator, so a sheet number always gives the same sheet.
+  function random(seed) {
+    let a = seed >>> 0;
+    const next = () => {
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const int = (lo, hi) => lo + Math.floor(next() * (hi - lo + 1));
+    return { int, pick: list => list[int(0, list.length - 1)], chance: p => next() < p };
+  }
+
+  const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+  const P = (q, ...a) => ({ q, a: a.map(String) });
+  const eq = (lhs, answer) => P(lhs + ' = {?}', answer);
+
+  // Two addends whose sum stays inside the number range of the grade:
+  // 20, 100, 1000, then round thousands up to a million.
+  function addPair(g, R) {
+    if (g === 1) { const a = R.int(1, 19); return [a, R.int(1, 20 - a)]; }
+    if (g === 2) { const a = R.int(11, 89); return [a, R.int(2, 100 - a)]; }
+    if (g === 3) {
+      const a = R.int(101, 899);
+      return [a, R.chance(0.5) ? R.int(1, Math.floor((1000 - a) / 10)) * 10 : R.int(11, 99)];
+    }
+    return [R.int(11, 899) * 1000, R.int(1, 99) * 1000];
+  }
+
+  // Times-table factors. Grade 2 leans on the rows it starts with: 2, 5 and 10.
+  const factors = (g, R) => [g === 2 ? R.pick([2, 5, 10, 2, 5, 10, 3, 4]) : R.int(2, 10), R.int(g === 2 ? 1 : 2, 10)];
+
+  const DEN = [2, 3, 4, 5, 6, 8, 10];   // the denominators Lehrplan 21 works with in cycle 2
+  const proper = (d, R) => R.int(1, d - 1);
+
+  // A fraction answer in lowest terms, with the mixed number when it is above one.
+  function fracAnswer(n, d, F) {
+    const k = gcd(n, d);
+    n /= k; d /= k;
+    if (d === 1) return F.n(n);
+    return n > d ? F.frac(n, d) + ' = ' + F.mixed(Math.floor(n / d), n % d, d) : F.frac(n, d);
+  }
+
+  const colRange = g => [[100, 899], [1000, 99999], [100000, 899999]][g - 3];
+
+  const UNITS = [   // big unit, small unit, factor, first grade
+    ['m', 'cm', 100, 2], ['fr', 'rp', 100, 2], ['h', 'min', 60, 2],
+    ['km', 'm', 1000, 3], ['kg', 'g', 1000, 3], ['cm', 'mm', 10, 3], ['l', 'dl', 10, 3], ['min', 's', 60, 3],
+    ['t', 'kg', 1000, 4], ['l', 'ml', 1000, 4],
+  ];
+
+  // id -> { g: grades, cols: columns on the sheet, kind: layout hint, make }
+  // The order here is the order on the sheet and in the topic list.
+  const TOPICS = {
+    add: { g: [1, 2, 3, 4], cols: g => (g < 4 ? 3 : 2), make(g, R, F) {
+      const [a, b] = addPair(g, R);
+      return eq(`${F.n(a)} + ${F.n(b)}`, F.n(a + b));
+    } },
+
+    sub: { g: [1, 2, 3, 4], cols: g => (g < 4 ? 3 : 2), make(g, R, F) {
+      const [a, b] = addPair(g, R);
+      return eq(`${F.n(a + b)} ${F.minus} ${F.n(b)}`, F.n(a));
+    } },
+
+    bonds: { g: [1, 2], cols: 3, make(g, R, F) {
+      const whole = g === 1 ? 10 : 100, a = g === 1 ? R.int(0, 10) : R.int(1, 99);
+      return R.chance(0.5) ? P(`${a} + {?} = ${whole}`, whole - a) : P(`{?} + ${a} = ${whole}`, whole - a);
+    } },
+
+    missing: { g: [1, 2, 3, 4], cols: g => (g < 4 ? 3 : 2), make(g, R, F) {
+      const [a, b] = addPair(g, R), A = F.n(a), B = F.n(b), C = F.n(a + b);
+      return R.pick([
+        () => P(`${A} + {?} = ${C}`, B),
+        () => P(`{?} + ${B} = ${C}`, A),
+        () => P(`${C} ${F.minus} {?} = ${A}`, B),
+        () => P(`{?} ${F.minus} ${B} = ${A}`, C),
+      ])();
+    } },
+
+    compare: { g: [1, 2, 3, 4, 5], cols: g => (g < 4 ? 3 : 2), kind: 'cmp', make(g, R, F) {
+      let a, b, scale = 1;
+      if (g === 5) {   // decimals that look alike: 0.5 and 0.45
+        scale = 100;
+        a = R.int(1, 99) * 10;
+        b = R.pick([a + R.int(1, 9), a - R.int(1, 9), R.int(1, 99) * 10]);
+      } else {
+        const max = [20, 100, 1000, 1e6][g - 1];
+        a = R.int(1, max);
+        const flipped = Number(String(a).split('').reverse().join(''));
+        b = R.pick([a, flipped === a ? R.int(0, max) : flipped, a + R.int(1, 9), R.int(0, max), R.int(0, max)]);
+        if (b > max) b = R.int(0, max);
+      }
+      return P(`${F.n(a / scale)} {?} ${F.n(b / scale)}`, a < b ? '<' : a > b ? '>' : '=');
+    } },
+
+    seq: { g: [1, 2, 3, 4], cols: 1, make(g, R, F) {
+      const step = R.pick([[1, 2], [2, 3, 4, 5, 10], [10, 20, 25, 50, 100], [250, 500, 1000, 2500, 10000]][g - 1]);
+      const room = [20, 100, 1000, 1e6][g - 1] - 6 * step;
+      const start = g < 3 ? R.int(0, room) : R.int(0, Math.floor(room / step)) * step;
+      const terms = [0, 1, 2, 3, 4, 5, 6].map(i => start + i * step);
+      if (R.chance(0.3)) terms.reverse();
+      const shown = terms.slice(0, 4).map(x => F.n(x)), hidden = terms.slice(4).map(x => F.n(x));
+      return P(shown.concat('{?}', '{?}', '{?}').join(F.gap), ...hidden);
+    } },
+
+    double: { g: [1, 2, 3], cols: 2, make(g, R, F) {
+      const n = g === 1 ? R.int(1, 10) : g === 2 ? R.int(6, 50) : R.int(6, 50) * 10;
+      return R.chance(0.5) ? eq(F.dbl(F.n(n)), F.n(2 * n)) : eq(F.half(F.n(2 * n)), F.n(n));
+    } },
+
+    times: { g: [2, 3, 4], cols: 3, make(g, R, F) {
+      const [a, b] = factors(g, R);
+      return eq(R.chance(0.5) ? `${a} ${F.mul} ${b}` : `${b} ${F.mul} ${a}`, a * b);
+    } },
+
+    divide: { g: [2, 3, 4], cols: 3, make(g, R, F) {
+      const [a, b] = factors(g, R);
+      return eq(`${a * b} ${F.div} ${a}`, b);
+    } },
+
+    divrem: { g: [3, 4, 5], cols: 2, make(g, R, F) {
+      const d = R.int(2, g < 5 ? 10 : 12), q = R.int(1, [10, 30, 99][g - 3]), r = R.int(1, d - 1);
+      return P(`${F.n(d * q + r)} ${F.div} ${d} = {?} R {?}`, q, r);
+    } },
+
+    tens: { g: [3, 4, 5], cols: g => (g < 5 ? 3 : 2), make(g, R, F) {
+      const [ea, eb] = [[[0], [1]], [[0, 1, 2], [1, 2]], [[1, 2, 3], [1, 2, 3]]][g - 3];
+      const x = R.int(2, 9) * 10 ** R.pick(ea), y = R.int(2, 9) * 10 ** R.pick(eb);
+      if (R.chance(0.5)) return eq(`${F.n(x)} ${F.mul} ${F.n(y)}`, F.n(x * y));
+      const [by, result] = R.chance(0.5) ? [x, y] : [y, x];
+      return eq(`${F.n(x * y)} ${F.div} ${F.n(by)}`, F.n(result));
+    } },
+
+    coladd: { g: [3, 4, 5], cols: g => (g < 5 ? 4 : 3), kind: 'col', make(g, R, F) {
+      const [lo, hi] = colRange(g), a = R.int(lo, hi), b = g === 3 ? R.int(100, 999 - a) : R.int(lo, hi);
+      return P(F.col(F.n(a), F.n(b), '+'), F.n(a + b));
+    } },
+
+    colsub: { g: [3, 4, 5], cols: g => (g < 5 ? 4 : 3), kind: 'col', make(g, R, F) {
+      const [lo, hi] = colRange(g);
+      let a = R.int(lo, hi), b = R.int(lo, hi);
+      if (a < b) [a, b] = [b, a];
+      if (a === b) a += 1;
+      return P(F.col(F.n(a), F.n(b), F.minus), F.n(a - b));
+    } },
+
+    colmul: { g: [4, 5, 6], cols: 2, kind: 'work', make(g, R, F) {
+      const a = g === 4 ? R.int(112, 9999) : g === 5 ? R.int(112, 999) : R.int(1012, 9999);
+      const b = g === 4 ? R.int(2, 9) : R.int(12, 99);
+      return eq(`${F.n(a)} ${F.mul} ${F.n(b)}`, F.n(a * b));
+    } },
+
+    coldiv: { g: [4, 5, 6], cols: 2, kind: 'work', make(g, R, F) {
+      const d = g === 4 ? R.int(2, 9) : g === 5 ? R.pick([3, 4, 6, 7, 8, 9, 11, 12, 15, 20, 25]) : R.int(12, 49);
+      const q = g === 4 ? R.int(12, 199) : g === 5 ? R.int(112, 999) : R.int(23, 499);
+      return eq(`${F.n(d * q)} ${F.div} ${F.n(d)}`, F.n(q));
+    } },
+
+    order: { g: [4, 5, 6], cols: 2, make(g, R, F) {
+      const s = () => R.int(2, g < 6 ? 9 : 12), m = () => R.int(2, g < 6 ? 20 : 50);
+      const X = F.mul, D = F.div, M = F.minus;
+      const forms = [   // grade 4 uses the first four, grade 5 adds brackets, grade 6 the rest
+        () => { const a = m(), b = s(), c = s(); return [`${a} + ${b} ${X} ${c}`, a + b * c]; },
+        () => { const a = s(), b = s(), c = R.int(1, a * b); return [`${a} ${X} ${b} ${M} ${c}`, a * b - c]; },
+        () => { const a = m(), c = s(), k = s(); return [`${a} + ${c * k} ${D} ${c}`, a + k]; },
+        () => { const c = s(), k = s(), a = k + m(); return [`${a} ${M} ${c * k} ${D} ${c}`, a - k]; },
+        () => { const a = m(), b = m(), c = s(); return [`(${a} + ${b}) ${X} ${c}`, (a + b) * c]; },
+        () => { const a = s(), c = R.int(1, 9), b = c + s(); return [`${a} ${X} (${b} ${M} ${c})`, a * (b - c)]; },
+        () => { const c = s(), k = s(), a = R.int(1, c * k - 1); return [`(${a} + ${c * k - a}) ${D} ${c}`, k]; },
+        () => { const b = m(), c = m(), a = b + c + R.int(0, 30); return [`${a} ${M} (${b} + ${c})`, a - b - c]; },
+        () => { const a = m(), b = m(), d = R.int(1, 9), c = d + s(); return [`(${a} + ${b}) ${X} (${c} ${M} ${d})`, (a + b) * (c - d)]; },
+        () => { const a = s(), b = s(), c = s(), d = s(); return [`${a} ${X} ${b} + ${c} ${X} ${d}`, a * b + c * d]; },
+      ];
+      const [lhs, answer] = R.pick(forms.slice(0, [4, 8, 10][g - 4]))();
+      return eq(lhs, F.n(answer));
+    } },
+
+    round: { g: [3, 4, 5, 6], cols: 2, make(g, R, F) {
+      let N, D = 0, k;   // the number is N / 10^D, rounded to the place 10^k
+      if (g === 3) { N = R.int(11, 999); k = 1; }
+      else if (g === 4 || (g === 5 && R.chance(0.5))) { N = R.int(1000, 999999); k = g - 1; }
+      else if (g === 5) { D = 2; N = R.int(101, 9999); k = R.int(-1, 0); }
+      else { D = 3; N = R.int(1001, 99999); k = R.int(-2, 0); }
+      if (D === 0) k = R.int(1, Math.min(k + 1, String(N).length - 1));
+      const unit = 10 ** (D + k), scale = 10 ** D, half = N + unit / 2;
+      return P(`${F.round(F.n(N / scale), k)} {?}`, F.n((half - half % unit) / scale, Math.max(0, -k)));
+    } },
+
+    decadd: { g: [5, 6], cols: 3, kind: 'col', make(g, R, F) {
+      const D = g === 5 ? R.int(1, 2) : R.int(2, 3), scale = 10 ** D, max = (g === 5 ? 100 : 1000) * scale - 1;
+      const plus = R.chance(0.5);
+      let a = R.int(scale, max), b = R.int(scale, max);
+      if (!plus && a < b) [a, b] = [b, a];
+      if (!plus && a === b) a += 1;
+      return P(F.col(F.n(a / scale, D), F.n(b / scale, D), plus ? '+' : F.minus), F.n((plus ? a + b : a - b) / scale, D));
+    } },
+
+    dec10: { g: [5, 6], cols: 2, make(g, R, F) {
+      const scale = 10 ** R.int(1, g === 5 ? 2 : 3), k = R.int(1, 9999), m = R.pick([10, 100, 1000]);
+      return R.chance(0.5)
+        ? eq(`${F.n(k / scale)} ${F.mul} ${F.n(m)}`, F.n(k * m / scale))
+        : eq(`${F.n(k / scale)} ${F.div} ${F.n(m)}`, F.n(k / (scale * m)));
+    } },
+
+    decmul: { g: [6], cols: 2, make(g, R, F) {
+      return R.pick([
+        () => { const k = R.int(11, 999), n = R.int(2, 9); return eq(`${F.n(k / 10)} ${F.mul} ${n}`, F.n(k * n / 10)); },
+        () => { const a = R.int(2, 99), b = R.int(2, 9); return eq(`${F.n(a / 10)} ${F.mul} ${F.n(b / 10)}`, F.n(a * b / 100)); },
+        () => { const scale = R.pick([10, 100]), q = R.int(11, 999), d = R.int(2, 9); return eq(`${F.n(q * d / scale)} ${F.div} ${d}`, F.n(q / scale)); },
+      ])();
+    } },
+
+    fracsimp: { g: [5, 6], cols: 3, make(g, R, F) {
+      const d = R.pick(g === 5 ? DEN : DEN.concat(12)), f = R.int(2, g === 5 ? 5 : 9);
+      let n = proper(d, R);
+      while (gcd(n, d) > 1) n = proper(d, R);
+      return eq(F.frac(n * f, d * f), F.frac(n, d));
+    } },
+
+    fraccmp: { g: [5, 6], cols: 3, kind: 'cmp', make(g, R, F) {
+      let a, b, c, d;
+      if (g === 5 && R.chance(0.5)) { b = d = R.pick(DEN.slice(1)); a = proper(b, R); c = proper(d, R); }   // same denominator
+      else if (g === 5) { a = c = 1; b = R.pick(DEN); d = R.pick(DEN); }                                    // unit fractions
+      else { b = R.pick(DEN); d = R.pick(DEN); a = proper(b, R); c = proper(d, R); }
+      return P(`${F.frac(a, b)} {?} ${F.frac(c, d)}`, a * d < c * b ? '<' : a * d > c * b ? '>' : '=');
+    } },
+
+    fracadd: { g: [5, 6], cols: 2, make(g, R, F) {
+      let b = R.pick(DEN.slice(1)), d = g === 5 ? b : R.pick(DEN.concat(12)), plus = R.chance(0.5);
+      let a = proper(b, R), c = proper(d, R);
+      if (g === 5 && plus) { a = R.int(1, b - 1); c = R.int(1, b - a); }   // grade 5 sums stay within one whole
+      if (!plus && a * d < c * b) [a, b, c, d] = [c, d, a, b];
+      if (!plus && a * d === c * b) {   // the difference would be zero
+        if (g === 6) plus = true;
+        else if (c > 1) c -= 1;
+        else a += 1;
+      }
+      return eq(`${F.frac(a, b)} ${plus ? '+' : F.minus} ${F.frac(c, d)}`,
+        fracAnswer(plus ? a * d + c * b : a * d - c * b, b * d, F));
+    } },
+
+    fracof: { g: [5, 6], cols: 2, make(g, R, F) {
+      const d = R.pick([2, 3, 4, 5, 8, 10]), n = g === 5 && R.chance(0.6) ? 1 : proper(d, R);
+      const whole = d * R.int(2, g === 5 ? 12 : 40);
+      return eq(`${F.frac(n, d)} ${F.of} ${F.n(whole)}`, F.n(n * whole / d));
+    } },
+
+    fracdec: { g: [6], cols: 3, make(g, R, F) {
+      const d = R.pick([2, 4, 5, 10, 20, 25, 50, 100]), n = proper(d, R), hundredths = n * 100 / d;
+      const decimal = F.n(hundredths / 100);
+      return R.pick([
+        () => eq(F.frac(n, d), decimal),
+        () => P(`${F.frac(n, d)} = ${F.pct('{?}')}`, hundredths),
+        () => P(`${decimal} = ${F.pct('{?}')}`, hundredths),
+        () => eq(F.pct(hundredths), decimal),
+      ])();
+    } },
+
+    percent: { g: [6], cols: 2, make(g, R, F) {
+      const p = R.pick([1, 5, 10, 15, 20, 25, 30, 40, 50, 60, 75]), base = 100 / gcd(p, 100) * R.int(2, 40);
+      return eq(`${F.pct(p)} ${F.of} ${F.n(base)}`, F.n(p * base / 100));
+    } },
+
+    prop: { g: [5, 6], cols: 2, make(g, R, F) {
+      const pair = R.pick([['kg', 'fr'], ['m', 'fr'], ['l', 'fr'], ['h', 'km'], ['min', 'l']]), [a, b] = pair.map(u => F.u(u));
+      const rate = g === 5 ? R.int(2, 12) : R.int(3, 40) / 2, x1 = R.int(2, 9);
+      let x2 = R.int(2, 15);
+      if (x2 === x1) x2 += 1;
+      const amount = v => (pair[1] === 'fr' && v % 1 ? F.n(v, 2) : F.n(v));   // money keeps its Rappen: 22.50
+      return P(`${x1} ${a} → ${amount(rate * x1)} ${b}${F.br}${x2} ${a} → {?} ${b}`, amount(rate * x2));
+    } },
+
+    units: { g: [2, 3, 4, 5, 6], cols: 2, make(g, R, F) {
+      const [big, small, f] = R.pick(UNITS.filter(u => u[3] <= g));
+      const B = F.u(big), S = F.u(small);
+      if (g >= 5 && f !== 60) {   // decimals: 3.5 km = 3500 m
+        const scale = 10 ** R.int(1, f === 10 ? 1 : 2), k = R.int(1, 999);
+        const x = F.n(k / scale), y = F.n(k * f / scale);
+        return R.chance(0.5) ? P(`${x} ${B} = {?} ${S}`, y) : P(`${y} ${S} = {?} ${B}`, x);
+      }
+      const n = R.int(1, 12);
+      if (g >= 3 && R.chance(0.35)) {   // mixed: 3 km 250 m = 3250 m
+        const r = f === 10 ? R.int(1, 9) : f === 60 ? R.int(1, 11) * 5 : R.int(1, 19) * f / 20;
+        return P(`${n} ${B} ${F.n(r)} ${S} = {?} ${S}`, F.n(n * f + r));
+      }
+      return R.chance(0.5) ? P(`${n} ${B} = {?} ${S}`, F.n(n * f)) : P(`${F.n(n * f)} ${S} = {?} ${B}`, n);
+    } },
+
+    // Amounts are whole multiples of 5 Rappen, the smallest Swiss coin.
+    money: { g: [2, 3, 4], cols: g => (g < 4 ? 1 : 2), make(g, R, F) {
+      const fr = F.u('fr'), rp = F.u('rp');
+      const amount = x => `${Math.floor(x / 100)} ${fr}` + (x % 100 ? ` ${x % 100} ${rp}` : '');
+      let a, b, sign = 1;
+      if (g === 2) {   // no carrying from Rappen to Franken yet
+        const tens = R.int(0, 9);
+        a = R.int(1, 9) * 100 + tens * 10;
+        b = R.int(1, 9) * 100 + R.int(0, 9 - tens) * 10;
+      } else if (R.chance(0.5)) {
+        a = R.int(21, 400) * 5; b = R.int(21, 400) * 5;
+      } else {   // change from a note
+        a = R.pick([5, 10, 20, 50]) * 100; b = R.int(1, a / 5 - 1) * 5; sign = -1;
+      }
+      const c = a + sign * b, op = sign > 0 ? '+' : F.minus;
+      if (g === 4) return P(`${F.n(a / 100, 2)} ${fr} ${op} ${F.n(b / 100, 2)} ${fr} = {?} ${fr}`, F.n(c / 100, 2));
+      return P(`${amount(a)} ${op} ${amount(b)} = {?} ${fr} {?} ${rp}`, Math.floor(c / 100), c % 100);
+    } },
+
+    clock: { g: [1, 2, 3], cols: 4, kind: 'clock', make(g, R, F) {
+      const h = R.int(1, 12), m = g === 1 ? R.pick([0, 30]) : g === 2 ? R.pick([0, 15, 30, 45]) : R.int(0, 11) * 5;
+      return P(F.clock(h, m) + '{?}', `${h}:${String(m).padStart(2, '0')}`);
+    } },
+  };
+
+  // What is ticked when a grade is first picked.
+  const DEFAULTS = {
+    1: ['add', 'sub', 'bonds'],
+    2: ['add', 'sub', 'times'],
+    3: ['times', 'divide', 'coladd', 'colsub'],
+    4: ['tens', 'colmul', 'coldiv', 'round'],
+    5: ['colmul', 'coldiv', 'decadd', 'fracadd'],
+    6: ['order', 'decmul', 'fracadd', 'percent'],
+  };
+
+  const topicsFor = g => Object.keys(TOPICS).filter(id => TOPICS[id].g.includes(g));
+
+  function hash(text) {
+    let h = 0;
+    for (let i = 0; i < text.length; i++) h = (Math.imul(h, 31) + text.charCodeAt(i)) | 0;
+    return h;
+  }
+
+  // One sheet: a section per topic. Each topic draws from its own random stream,
+  // so ticking another topic does not reshuffle the ones already on the sheet.
+  function sheet(g, ids, count, seed, F) {
+    return topicsFor(g).filter(id => ids.includes(id)).map(id => {
+      const topic = TOPICS[id], R = random(seed ^ hash(id)), seen = new Set(), problems = [];
+      // ponytail: retries keep a section free of repeats until a small topic runs dry
+      // (number bonds to 10 has 22 tasks); after that it repeats instead of looping forever.
+      for (let tries = 0; problems.length < count; tries++) {
+        const p = topic.make(g, R, F);
+        if (seen.has(p.q) && tries < count * 20) continue;
+        seen.add(p.q);
+        problems.push(p);
+      }
+      return { id, kind: topic.kind || '', cols: typeof topic.cols === 'function' ? topic.cols(g) : topic.cols, problems };
+    });
+  }
+
+  return { TOPICS, DEFAULTS, topicsFor, sheet };
+});

@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swiss Math Worksheets</title>
+<meta name="description" content="Free printable math worksheets for Swiss primary school, grades 1 to 6, with answer keys for parents. Mathe-Arbeitsblätter, fiches de maths, schede di matematica.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23d42e1f'/%3E%3Cpath d='M9 7v6M6 10h6M20 10h6M7 19l5 5M12 19l-5 5M20 22h6' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root { --accent: #d42e1f; --accent-ink: #9d1f13; --tint: #fdeeeb; --ink: #1e2430; --muted: #646c7a; --bg: #f4f0e9; --line: #e3ddd2; --rule: #2b2f38; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.45 "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif; color: var(--ink); background: var(--bg); }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+
+  /* ---------- app chrome ---------- */
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 24px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo { display: grid; grid-template-columns: 1fr 1fr; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 12px; background: var(--accent); color: #fff; font-weight: 700; font-size: 15px; line-height: 1; padding: 5px; }
+  .brand strong { display: block; font-size: 19px; line-height: 1.2; }
+  .brand small { color: var(--muted); font-size: 14px; }
+  .langs { display: flex; padding: 3px; border-radius: 999px; background: #fff; border: 1px solid var(--line); }
+  .langs button { border: 0; background: none; padding: 6px 12px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--muted); }
+  .langs button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+
+  main { display: grid; grid-template-columns: 372px minmax(0, 1fr); gap: 24px; padding: 0 24px 48px; align-items: start; }
+  .panel { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; background: #fff; border-radius: 18px; padding: 22px; box-shadow: 0 1px 2px rgb(0 0 0 / 5%), 0 10px 30px rgb(0 0 0 / 7%); }
+  fieldset { border: 0; padding: 0; margin: 0 0 22px; min-width: 0; }
+  legend { display: flex; align-items: center; gap: 10px; padding: 0; margin-bottom: 12px; font-weight: 700; font-size: 17px; }
+  legend b { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 14px; }
+
+  .grades { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .grades button { height: 50px; border-radius: 12px; border: 2px solid var(--line); background: #fff; font-weight: 700; font-size: 18px; padding: 0; }
+  .grades button:hover { border-color: var(--accent); }
+  .grades button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips label { position: relative; cursor: pointer; }
+  .chips input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .chips span { display: block; padding: 7px 13px; border-radius: 999px; border: 1.5px solid var(--line); font-size: 14.5px; line-height: 1.3; }
+  .chips label:hover span { border-color: var(--accent); }
+  .chips input:checked + span { background: var(--tint); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  .chips input:focus-visible + span { outline: 3px solid #2563eb; outline-offset: 2px; }
+  .warn { margin: 12px 0 0; color: var(--accent-ink); font-weight: 600; font-size: 14.5px; }
+
+  .row { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; margin-bottom: 14px; font-size: 15px; }
+  .row output { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .row input { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); margin: 0; height: 28px; }
+  .check { display: flex; align-items: center; gap: 10px; font-size: 15px; cursor: pointer; }
+  .check input { width: 20px; height: 20px; accent-color: var(--accent); margin: 0; flex: none; }
+
+  .actions { display: grid; gap: 10px; }
+  .actions button { height: 52px; border-radius: 14px; font-weight: 700; font-size: 16.5px; }
+  .primary { border: 0; background: var(--accent); color: #fff; }
+  .primary:hover { background: #bd2618; }
+  .primary:disabled { background: #c9c4bb; cursor: not-allowed; }
+  .secondary { border: 2px solid var(--line); background: #fff; }
+  .secondary:hover { border-color: var(--ink); }
+  .hint { margin: 12px 0 0; color: var(--muted); font-size: 13.5px; }
+
+  /* ---------- the sheets ---------- */
+  .preview { min-width: 0; }
+  .sheet { --fs: 14.5pt; width: 210mm; min-height: 297mm; margin: 0 auto 24px; padding: 15mm 16mm; background: #fff; color: #14171c; border-radius: 3px; box-shadow: 0 1px 2px rgb(0 0 0 / 6%), 0 12px 32px rgb(0 0 0 / 9%); font-size: var(--fs); line-height: 1.3; font-variant-numeric: tabular-nums; counter-reset: p; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .sheet.g1, .sheet.g2 { --fs: 17pt; }
+  .sheet.g5, .sheet.g6 { --fs: 13pt; }
+  .sheet.key { --fs: 10.5pt; }
+
+  .sheet > header { display: flex; justify-content: space-between; align-items: flex-end; gap: 8mm; padding-bottom: 3mm; border-bottom: 2px solid var(--rule); }
+  .sheet h1 { margin: 0; font-size: 15pt; line-height: 1.2; }
+  .sheet > header small { font-size: 8.5pt; color: #6b7280; }
+  .meta { display: flex; gap: 7mm; font-size: 10.5pt; white-space: nowrap; }
+  .meta i { display: inline-block; width: 36mm; border-bottom: 1px solid #6b7280; }
+  .meta span + span i { width: 24mm; }
+  .sheet h2 { margin: 6mm 0 4.5mm; padding: 1.3mm 3mm; border-radius: 1.5mm; background: #eef0f3; font-size: 10.5pt; break-after: avoid; }
+  .key h2 { margin: 4mm 0 3mm; font-size: 9pt; }
+
+  .grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 5.5mm 6mm; }
+  .key .grid { gap: 2.5mm 5mm; }
+  .key .q { white-space: normal; }
+  .p { display: grid; grid-template-columns: 2em minmax(0, 1fr); align-items: baseline; break-inside: avoid; }
+  .p::before { counter-increment: p; content: counter(p) "."; font-size: .58em; color: #7b818c; }
+  .q { white-space: nowrap; }
+  .blank { display: inline-block; min-width: 2.6em; height: 1em; border-bottom: 1.5px solid var(--rule); }
+  .ans { color: #c02a1c; font-weight: 700; }
+  .gap { display: inline-block; width: 1.1em; }
+
+  .kind-cmp .blank { min-width: 0; width: 1.35em; height: 1.35em; margin: 0 .25em; border: 1.5px solid var(--rule); border-radius: 50%; vertical-align: middle; }
+  .kind-cmp .ans { display: inline-block; min-width: 1.35em; margin: 0 .25em; text-align: center; }
+
+  .kind-col .p { align-items: start; }
+  .col { display: inline-grid; min-width: 4.6em; letter-spacing: .05em; }
+  .col > span { position: relative; display: block; padding-left: 1.3em; text-align: right; }
+  .col > span:nth-child(2) { border-bottom: 2px solid var(--rule); padding-bottom: .1em; margin-bottom: .15em; }
+  .col b { position: absolute; left: 0; font-weight: 400; }
+  .col .blank { border: 0; height: 1.5em; }
+
+  .frac { display: inline-flex; flex-direction: column; align-items: center; margin: 0 .12em; font-size: .82em; line-height: 1.2; vertical-align: middle; }
+  .frac > span { padding: 0 .3em; }
+  .frac > span:first-child { border-bottom: 1.5px solid currentColor; }
+
+  .work { grid-column: 1 / -1; height: 31mm; margin-top: 2mm; border: 1px solid #c3c9d2; border-radius: 1mm; background-image: linear-gradient(#dde2e9 1px, transparent 1px), linear-gradient(90deg, #dde2e9 1px, transparent 1px); background-size: 5mm 5mm; }
+
+  .kind-clock .p { grid-template-columns: 1.4em minmax(0, 1fr); align-items: start; }
+  .kind-clock .q { text-align: center; }
+  .clock { display: block; width: 25mm; height: 25mm; margin: 0 auto 2.5mm; }
+  .key .clock { width: 15mm; height: 15mm; margin-bottom: 1mm; }
+  .clock text { font: 700 11px "Avenir Next", "Segoe UI", system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; }
+
+  .sheet > footer { display: flex; align-items: center; gap: 2.5mm; margin-top: 9mm; padding-top: 3.5mm; border-top: 1px solid #c3c9d2; font-size: 11pt; break-inside: avoid; break-before: avoid; }
+  .sheet > footer i { display: inline-block; width: 14mm; height: 1em; border-bottom: 1px solid #6b7280; }
+  .faces { display: flex; gap: 2.5mm; margin-left: auto; }
+  .faces svg { width: 8.5mm; height: 8.5mm; }
+  .empty { padding: 80px 24px; text-align: center; color: var(--muted); font-size: 18px; }
+
+  @media (max-width: 920px) {
+    .top { flex-wrap: wrap; padding: 14px 16px; }
+    main { grid-template-columns: minmax(0, 1fr); padding: 0 16px 32px; }
+    .panel { position: static; max-height: none; }
+  }
+
+  @page { size: A4; margin: 13mm 15mm; }
+  @media print {
+    body { background: #fff; }
+    .top, .panel { display: none; }
+    main { display: block; padding: 0; }
+    .sheets { zoom: 1 !important; }
+    .sheet { width: auto; min-height: 0; margin: 0; padding: 0; border-radius: 0; box-shadow: none; }
+    .sheet + .sheet { break-before: page; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="logo" aria-hidden="true"><span>+</span><span>−</span><span>×</span><span>:</span></span>
+    <div><strong id="s-app">Swiss Math Worksheets</strong><small id="s-tagline"></small></div>
+  </div>
+  <nav class="langs" id="langs" aria-label="Sprache / Langue / Lingua / Language"></nav>
+</header>
+
+<main>
+  <form class="panel" id="panel">
+    <fieldset>
+      <legend><b>1</b><span id="s-grade"></span></legend>
+      <div class="grades" id="grades"></div>
+    </fieldset>
+    <fieldset>
+      <legend><b>2</b><span id="s-topics"></span></legend>
+      <div class="chips" id="topics"></div>
+      <p class="warn" id="s-none" hidden></p>
+    </fieldset>
+    <fieldset>
+      <legend><b>3</b><span id="s-amount"></span></legend>
+      <label class="row"><span id="s-perTopic"></span><output id="o-n"></output><input type="range" id="n" min="4" max="30" step="2"></label>
+      <label class="row"><span id="s-sheets"></span><output id="o-c"></output><input type="range" id="c" min="1" max="10"></label>
+      <label class="check"><input type="checkbox" id="k"><span id="s-key"></span></label>
+    </fieldset>
+    <div class="actions">
+      <button type="button" class="primary" id="s-print"></button>
+      <button type="button" class="secondary" id="s-fresh"></button>
+    </div>
+    <p class="hint" id="s-hint"></p>
+    <p class="hint" id="s-privacy"></p>
+  </form>
+  <section class="preview" id="preview" aria-live="polite"><div class="sheets" id="sheets"></div></section>
+</main>
+<noscript><p style="padding:24px">This page needs JavaScript to make the worksheets.</p></noscript>
+
+<script src="generators.js"></script>
+<script>
+'use strict';
+const { DEFAULTS, topicsFor, sheet } = MathGen;
+
+// Everything a language needs: interface text, how school writes its sums, topic names.
+// Grades are named the way each region names them: 1.-6. Klasse, 3H-8H, 1ª elementare - 1ª media.
+const L = {
+  de: {
+    locale: 'de-CH', mul: '·', div: ':', of: 'von', units: { fr: 'Fr.', rp: 'Rp.' },
+    app: 'Mathe-Arbeitsblätter', tagline: 'Übungsblätter für die 1. bis 6. Klasse, mit Lösungen für Eltern',
+    grade: 'Klasse', topics: 'Themen', amount: 'Umfang', perTopic: 'Aufgaben pro Thema', sheets: 'Verschiedene Blätter',
+    key: 'Lösungen für Eltern anhängen', fresh: 'Neue Aufgaben würfeln', print: 'Drucken / als PDF speichern',
+    hint: 'Im Druckdialog «Als PDF speichern» wählen. Gleiche Blattnummer, gleiches Blatt: Der Link in der Adresszeile führt immer wieder zu genau diesen Aufgaben.',
+    privacy: 'Kostenlos und ohne Anmeldung. Alles bleibt in deinem Browser.', none: 'Wähle mindestens ein Thema.',
+    name: 'Name', date: 'Datum', sheet: 'Blatt', answers: 'Lösungen', correct: 'Richtig', math: 'Mathematik',
+    gradeLong: g => `${g}. Klasse`, gradeShort: g => `${g}.`,
+    dbl: n => `Das Doppelte von ${n}`, half: n => `Die Hälfte von ${n}`,
+    places: { '-2': 'Hundertstel', '-1': 'Zehntel', 0: 'Ganze', 1: 'Zehner', 2: 'Hunderter', 3: 'Tausender', 4: 'Zehntausender', 5: 'Hunderttausender' },
+    t: { add: 'Addition', sub: 'Subtraktion', bonds: 'Ergänzen', missing: 'Welche Zahl fehlt?', compare: 'Vergleichen: <, > oder =', seq: 'Zahlenfolgen fortsetzen', double: 'Verdoppeln und Halbieren', times: 'Einmaleins', divide: 'Teilen (Einmaleins)', divrem: 'Division mit Rest', tens: 'Rechnen mit Zehnerzahlen', coladd: 'Schriftliche Addition', colsub: 'Schriftliche Subtraktion', colmul: 'Schriftliche Multiplikation', coldiv: 'Schriftliche Division', order: 'Punkt vor Strich und Klammern', round: 'Runden', decadd: 'Dezimalzahlen: plus und minus', dec10: 'Dezimalzahlen: mal und durch 10, 100, 1000', decmul: 'Dezimalzahlen: mal und durch', fracsimp: 'Brüche kürzen', fraccmp: 'Brüche vergleichen', fracadd: 'Brüche: plus und minus', fracof: 'Bruchteile von Grössen', fracdec: 'Brüche, Dezimalzahlen, Prozente', percent: 'Prozentrechnen', prop: 'Proportionalität (Dreisatz)', units: 'Grössen umrechnen', money: 'Rechnen mit Geld', clock: 'Wie spät ist es?' },
+  },
+  fr: {
+    locale: 'fr-CH', mul: '×', div: ':', of: 'de', colon: ' :', units: { fr: 'fr.', rp: 'ct.' },
+    app: 'Fiches de maths', tagline: 'Fiches d’exercices de la 3H à la 8H, avec le corrigé pour les parents',
+    grade: 'Année', topics: 'Thèmes', amount: 'Quantité', perTopic: 'Exercices par thème', sheets: 'Fiches différentes',
+    key: 'Ajouter le corrigé pour les parents', fresh: 'Tirer de nouveaux exercices', print: 'Imprimer / enregistrer en PDF',
+    hint: 'Dans la fenêtre d’impression, choisir « Enregistrer au format PDF ». Même numéro de fiche, même fiche : le lien dans la barre d’adresse ramène toujours à ces exercices.',
+    privacy: 'Gratuit et sans inscription. Tout reste dans ton navigateur.', none: 'Choisis au moins un thème.',
+    name: 'Prénom', date: 'Date', sheet: 'Fiche', answers: 'Corrigé', correct: 'Juste', math: 'Mathématiques',
+    gradeLong: g => `${g + 2}H`, gradeShort: g => `${g + 2}H`,
+    dbl: n => `Le double de ${n}`, half: n => `La moitié de ${n}`,
+    places: { '-2': 'centième', '-1': 'dixième', 0: 'unité', 1: 'dizaine', 2: 'centaine', 3: 'millier', 4: 'dizaine de milliers', 5: 'centaine de milliers' },
+    t: { add: 'Addition', sub: 'Soustraction', bonds: 'Compléments', missing: 'Quel nombre manque ?', compare: 'Comparer : <, > ou =', seq: 'Continuer les suites', double: 'Doubles et moitiés', times: 'Livrets', divide: 'Division (livrets)', divrem: 'Division avec reste', tens: 'Calculs avec des dizaines et des centaines', coladd: 'Addition en colonnes', colsub: 'Soustraction en colonnes', colmul: 'Multiplication en colonnes', coldiv: 'Division écrite', order: 'Priorité des opérations', round: 'Arrondir', decadd: 'Nombres décimaux : plus et moins', dec10: 'Nombres décimaux : fois et divisé par 10, 100, 1000', decmul: 'Nombres décimaux : fois et divisé', fracsimp: 'Simplifier des fractions', fraccmp: 'Comparer des fractions', fracadd: 'Fractions : plus et moins', fracof: 'Fraction d’une quantité', fracdec: 'Fractions, décimaux, pourcentages', percent: 'Pourcentages', prop: 'Proportionnalité', units: 'Changer d’unité', money: 'Calculer avec l’argent', clock: 'Quelle heure est-il ?' },
+  },
+  it: {
+    locale: 'it-CH', mul: '×', div: ':', of: 'di', units: { fr: 'fr.', rp: 'ct.' },
+    app: 'Schede di matematica', tagline: 'Schede di esercizi dalla 1ª elementare alla 1ª media, con le soluzioni per i genitori',
+    grade: 'Classe', topics: 'Argomenti', amount: 'Quantità', perTopic: 'Esercizi per argomento', sheets: 'Schede diverse',
+    key: 'Aggiungi le soluzioni per i genitori', fresh: 'Estrai nuovi esercizi', print: 'Stampa / salva come PDF',
+    hint: 'Nella finestra di stampa scegli «Salva come PDF». Stesso numero di scheda, stessa scheda: il link nella barra degli indirizzi riporta sempre a questi esercizi.',
+    privacy: 'Gratis e senza registrazione. Tutto resta nel tuo browser.', none: 'Scegli almeno un argomento.',
+    name: 'Nome', date: 'Data', sheet: 'Scheda', answers: 'Soluzioni', correct: 'Giuste', math: 'Matematica',
+    gradeLong: g => (g < 6 ? `${g}ª elementare` : '1ª media'), gradeShort: g => (g < 6 ? `${g}ª` : '1ªm'),
+    dbl: n => `Il doppio di ${n}`, half: n => `La metà di ${n}`,
+    places: { '-2': 'centesimi', '-1': 'decimi', 0: 'unità', 1: 'decine', 2: 'centinaia', 3: 'migliaia', 4: 'decine di migliaia', 5: 'centinaia di migliaia' },
+    t: { add: 'Addizione', sub: 'Sottrazione', bonds: 'Complementi', missing: 'Quale numero manca?', compare: 'Confrontare: <, > o =', seq: 'Continua le successioni', double: 'Doppio e metà', times: 'Tabelline', divide: 'Divisione (tabelline)', divrem: 'Divisione con resto', tens: 'Calcoli con decine e centinaia', coladd: 'Addizione in colonna', colsub: 'Sottrazione in colonna', colmul: 'Moltiplicazione in colonna', coldiv: 'Divisione scritta', order: 'Ordine delle operazioni', round: 'Arrotondare', decadd: 'Numeri decimali: più e meno', dec10: 'Numeri decimali: per e diviso 10, 100, 1000', decmul: 'Numeri decimali: per e diviso', fracsimp: 'Semplificare le frazioni', fraccmp: 'Confrontare le frazioni', fracadd: 'Frazioni: più e meno', fracof: 'Frazione di una quantità', fracdec: 'Frazioni, decimali, percentuali', percent: 'Percentuali', prop: 'Proporzionalità', units: 'Equivalenze', money: 'Calcolare con il denaro', clock: 'Che ore sono?' },
+  },
+  en: {
+    locale: 'en-CH', mul: '×', div: '÷', of: 'of', units: { fr: 'Fr.', rp: 'Rp.' },
+    app: 'Swiss Math Worksheets', tagline: 'Practice sheets for grades 1 to 6, with an answer key for parents',
+    grade: 'Grade', topics: 'Topics', amount: 'Amount', perTopic: 'Problems per topic', sheets: 'Different sheets',
+    key: 'Add the answer key for parents', fresh: 'Roll new problems', print: 'Print / save as PDF',
+    hint: 'Choose “Save as PDF” in the print dialog. Same sheet number, same sheet: the link in the address bar always leads back to these problems.',
+    privacy: 'Free, no sign-up. Everything stays in your browser.', none: 'Pick at least one topic.',
+    name: 'Name', date: 'Date', sheet: 'Sheet', answers: 'Answers', correct: 'Correct', math: 'Mathematics',
+    gradeLong: g => `Grade ${g}`, gradeShort: g => `${g}`,
+    dbl: n => `Double ${n}`, half: n => `Half of ${n}`,
+    places: { '-2': 'hundredth', '-1': 'tenth', 0: 'whole number', 1: 'ten', 2: 'hundred', 3: 'thousand', 4: 'ten thousand', 5: 'hundred thousand' },
+    t: { add: 'Addition', sub: 'Subtraction', bonds: 'Number bonds', missing: 'Which number is missing?', compare: 'Compare: <, > or =', seq: 'Continue the sequences', double: 'Doubles and halves', times: 'Times tables', divide: 'Division (times tables)', divrem: 'Division with remainder', tens: 'Multiples of 10, 100 and 1000', coladd: 'Column addition', colsub: 'Column subtraction', colmul: 'Long multiplication', coldiv: 'Long division', order: 'Order of operations', round: 'Rounding', decadd: 'Decimals: add and subtract', dec10: 'Decimals: times and divided by 10, 100, 1000', decmul: 'Decimals: multiply and divide', fracsimp: 'Simplify fractions', fraccmp: 'Compare fractions', fracadd: 'Fractions: add and subtract', fracof: 'Fraction of a quantity', fracdec: 'Fractions, decimals, percentages', percent: 'Percentages', prop: 'Proportions', units: 'Convert units', money: 'Money', clock: 'What time is it?' },
+  },
+};
+const LANGS = Object.keys(L);
+
+const frac = (n, d) => `<span class="frac"><span>${n}</span><span>${d}</span></span>`;
+
+function clock(h, m) {
+  const at = (deg, r) => [50 + r * Math.sin(deg * Math.PI / 180), 50 - r * Math.cos(deg * Math.PI / 180)].map(v => v.toFixed(1));
+  const hand = (deg, r, w) => { const [x, y] = at(deg, r); return `<line x1="50" y1="50" x2="${x}" y2="${y}" stroke="#14171c" stroke-width="${w}" stroke-linecap="round"/>`; };
+  let numbers = '';
+  for (let i = 1; i <= 12; i++) { const [x, y] = at(i * 30, 37); numbers += `<text x="${x}" y="${y}">${i}</text>`; }
+  return `<svg class="clock" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#fff" stroke="#14171c" stroke-width="3"/>${numbers}${hand((h % 12 + m / 60) * 30, 22, 4.5)}${hand(m * 6, 31, 2.6)}<circle cx="50" cy="50" r="3.2"/></svg>`;
+}
+
+// How the generators' output looks on paper, in the chosen language.
+function formatters(S) {
+  const plain = new Intl.NumberFormat(S.locale, { maximumFractionDigits: 6 });
+  const fixed = d => new Intl.NumberFormat(S.locale, { minimumFractionDigits: d, maximumFractionDigits: d });
+  return {
+    n: (x, d) => (d == null ? plain : fixed(d)).format(x),
+    mul: S.mul, div: S.div, minus: '−', of: S.of, gap: '<i class="gap"></i>', br: '<br>',
+    u: x => S.units[x] || x,
+    frac, mixed: (w, n, d) => w + frac(n, d),
+    pct: p => `${p} %`,
+    dbl: S.dbl, half: S.half,
+    col: (a, b, op) => `<span class="col"><span>${a}</span><span><b>${op}</b>${b}</span><span>{?}</span></span>`,
+    round: (n, k) => `${n} → ${S.places[k]}${S.colon || ':'}`,
+    clock,
+  };
+}
+
+const face = mouth => `<svg viewBox="0 0 24 24" fill="none" stroke="#3a3f48" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M8.5 9.5v1M15.5 9.5v1M${mouth}"/></svg>`;
+const FACES = `<span class="faces" aria-hidden="true">${face('8 14.5q4 3.5 8 0')}${face('8 15.5h8')}${face('8 16.5q4 -3.5 8 0')}</span>`;
+
+// One page: the worksheet, or the same tasks with the blanks filled in.
+function page(S, sections, number, isKey) {
+  let total = 0;
+  const colon = S.colon || ':';
+  const body = sections.map(section => {
+    total += section.problems.length;
+    const tasks = section.problems.map(({ q, a }) => {
+      let i = 0;
+      const text = q.replace(/\{\?\}/g, () => (isKey ? `<span class="ans">${a[i++]}</span>` : '<span class="blank"></span>'));
+      return `<div class="p"><span class="q">${text}</span>${section.kind === 'work' && !isKey ? '<span class="work"></span>' : ''}</div>`;
+    }).join('');
+    return `<h2>${S.t[section.id]}</h2><div class="grid kind-${section.kind}" style="--cols:${section.cols + (isKey && section.cols > 1 ? 1 : 0)}">${tasks}</div>`;
+  }).join('');
+  return `<article class="sheet g${state.g}${isKey ? ' key' : ''}">
+    <header>
+      <div><h1>${S.math} · ${S.gradeLong(state.g)}${isKey ? ' · ' + S.answers : ''}</h1><small>${S.sheet} ${number}</small></div>
+      ${isKey ? '' : `<div class="meta"><span>${S.name}${colon} <i></i></span><span>${S.date}${colon} <i></i></span></div>`}
+    </header>
+    ${body}
+    ${isKey ? '' : `<footer>${S.correct}${colon} <i></i> / ${total}${FACES}</footer>`}
+  </article>`;
+}
+
+// ---------- state: lives in the URL, so a link is a worksheet ----------
+const $ = id => document.getElementById(id);
+const state = {};
+const newSeed = () => 10000 + Math.floor(Math.random() * 90000);
+
+// The address bar is user input: take only known languages and topics, and numbers in range.
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const number = (key, lo, hi, fallback) => { const v = parseInt(q.get(key), 10); return v >= lo && v <= hi ? v : fallback; };
+  const browser = (navigator.language || '').slice(0, 2);
+  state.l = LANGS.includes(q.get('l')) ? q.get('l') : LANGS.includes(browser) ? browser : 'en';
+  state.g = number('g', 1, 6, 3);
+  const asked = (q.get('t') || '').split(',').filter(id => topicsFor(state.g).includes(id));
+  state.t = asked.length ? asked : DEFAULTS[state.g].slice();
+  state.n = number('n', 4, 30, 12);
+  state.c = number('c', 1, 10, 1);
+  state.k = q.get('k') !== '0';
+  state.s = number('s', 10000, 99999, newSeed());
+}
+
+function paintSheets() {
+  const S = L[state.l], F = formatters(S), pages = [], keys = [];
+  for (let i = 0; i < state.c && state.t.length; i++) {
+    const sections = sheet(state.g, state.t, state.n, state.s + i, F);
+    pages.push(page(S, sections, state.s + i, false));
+    if (state.k) keys.push(page(S, sections, state.s + i, true));
+  }
+  $('sheets').innerHTML = pages.concat(keys).join('') || `<p class="empty">${S.none}</p>`;
+  $('s-none').hidden = state.t.length > 0;
+  $('s-print').disabled = state.t.length === 0;
+  $('o-n').textContent = state.n;
+  $('o-c').textContent = state.c;
+  document.title = `${S.app} – ${S.gradeLong(state.g)} – ${S.sheet} ${state.s}`;   // also the PDF's file name
+  history.replaceState(null, '', '#' + new URLSearchParams({ l: state.l, g: state.g, t: state.t.join(','), n: state.n, c: state.c, k: state.k ? 1 : 0, s: state.s }));
+}
+
+function paint() {
+  const S = L[state.l];
+  document.documentElement.lang = state.l;
+  for (const key of ['app', 'tagline', 'grade', 'topics', 'amount', 'perTopic', 'sheets', 'key', 'fresh', 'print', 'hint', 'privacy', 'none']) $('s-' + key).textContent = S[key];
+  $('langs').innerHTML = LANGS.map(l => `<button type="button" data-l="${l}" aria-pressed="${l === state.l}">${l.toUpperCase()}</button>`).join('');
+  $('grades').innerHTML = [1, 2, 3, 4, 5, 6].map(g => `<button type="button" data-g="${g}" aria-pressed="${g === state.g}" aria-label="${S.gradeLong(g)}">${S.gradeShort(g)}</button>`).join('');
+  $('topics').innerHTML = topicsFor(state.g).map(id => `<label><input type="checkbox" value="${id}"${state.t.includes(id) ? ' checked' : ''}><span>${S.t[id]}</span></label>`).join('');
+  $('n').value = state.n;
+  $('c').value = state.c;
+  $('k').checked = state.k;
+  paintSheets();
+}
+
+// Shrink the A4 preview to the space there is. Print always gets the real size.
+function fit() { $('sheets').style.zoom = Math.min(1, $('preview').clientWidth / 800); }
+
+document.addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  if (button.dataset.l) { state.l = button.dataset.l; paint(); $('langs').querySelector('[aria-pressed="true"]').focus(); }
+  if (button.dataset.g) { state.g = +button.dataset.g; state.t = DEFAULTS[state.g].slice(); paint(); $('grades').querySelector('[aria-pressed="true"]').focus(); }
+  if (button.id === 's-fresh') { state.s = newSeed(); paintSheets(); }
+  if (button.id === 's-print') window.print();
+});
+$('panel').addEventListener('input', () => {
+  state.t = [...$('topics').querySelectorAll('input:checked')].map(input => input.value);
+  state.n = +$('n').value;
+  state.c = +$('c').value;
+  state.k = $('k').checked;
+  paintSheets();
+});
+addEventListener('hashchange', () => { readHash(); paint(); });
+addEventListener('resize', fit);
+
+readHash();
+paint();
+fit();
+</script>
+</body>
+</html>
