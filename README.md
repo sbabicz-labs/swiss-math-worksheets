@@ -1,6 +1,6 @@
 # Swiss Math Worksheets
 
-**[Open the worksheet maker ↗](https://sbabicz-labs.github.io/swiss-math-worksheets/)** · [Deutsch](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=de) · [Français](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=fr) · [Italiano](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=it) · [English](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=en)
+**[Open the worksheet maker ↗](https://sbabicz-labs.github.io/swiss-math-worksheets/)** · [Download for offline use (v1.6.2 ZIP)](https://github.com/sbabicz-labs/swiss-math-worksheets/releases/download/v1.6.2/swiss-math-worksheets-v1.6.2.zip) · [Deutsch](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=de) · [Français](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=fr) · [Italiano](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=it) · [English](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=en)
 
 Make a free maths test or worksheet for Swiss primary school, **grades 1 to 6**. Each topic starts with a solved example. **Print the questions for your child and keep a separate answer key**, or save either as a PDF. No sign-up needed.
 
@@ -131,7 +131,7 @@ Scanning opens the worksheet site. It never receives a photo or sends anything t
 
 Bookmark the page or copy the full address to share the same settings and problems. If you need an exact copy after an update, save a PDF.
 
-To work offline, [download the ZIP file](https://github.com/sbabicz-labs/swiss-math-worksheets/archive/refs/heads/main.zip), unzip it and open `index.html` in your browser. Keep the files together. The app generates problems, guides and QR codes locally. Scanning a code opens the online version and needs an internet connection. Keep the printed key for use offline.
+To work offline, [download the v1.6.2 ZIP](https://github.com/sbabicz-labs/swiss-math-worksheets/releases/download/v1.6.2/swiss-math-worksheets-v1.6.2.zip), unzip it and open `index.html` in your browser. Keep the files together. The app generates problems, guides and QR codes locally. Scanning a code opens the online version and needs an internet connection. Keep the printed key for use offline.
 
 </details>
 
@@ -153,32 +153,45 @@ The site loads its scripts, styles, font and images locally. QR codes use a vend
 
 ### Versions
 
-The releases below are immutable. Their tags and files are fixed, while the release notes can still be edited. Use the matching version to reproduce an older worksheet.
+These [immutable releases](https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases) lock each version’s tag and uploaded files. Release notes can still change. Use the matching version to reproduce an older worksheet.
 
 | Version | Date | Commit |
 | --- | --- | --- |
-| v1.1.0 | 2026-12-23 | `8aa162ce316fb1844c51f3aa43e29ce308c39f08` |
-| v1.0.0 | 2026-12-23 | `03237e0bc35398e111c7c3cf98acf559e12a44fe` |
+| [v1.6.2](https://github.com/sbabicz-labs/swiss-math-worksheets/releases/tag/v1.6.2) | 2026-12-23 | `f7f493a97f8048c3b325598bddd59dec610db2ef` |
+| [v1.1.0](https://github.com/sbabicz-labs/swiss-math-worksheets/releases/tag/v1.1.0) | 2026-12-23 | `8aa162ce316fb1844c51f3aa43e29ce308c39f08` |
+| [v1.0.0](https://github.com/sbabicz-labs/swiss-math-worksheets/releases/tag/v1.0.0) | 2026-12-23 | `03237e0bc35398e111c7c3cf98acf559e12a44fe` |
 
-A version is added to this table in the commit after its release, because a commit cannot contain its own hash.
+For new releases, create a draft at the tested commit. Attach the ZIP and both checksum files, then download and check them before publishing. Verify the published release and its assets with GitHub CLI. Add the commit ID to this table in the next commit.
 
 ### Get exactly one version
 
-The [hosted page](https://sbabicz-labs.github.io/swiss-math-worksheets/) can change after an update. To keep a specific version, [download the v1.1.0 ZIP](https://github.com/sbabicz-labs/swiss-math-worksheets/archive/8aa162ce316fb1844c51f3aa43e29ce308c39f08.zip), unzip it and open `index.html`. If you use Git, you can also check out the commit directly.
+The [hosted page](https://sbabicz-labs.github.io/swiss-math-worksheets/) can change after an update. For a fixed copy, use the [v1.6.2 offline ZIP](https://github.com/sbabicz-labs/swiss-math-worksheets/releases/download/v1.6.2/swiss-math-worksheets-v1.6.2.zip). The [latest source ZIP](https://github.com/sbabicz-labs/swiss-math-worksheets/archive/refs/heads/main.zip) follows the main branch and may change.
+
+If you use Git, check out the exact commit and open `index.html` in a browser.
 
 ```sh
 git clone https://github.com/sbabicz-labs/swiss-math-worksheets
 cd swiss-math-worksheets
-git checkout --detach 8aa162ce316fb1844c51f3aa43e29ce308c39f08   # v1.1.0
-open index.html                                                     # macOS. Linux: xdg-open index.html. Windows: start index.html
+git checkout --detach f7f493a97f8048c3b325598bddd59dec610db2ef   # v1.6.2
+git rev-parse HEAD
 ```
 
-### Check a version
+### Verify the download
+
+Use the named ZIP from the [v1.6.2 release](https://github.com/sbabicz-labs/swiss-math-worksheets/releases/tag/v1.6.2) for these checks. GitHub generates the links marked “Source code” separately.
+
+With GitHub CLI, verify the signed release record and the ZIP from the folder where you downloaded it.
 
 ```sh
-git ls-remote https://github.com/sbabicz-labs/swiss-math-worksheets v1.1.0   # prints the commit the tag names: compare it with the table
-gh release verify v1.1.0 -R sbabicz-labs/swiss-math-worksheets   # checks GitHub's signed record of that release
-git rev-parse HEAD   # inside a clone: the commit you are on
+gh release verify v1.6.2 -R sbabicz-labs/swiss-math-worksheets
+gh release verify-asset v1.6.2 swiss-math-worksheets-v1.6.2.zip -R sbabicz-labs/swiss-math-worksheets
+```
+
+For a SHA-256 check, save the [ZIP checksum](https://github.com/sbabicz-labs/swiss-math-worksheets/releases/download/v1.6.2/swiss-math-worksheets-v1.6.2.zip.sha256) and the [file manifest](https://github.com/sbabicz-labs/swiss-math-worksheets/releases/download/v1.6.2/swiss-math-worksheets-v1.6.2.files.sha256) beside the ZIP. On macOS, run the first command before unzipping. Run the second from the same folder after extraction.
+
+```sh
+shasum -a 256 --check swiss-math-worksheets-v1.6.2.zip.sha256
+(cd swiss-math-worksheets-v1.6.2 && shasum -a 256 --check ../swiss-math-worksheets-v1.6.2.files.sha256)
 ```
 
 </details>
