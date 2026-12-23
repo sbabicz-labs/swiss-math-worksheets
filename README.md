@@ -18,7 +18,9 @@ One page in the browser: pick a grade, tick the topics, print or save as PDF.
 
 ## Use
 
-Download the repository and open `index.html` in a browser. To get a PDF, press the print button and choose "Save as PDF" in the print dialog.
+Open **<https://sbabicz.github.io/swiss-math-worksheets/>**. There is nothing to install. To get a PDF, press the print button and choose "Save as PDF" in the print dialog.
+
+It also works without a connection: download the repository and open `index.html` in a browser.
 
 ## Topics
 
