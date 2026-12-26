@@ -17,7 +17,7 @@ This project is **open source**. [Review the code](https://github.com/sbabicz-la
 
 ## Your first worksheet
 
-You can switch languages during the 19-second homepage demo without losing your place. Choose **[Fractions](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=en&demo=fractions)** or **[Times tables](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=en&demo=times)** to try a sample. Select **Print / PDF** to print it or **Edit sample** to make changes.
+You can switch languages during the 19-second homepage demo without losing your place. Try **[Fractions](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=en&demo=fractions)**, **[Times tables](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=en&demo=times)** or **[Decimals · Grade 5](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=en&demo=decimals)**. Select **Print / PDF** to print it or **Edit sample** to make changes.
 
 1. **Make a fresh set.** Choose **Create a test** for a score and marking scale, or **Create a worksheet** for practice. Choose your child’s grade and use **Edit topics** to pick what to practise.
 2. **Adjust the worksheet.** Choose **Easy**, **Medium** or **Hard** on each topic. Tap **−** or **+** to change the number of problems, or type a number. Tap the bin to remove a topic. **Undo** restores it with its settings.
@@ -42,6 +42,8 @@ Open **Answer key** in the preview to see the matching answer. For a paper copy,
 Scores stay in the current tab. Changing the exercises or reloading clears them. Write down any marks you want to keep.
 
 ## Grade 5 shortcuts
+
+Choose **Decimals · Grade 5** on the homepage, then **[Standard](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=en&demo=decimals)** or **[A little harder](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=en&demo=decimalsD)**. Both tests have 81 questions worth 100 points. The harder version generates new questions at Test D difficulty, including sequences that cross a whole number in thousandths. Choose **Edit sample** to keep the same questions, switch to **Practice** or pick just one topic. **Shuffle** makes a new set with its own answer key.
 
 - **[Decimal test · 100 points](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=en&g=5&t=decplace.n10,decforms.n4,decseq.n8,dec10.n16,decfrac.n24,decsum.n16,decline.n3&m=t&n=2)** covers place value, writing a number three ways, sequences, multiplication and division by 10, 100 and 1,000, fractions, sums and number lines.
 - **[Fraction practice](https://sbabicz-labs.github.io/swiss-math-worksheets/#l=en&g=5&t=fracbar.n4,fracsimp.n6,fraccmp.n6,fracadd.n4,fracof.n4,fracstory.n2,fracopen.n3&m=p&n=2)** starts with shaded bars and finishes with word problems and open questions. For open questions, the key shows one possible answer.
@@ -149,7 +151,7 @@ The National Centre for Excellence in the Teaching of Mathematics explains [hund
 
 The app runs directly in a browser with no build step. `index.html` and `app.js` handle the homepage, editor, print layout and checking workflow. `languages.js` and `explain.js` contain the translated content and illustrations. `generators.js` creates problems and handles worksheet links and marks. Run `node test.js` to check the maths. Run `python3 test-ui.py` with Chrome and Playwright for Python to test the interface.
 
-The site loads its scripts, styles, font and images locally. QR codes use a vendored copy of [qrcode-generator 2.0.4](https://www.npmjs.com/package/qrcode-generator/v/2.0.4) by Kazuhiko Arase under its [MIT licence](assets/qrcode-LICENSE.txt). The QR destination is the published worksheet site. A fork should update `site` in `app.js` to its own HTTPS address before printing. A code contains the settings and sheet number for one worksheet. Keep old checking links reproducible. Older `.e` and `.h` settings use the neighbouring grade only. New `.easy` and `.hard` settings can also adapt the numbers within a grade. A flag such as `.x20` sets the multiplication or division range. On Easy sets with more than 36 open fraction questions, `.more` adds eighths so each question is different. Older links retain their original answers.
+The site loads its scripts, styles, font and images locally. QR codes use a vendored copy of [qrcode-generator 2.0.4](https://www.npmjs.com/package/qrcode-generator/v/2.0.4) by Kazuhiko Arase under its [MIT licence](assets/qrcode-LICENSE.txt). The QR destination is the published worksheet site. A fork should update `site` in `app.js` to its own HTTPS address before printing. A code contains the settings and sheet number for one worksheet. Keep old checking links reproducible. Older `.e` and `.h` settings use the neighbouring grade only. The `.easy` and `.hard` settings can also adapt the numbers within a grade. The seven Grade 5 decimal test topics use `.d5` for new Hard selections so the questions stay in Grade 5. Existing `.h` and `.hard` links keep their original questions. A flag such as `.x20` sets the multiplication or division range. On Easy sets with more than 36 open fraction questions, `.more` adds eighths so each question is different. Older links retain their original answers.
 
 ### Versions
 

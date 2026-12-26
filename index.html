@@ -8,8 +8,8 @@
 <title>Swiss Math Worksheets</title>
 <meta name="description" content="Free printable math worksheets for Swiss primary school, grades 1 to 6, with answer keys for parents. Mathe-Arbeitsblätter, fiches de maths, schede di matematica.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e82e39'/%3E%3Cpath d='M16 6v20M6 16h20' stroke='white' stroke-width='6'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/app.css?v=1.6.2">
-<link rel="stylesheet" href="assets/sheets.css?v=1.6.2">
+<link rel="stylesheet" href="assets/app.css?v=1.7.0">
+<link rel="stylesheet" href="assets/sheets.css?v=1.7.0">
 </head>
 <body>
 <header class="top">
@@ -47,6 +47,14 @@
         <button type="button" data-demo="tour" aria-controls="tour"><span id="s-film"></span></button>
         <button type="button" id="s-fractionTopic" data-demo="fractions" aria-controls="samplePages sampleActions"></button>
         <button type="button" id="sampleTimes" data-demo="times" aria-controls="samplePages sampleActions"></button>
+        <button type="button" id="sampleDecimals" data-demo="decimals" aria-controls="decimalOptions samplePages sampleActions"></button>
+      </div>
+      <div id="decimalOptions" hidden>
+        <div id="decimalLevels" class="seg" role="group">
+          <button type="button" id="s-standard" data-variant="decimals" aria-controls="samplePages sampleActions"></button>
+          <button type="button" id="s-slightlyHarder" data-variant="decimalsD" aria-controls="samplePages sampleActions"></button>
+        </div>
+        <p id="decimalHint" aria-live="polite"></p>
       </div>
       <div id="player">
         <video id="tour" width="1120" height="660" muted playsinline loop preload="metadata" aria-describedby="s-lead"></video>
@@ -108,7 +116,8 @@
       </div>
       <p class="hint" id="s-testHint" hidden></p>
       <div id="templates" role="group" hidden>
-        <button type="button" data-set="decimals"><span id="s-decimals"></span><small id="s-hundred"></small></button>
+        <button type="button" data-set="decimals"><span id="s-decimals"></span><small id="decimalStandard"></small><small id="s-hundred"></small></button>
+        <button type="button" data-set="decimalsD"><span id="decimalDTitle"></span><small id="decimalDLevel"></small><small id="decimalDPoints"></small></button>
         <button type="button" data-set="fractions"><span id="s-fractions"></span><small id="s-withStories"></small></button>
         <button type="button" data-set="reasoning"><span id="s-reasoning"></span><small id="s-reasonHint"></small></button>
       </div>
@@ -211,7 +220,7 @@
   <span id="s-privacy"></span>
   <a href="https://github.com/sbabicz-labs/swiss-math-worksheets" id="s-source" target="_blank" rel="noopener noreferrer"></a>
   <a href="https://github.com/sbabicz-labs/swiss-math-worksheets/issues/new/choose" id="s-suggest" target="_blank" rel="noopener noreferrer"></a>
-  <span class="credit">v1.6.2 · <a href="https://slawomirbabicz.com/">slawomirbabicz.com</a></span>
+  <span class="credit">v1.7.0 · <a href="https://slawomirbabicz.com/">slawomirbabicz.com</a></span>
 </footer>
 
 <dialog id="printMenu" aria-labelledby="s-printChoice">
@@ -362,9 +371,9 @@
 <noscript><p>This page needs JavaScript to make the worksheets.</p></noscript>
 
 <script src="assets/qrcode.js"></script>
-<script src="generators.js?v=1.6.2"></script>
-<script src="languages.js?v=1.6.2"></script>
-<script src="explain.js?v=1.6.2"></script>
-<script src="app.js?v=1.6.2"></script>
+<script src="generators.js?v=1.7.0"></script>
+<script src="languages.js?v=1.7.0"></script>
+<script src="explain.js?v=1.7.0"></script>
+<script src="app.js?v=1.7.0"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 'use strict';
-const { TOPICS, DEFAULTS, PRESETS, offer, normalize, formatPicks, parsePicks, markScale, sheet } = MathGen;
+const { TOPICS, DEFAULTS, PRESETS, offer, supportsD5, normalize, formatPicks, parsePicks, markScale, sheet } = MathGen;
 
 const frac = (n, d) => `<span class="frac"><span>${n}</span><span>${d}</span></span>`;
 
@@ -120,7 +120,8 @@ function paper(S, F, sections, number, isKey, count, points) {
   const result = test
     ? `<div class="result">${S.points}${colon} <i></i> / ${points}<span class="mark">${S.mark}${colon} <i></i></span></div>`
     : `<div class="result">${S.correct}${colon} <i></i> / ${count}${FACES}</div>`;
-  const title = isKey ? S.answers : S.math, label = sheetLabel(S, number);
+  const title = isKey ? S.answers : S.math;
+  const label = sheetLabel(S, number) + (formatPicks(state.t) === PRESETS.decimalsD ? ' · ' + S.slightlyHarder : '');
   return `<article class="sheet g${state.g}${isKey ? ' key' : state.examples ? ' with-examples' : ''}${decimalTest ? ' decimal-test' : fractions ? ' fraction-set' : reasoning ? ' reasoning-set' : ''}" data-number="${number}">
     <div class="paper">
     <header>
@@ -248,6 +249,7 @@ function layout(S, docs) {
 const $ = id => document.getElementById(id);
 const site = 'https://sbabicz-labs.github.io/swiss-math-worksheets/';
 const state = {};
+const decimalPreset = set => set === 'decimals' || set === 'decimalsD';
 const recommendedCounts = [0, 12, 12, 6, 2, 2, 6];
 const newSeed = () => 10000 + Math.floor(Math.random() * 90000);
 const sheetNumber = i => 10000 + (state.s - 10000 + i) % 90000;
@@ -269,11 +271,13 @@ function readHash() {
   state.demo = '';
   if (home) {
     // The samples use the same generator, print menu and links as the editor.
-    state.demo = ['fractions', 'times'].includes(q.get('demo')) ? q.get('demo') : 'tour';
-    const times = state.demo === 'times';
-    q.set('g', times ? '3' : '5');
-    q.set('t', times ? 'times.n12' : PRESETS.fractions);
-    q.set('s', times ? '27435' : '10682');
+    const seeds = { fractions: '10682', times: '27435', decimals: '54321', decimalsD: '54322' };
+    const demo = q.get('demo');
+    state.demo = Object.hasOwn(seeds, demo) ? demo : 'tour';
+    const sample = state.demo === 'tour' ? 'fractions' : state.demo;
+    q.set('g', sample === 'times' ? '3' : '5');
+    q.set('t', sample === 'times' ? 'times.n12' : PRESETS[sample]);
+    q.set('s', seeds[sample]);
     q.set('m', 't');
   }
   state.g = number('g', 1, 6, 3);
@@ -310,7 +314,13 @@ function paintSample(S, url, count, points) {
   }
   paintPlayback();
   $('sampleTimes').textContent = S.t.times;
-  for (const btn of $('sampleTopics').children) btn.setAttribute('aria-pressed', btn.dataset.demo === state.demo);
+  $('sampleDecimals').textContent = `${S.areas.dec} · ${S.gradeLong(5)}`;
+  const decimals = decimalPreset(state.demo);
+  for (const btn of $('sampleTopics').children) btn.setAttribute('aria-pressed', btn.dataset.demo === (decimals ? 'decimals' : state.demo));
+  $('decimalOptions').hidden = !decimals;
+  $('decimalLevels').setAttribute('aria-label', S.level);
+  for (const btn of $('decimalLevels').children) btn.setAttribute('aria-pressed', btn.dataset.variant === state.demo);
+  $('decimalHint').textContent = state.demo === 'decimalsD' ? S.decimalChallenge : S.decimalTopics;
   $('sampleTitle').textContent = S.test;
   $('sampleAnswerTitle').textContent = S.answerKey;
   for (const [id, side] of [['sampleTasks', ':not(.key)'], ['sampleKey', '.key']]) {
@@ -368,7 +378,7 @@ function paintSheets(topic) {
   $('summary').classList.toggle('warning', tooLarge);
   document.title = pageTitle();
   for (const button of $('templates').children) {
-    const selected = PRESETS[button.dataset.set] === formatPicks(state.t) && (button.dataset.set === 'decimals') === (state.m === 't');
+    const selected = PRESETS[button.dataset.set] === formatPicks(state.t) && decimalPreset(button.dataset.set) === (state.m === 't');
     button.setAttribute('aria-pressed', selected);
   }
   const settings = { ...parameters(), c: state.c, k: state.k ? 1 : 0, s: state.s };
@@ -524,6 +534,10 @@ function paint() {
   $('zoom').title = S.zoom;
   $('coachTitle').textContent = S.explain;
   $('templates').hidden = state.g !== 5;
+  $('decimalDTitle').textContent = S.decimals;
+  $('decimalStandard').textContent = S.standard;
+  $('decimalDLevel').textContent = S.slightlyHarder;
+  $('decimalDPoints').textContent = S.hundred;
   $('qr').checked = state.qr;
   for (const id of ['help', 'fresh', 'preview', 'views', 'templates', 'zoom']) $(id).setAttribute('aria-label', S[id] || S.preview);
   for (const el of document.querySelectorAll('.close')) el.setAttribute('aria-label', S.cancel);
@@ -689,7 +703,11 @@ function sync(input) {
     const level = row.querySelector('[data-level][aria-pressed=true]');
     const pick = state.t.find(p => p.id === row.dataset.id);
     pick.level = +level.dataset.level;
-    if (input.hasAttribute('data-level') || input.hasAttribute('data-reset')) delete pick.gradeOnly;
+    if (input.hasAttribute('data-level') || input.hasAttribute('data-reset')) {
+      delete pick.gradeOnly;
+      if (pick.level === 1 && supportsD5(state.g, pick.id)) pick.d5 = true;
+      else delete pick.d5;
+    }
     const upto = +row.querySelector('[data-upto]')?.value;
     if (upto && upto !== 10) pick.upto = upto;
     else delete pick.upto;
@@ -767,14 +785,14 @@ $('expandTour').addEventListener('click', () => {
 tour.addEventListener('fullscreenchange', () => { tour.controls = document.fullscreenElement === tour; });
 reducedMotion.addEventListener('change', () => { if (reducedMotion.matches) tour.pause(); });
 
-$('sampleTopics').addEventListener('click', event => {
-  const button = event.target.closest('[data-demo]');
+$('welcome').addEventListener('click', event => {
+  const button = event.target.closest('[data-demo], [data-variant]');
   if (!button) return;
-  if (button.dataset.demo === state.demo) {
+  if (button.getAttribute('aria-pressed') === 'true') {
     if (state.demo === 'tour') $('replayTour').click();
     return;
   }
-  history.replaceState(null, '', '#l=' + state.l + '&demo=' + button.dataset.demo);
+  history.replaceState(null, '', '#l=' + state.l + '&demo=' + (button.dataset.demo || button.dataset.variant));
   openWorksheet();
 });
 $('help').addEventListener('click', () => $('guide').showModal());
@@ -1240,7 +1258,7 @@ $('templates').addEventListener('click', event => {
   const set = event.target.closest('button')?.dataset.set;
   if (!set) return;
   state.t = parsePicks(PRESETS[set], 5);
-  state.m = set === 'decimals' ? 't' : 'p';
+  state.m = decimalPreset(set) ? 't' : 'p';
   removed = [];
   showAnswers(false);
   paintMode();

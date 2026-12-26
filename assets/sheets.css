@@ -75,6 +75,9 @@
 .key .number-line .cell { padding: .5mm; border-color: #c8d2df; }
 .kind-convert .blank { width: 4em; height: 1.65em; }
 .kind-convert .q { display: flex; gap: 2mm; align-items: center; }
+.kind-convert .q:not(:has(.frac)) .blank { transform: translateY(-50%); }
+.sheet:not(.key) :is([data-section=dec10], [data-section=decsum]) .q { display: flex; align-items: baseline; gap: 2mm; }
+.sheet :is([data-section=dec10], [data-section=decsum]) .blank { flex: 1; max-width: 9em; }
 .kind-story .q { white-space: normal; }
 .kind-story .blank { display: block; height: 24mm; border: 1px solid #bdcad7; border-radius: 1.8mm; margin-top: 2mm; }
 .fraction-set .kind-story .blank { height: 19mm; }

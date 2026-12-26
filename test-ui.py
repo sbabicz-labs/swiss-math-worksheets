@@ -388,8 +388,103 @@ with sync_playwright() as playwright, playwright.chromium.launch(channel="chrome
                     && folio.textContent.includes('12345')
             })"""), (language, grade)
 
-    # Use the first supported browser language. A link's explicit choice takes priority.
+    # Go from the German tour to a specific test, then keep it through edits and QR links.
     page.emulate_media(media="screen")
+    def worksheet_content():
+        return page.locator("#sheets .p .q").evaluate_all("qs => qs.map(q => q.innerHTML)")
+
+    for width, height in ((1366, 820), (375, 812)):
+        page.set_viewport_size({"width": width, "height": height})
+        page.goto(base + "#l=de&demo=tour")
+        decimals = page.get_by_role("button", name="Dezimalzahlen · 5. Klasse")
+        expect(decimals).to_be_in_viewport()
+        decimals.press("Enter")
+        expect(decimals).to_be_focused()
+        expect(decimals).to_have_attribute("aria-pressed", "true")
+        assert page.url.endswith("#l=de&demo=decimals")
+        for variant in ("decimals", "decimalsD"):
+            level = page.locator(f"[data-variant={variant}]")
+            level.press("Enter")
+            expect(level).to_be_focused()
+            expect(level).to_have_attribute("aria-pressed", "true")
+            assert page.url.endswith("#l=de&demo=" + variant)
+            sample = worksheet_content()
+            for language in ("fr", "it", "en", "de"):
+                page.select_option("#langs", language)
+                expect(level).to_have_attribute("aria-pressed", "true")
+                assert page.url.endswith(f"#l={language}&demo={variant}")
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                expect(page.locator(".sheet:not(.key) .p")).to_have_count(81)
+                expect(page.locator(".key .p")).to_have_count(81)
+                expect(page.locator(".sheet:not(.key) .ans, .sheet:not(.key) .scan, .n6")).to_have_count(0)
+                expect(page.locator("#samplePoints")).to_contain_text("100")
+                page.emulate_media(media="print")
+                assert page.locator(".sheet:visible").evaluate_all("""pages => pages.map(p =>
+                    Array.from(p.querySelectorAll('.part'), x => x.dataset.section))""")[:4] == [
+                    ["decplace", "decforms"], ["decseq", "dec10"], ["decfrac", "decsum"], ["decline"]]
+                expect(page.locator(".sheet:not(.key):visible")).to_have_count(4)
+                expect(page.locator(".key:visible")).to_have_count(2)
+                assert page.locator(".sheet:visible").evaluate_all("""pages => pages.every(p => {
+                    const paper = p.querySelector('.paper')
+                    return paper.lastElementChild.getBoundingClientRect().bottom <= paper.getBoundingClientRect().bottom
+                        && [...p.querySelectorAll('.q, .cell')].every(q => q.scrollWidth <= q.clientWidth + 1)
+                })"""), (width, language, variant)
+                page.emulate_media(media="screen")
+            page.reload()
+            expect(level).to_have_attribute("aria-pressed", "true")
+            assert worksheet_content() == sample
+            page.click("#printDemo")
+            expect(page.locator("[data-part=tasks] small")).to_contain_text("4")
+            expect(page.locator("[data-part=keys] small")).to_contain_text("2")
+            page.keyboard.press("Escape")
+            page.click("#editDemo")
+            expect(page.locator(f"[data-set={variant}]")).to_have_attribute("aria-pressed", "true")
+            expect(page.locator("[data-m=t]")).to_have_attribute("aria-pressed", "true")
+            assert worksheet_content() == sample
+            page.go_back()
+            expect(level).to_have_attribute("aria-pressed", "true")
+            assert worksheet_content() == sample
+        page.click("#newPractice")
+        expect(page.locator("[data-m=p]")).to_have_attribute("aria-pressed", "true")
+        assert page.url.count(".d5") == 7
+        page.click("[data-set=decimals]")
+        expect(page.locator("[data-m=t]")).to_have_attribute("aria-pressed", "true")
+        assert ".d5" not in page.url
+        page.click("[data-set=decimalsD]")
+        expect(page.locator("#summary")).to_have_text("81 Aufgaben · 100 Punkte")
+        expect(page.locator(".key .note").first).to_contain_text("0.50")
+        page.click("[data-id=decseq] [data-level='0']")
+        assert page.url.count(".d5") == 6
+        page.click("[data-id=decseq] [data-level='1']")
+        expect(page.locator("[data-set=decimalsD]")).to_have_attribute("aria-pressed", "true")
+        page.fill("#count-decseq", "6")
+        before = worksheet_content()
+        if width < 901:
+            page.click("#mobile")
+        page.click("#fresh")
+        shared, shuffled = page.url, worksheet_content()
+        assert "decseq.n6.d5" in shared and shuffled != before
+        link = page.get_attribute(".scan a", "href")
+        page.reload()
+        assert worksheet_content() == shuffled
+        page.goto(base + "#" + link.split("#")[1])
+        expect(page.locator("#checker")).to_be_visible()
+        assert worksheet_content() == shuffled and "0.50" in page.input_value("#prompt")
+        page.keyboard.press("Escape")
+        page.click("#home")
+        expect(page.locator("#welcome")).to_be_visible()
+        page.goto(shared)
+        expect(page.locator("#maker")).to_be_visible()
+        assert worksheet_content() == shuffled
+        page.click("[data-m=p]")
+        page.click("#edit")
+        page.click("#s-clear")
+        page.check("[data-topic][value=decseq]")
+        page.click("#apply")
+        assert "decseq.n6.d5" in page.url and "m=p" in page.url
+        expect(page.locator(".sheet:not(.key) .p")).to_have_count(6)
+
+    # Use the first supported browser language. A link's explicit choice takes priority.
     page.add_init_script("Object.defineProperty(navigator, 'languages', {value:['pl-PL', 'it-CH', 'fr-CH']})")
     page.emulate_media(reduced_motion="reduce")
     page.goto(base + "?test=locale")
@@ -408,4 +503,4 @@ with sync_playwright() as playwright, playwright.chromium.launch(channel="chrome
     assert not page.locator(".sheet").count() and page.is_visible("#summary.warning")
     assert all(url.startswith(("file:", "data:")) for url in requests), requests
     assert not errors, errors
-    print("ok: localized homepage walkthrough, samples and print, editor, solved examples, tables, mobile, duplex, guides, manual scores, follow-up practice, QR and prompt, locales, offline requests")
+    print("ok: localized homepage walkthrough, Grade 5 decimal levels, samples and print, editor, solved examples, tables, mobile, duplex, guides, manual scores, follow-up practice, QR and prompt, locales, offline requests")

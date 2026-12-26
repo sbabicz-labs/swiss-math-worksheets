@@ -302,6 +302,23 @@
 
     // Integer thousandths keep even the smallest steps exact.
     decplace: { g: [5, 6], tune: true, cols: 2, kind: 'digits', make(g, R, F, o) {
+      const task = (value, digits, power, width) => {
+        const text = F.n(Math.floor(value / 10 ** (3 - digits)) / 10 ** digits, digits);
+        const end = text.length - digits - power - (power >= 0 ? 1 : 0);
+        const marked = text.slice(end - width, end);
+        return P(F.underline(text.slice(0, end - width), marked, text.slice(end)) + '  {?}', F.place(Number(marked), power));
+      };
+      if (o.d5) {
+        const a = R.int(1, 9), b = R.int(1, 9), c = R.int(1, 9);
+        // Whole part, thousandths, place of the last marked digit, group length.
+        const [whole, part, power, width] = [
+          [a * 10, a * 100 + b, -3, 1], [a, a * 10 + b, -2, 1], [a * 101, b * 10, 1, 2],
+          [0, a * 100 + b * 10 + c, -3, 2], [a * 10 + b, b * 101, -1, 1],
+          [a * 10, a, -3, 1], [a, b * 100 + c * 10 + a, -2, 2], [a * 100 + b, c * 100, 0, 3],
+          [a * 101, a * 10, 2, 1], [a, b * 100 + c, -3, 3],
+        ][o.index % 10];
+        return task(whole * 1000 + part, part % 10 ? 3 : part % 100 ? 2 : 1, power, width);
+      }
       const power = R.pick(o.easy ? [-1, 0, 1] : o.hard ? [-3, -2, 0, 1] : [-3, -3, -2, -2, -1, -1, 0, 1, 2]);
       const width = !o.easy && [-3, -2, 0, 1].includes(power) && R.chance(o.hard ? .8 : .35) ? 2 : 1;
       const marked = width === 2 ? R.int(10, 99) : R.int(1, 9);
@@ -309,14 +326,13 @@
       const prefix = R.int(0, 10 ** (R.int(Math.max(1, power + width), 3) - power - width) - 1);
       const value = (prefix * 10 ** width + marked) * step + R.int(0, step - 1);
       const digits = o.easy ? 1 : o.hard ? 3 : Math.max(-power, R.int(1, 3));
-      const text = F.n(Math.floor(value / 10 ** (3 - digits)) / 10 ** digits, digits);
-      const end = text.length - digits - power - (power >= 0 ? 1 : 0);
-      return P(F.underline(text.slice(0, end - width), text.slice(end - width, end), text.slice(end)) + '  {?}', F.place(marked, power));
+      return task(value, digits, power, width);
     } },
 
     decforms: { g: [5, 6], tune: true, cols: 1, kind: 'forms', points: 2, make(g, R, F, o) {
-      const powers = new Set([R.int(o.easy ? -2 : -3, -1), R.int(0, o.easy ? 1 : 3)]);
-      const count = o.easy ? 2 : o.hard ? 4 : R.int(3, 4);
+      const powers = o.d5 ? new Set([[3, 1, -3], [2, 0, -2, -3], [1, -1, -2, -3], [3, 0, -2, -3]][o.index % 4])
+        : new Set([R.int(o.easy ? -2 : -3, -1), R.int(0, o.easy ? 1 : 3)]);
+      const count = o.d5 ? powers.size : o.easy ? 2 : o.hard ? 4 : R.int(3, 4);
       while (powers.size < count) powers.add(R.int(-3, 3));
       let total = 0;
       const words = [], terms = [];
@@ -326,26 +342,33 @@
         words.push(F.place(digit, power));
         terms.push(F.n(term / 1000));
       }
+      if (o.d5 && o.index % 4 === 2) terms.push(terms.splice(2, 1)[0]);
+      if (o.d5 && o.index % 4 === 3) words.push(...words.splice(0, 2));
       const forms = [F.n(total / 1000), words.join(', '), terms.join(' + ')];
-      const shown = o.index % 3;
+      const shown = o.d5 ? [1, 0, 2, 1][o.index % 4] : o.index % 3;
       return P(F.cells(forms.map((form, i) => i === shown ? form : '{?}')), ...forms.filter((_, i) => i !== shown));
     } },
 
     decseq: { g: [5, 6], tune: true, cols: 1, kind: 'sequence', make(g, R, F, o) {
-      const step = R.pick(o.easy ? [10, 20, 50] : o.hard ? [4, 7, 15, 25, 35, 45] : [1, 2, 4, 5, 10, 20, 25, 50, 60]);
-      const start = o.easy ? R.int(0, 75) * 10 : R.int(0, 750);
-      const terms = Array.from({ length: 6 }, (_, i) => F.n((start + i * step) / 100));
-      const descending = R.chance(.5);
+      const scale = o.d5 && [1, 2].includes(o.index % 4) ? 1000 : 100;
+      const step = o.d5 ? R.pick(scale === 1000 ? [6, 9, 25, 125] : [4, 7, 15, 25])
+        : R.pick(o.easy ? [10, 20, 50] : o.hard ? [4, 7, 15, 25, 35, 45] : [1, 2, 4, 5, 10, 20, 25, 50, 60]);
+      const start = o.d5 ? R.int(1, 10) * scale - R.int(step, 4 * step) : o.easy ? R.int(0, 75) * 10 : R.int(0, 750);
+      const terms = Array.from({ length: 6 }, (_, i) => F.n((start + i * step) / scale));
+      const descending = o.d5 ? o.index % 2 : R.chance(.5);
       if (descending) terms.reverse();
       const first = o.easy ? 0 : R.int(0, 4), shown = i => i === first || i === first + 1;
       const task = P(F.cells(terms.map((term, i) => shown(i) ? term : '{?}')), ...terms.filter((_, i) => !shown(i)));
-      if (F.working) task.working = `${terms[first]} ${descending ? F.minus : '+'} ${F.n(step / 100)} = ${terms[first + 1]}`;
+      if (o.d5) task.key = `${start}/${step}/${scale}`; // Different blanks can reveal the same sequence.
+      if (F.working) task.working = `${terms[first]} ${descending ? F.minus : '+'} ${F.n(step / scale)} = ${terms[first + 1]}`;
       return task;
     } },
 
     decfrac: { g: [5, 6], tune: true, cols: 3, kind: 'convert', make(g, R, F, o) {
-      const d = R.pick(o.easy ? [10, 100] : o.hard ? [1000] : [10, 100, 1000]);
-      const n = R.int(0, d / 10 * (R.chance(.3) ? 4 : 1) - 1) * 10 + R.int(1, 9);
+      const d = o.d5 ? [1000, 10, 100][o.index % 3]
+        : R.pick(o.easy ? [10, 100] : o.hard ? [1000] : [10, 100, 1000]);
+      const n = o.d5 && o.index % 12 < 6 ? R.int(1, 9) * d + R.int(1, 9)
+        : R.int(0, d / 10 * (R.chance(.3) ? 4 : 1) - 1) * 10 + R.int(1, 9);
       const decimal = F.n(n / d), fraction = F.frac(n, d);
       const task = o.index % 2 ? eq(fraction, decimal) : eq(decimal, fraction);
       task.key = decimal; // A reverse conversion would give away the answer.
@@ -353,9 +376,20 @@
     } },
 
     decsum: { g: [5, 6], tune: true, cols: 2, make(g, R, F, o) {
-      const scale = o.easy ? 100 : o.hard ? 1 : R.pick([1, 10, 100]);
-      const a = R.int(1, o.easy ? 99 : 399) * 100, b = R.int(1, o.easy ? 99 : 999) * scale;
-      const plus = a === b || R.chance(.5), op = plus ? '+' : F.minus;
+      let a, b, plus;
+      if (o.d5) {
+        plus = o.index % 2 === 0;
+        const whole = R.int(1, 12), gap = R.int(1, 9) * (o.index % 4 < 2 ? 10 : 100);
+        // Carry into the next unit or borrow through one or more zeros.
+        a = whole * 1000 + (plus ? -gap : o.index % 4 === 1 ? 0 : gap);
+        b = R.int(0, Math.min(whole - 1, 4)) * 1000 + R.int(gap / 10, 99) * 10 + R.int(1, 9);
+      } else {
+        const scale = o.easy ? 100 : o.hard ? 1 : R.pick([1, 10, 100]);
+        a = R.int(1, o.easy ? 99 : 399) * 100;
+        b = R.int(1, o.easy ? 99 : 999) * scale;
+        plus = a === b || R.chance(.5);
+      }
+      const op = plus ? '+' : F.minus;
       const x = plus ? a : Math.max(a, b), y = plus ? b : Math.min(a, b), total = plus ? x + y : x - y;
       const task = eq(`${F.n(x / 1000)} ${op} ${F.n(y / 1000)}`, F.n(total / 1000));
       if (F.working) {
@@ -367,10 +401,11 @@
     } },
 
     decline: { g: [5, 6], tune: true, cols: 1, kind: 'line', points: 6, make(g, R, F, o) {
-      const step = o.hard || (!o.easy && o.index % 3 === 2) ? 1 : 10;
-      const start = R.int(0, 85) * step * 10;
+      const step = (o.hard && !o.d5) || (!o.easy && o.index % 3 === 2) ? 1 : 10;
+      const start = o.d5 ? R.int(1, 10) * 1000 - R.int(2, 8) * step * 10 : R.int(0, 85) * step * 10;
       const at = tick => F.n((start + tick * step) / 1000);
-      const marks = o.easy ? [0, 10, 20] : R.pick(o.hard ? [[30, 60], [50, 90]] : [[0, 10, 20], [0, 100], [30, 60], [50, 90]]);
+      const marks = o.d5 ? [[20, 50], [0, 100], [30, 70]][o.index % 3]
+        : o.easy ? [0, 10, 20] : R.pick(o.hard ? [[30, 60], [50, 90]] : [[0, 10, 20], [0, 100], [30, 60], [50, 90]]);
       const labels = marks.map(t => [t, at(t)]);
       const ticks = [4, 21, 38, 55, 72, 89].map(t => {
         const x = t + R.int(0, 6);
@@ -416,12 +451,22 @@
 
     dec10: { g: [5, 6], cols: 2, make(g, R, F, o) {
       if (g === 5) {
-        const factor = o.easy ? 10 : R.pick([10, 100, 1000]);
-        const divisor = 10 ** R.int(1, o.index % 2 ? 2 : 3);
-        const amount = o.easy ? R.int(1, 99) : R.pick([R.int(1, 9), R.int(11, 999), R.int(1001, 3999)]);
-        return o.index % 2
-          ? eq(`${F.n(amount / divisor)} ${F.div} ${F.n(factor)}`, F.n(amount / (divisor * factor)))
-          : eq(`${F.n(factor)} ${F.mul} ${F.n(amount / divisor)}`, F.n(amount * factor / divisor));
+        let factor, divisor, amount;
+        if (o.d5) {
+          factor = [10, 100, 1000][o.index % 3];
+          divisor = o.index % 2 ? (o.index % 4 === 1 ? 10000 : 1000) / factor : 1000;
+          amount = o.index % 4 < 2 ? R.int(1, 9) * 100 + R.int(1, 9) : R.pick([R.int(1, 99), R.int(10, 99) * 100 + R.int(1, 9)]);
+        } else {
+          factor = o.easy ? 10 : R.pick([10, 100, 1000]);
+          divisor = 10 ** R.int(1, o.index % 2 ? 2 : 3);
+          amount = o.easy ? R.int(1, 99) : R.pick([R.int(1, 9), R.int(11, 999), R.int(1001, 3999)]);
+        }
+        const value = F.n(amount / divisor);
+        const task = o.index % 2
+          ? eq(`${value} ${F.div} ${F.n(factor)}`, F.n(amount / (divisor * factor)))
+          : eq(`${F.n(factor)} ${F.mul} ${value}`, F.n(amount * factor / divisor));
+        if (o.d5) task.key = `${factor}/${o.index % 2 ? task.a[0] : value}`; // Exclude the inverse operation.
+        return task;
       }
       const scale = 10 ** R.int(1, 3), k = R.int(1, 9999), m = R.pick(o.hard ? [100, 1000] : [10, 100, 1000]);
       return R.chance(0.5)
@@ -701,8 +746,13 @@
     6: ['order', 'decmul', 'fracadd', 'percent'],
   };
 
+  const decimals = 'decplace.n10,decforms.n4,decseq.n8,dec10.n16,decfrac.n24,decsum.n16,decline.n3';
+  // .d5 keeps Hard in Grade 5. Old .hard and .h links still draw from the neighbouring grade.
+  const decimalIds = new Set(decimals.split(',').map(entry => entry.split('.')[0]));
+  const supportsD5 = (g, id) => g === 5 && decimalIds.has(id);
   const PRESETS = {
-    decimals: 'decplace.n10,decforms.n4,decseq.n8,dec10.n16,decfrac.n24,decsum.n16,decline.n3',
+    decimals,
+    decimalsD: decimals.split(',').map(entry => entry + '.d5').join(','),
     reasoning: 'decopen.n3,fracproof.n3',
     fractions: 'fracbar.n4,fracsimp.n6,fraccmp.n6,fracadd.n4,fracof.n4,fracstory.n2,fracopen.n3',
   };
@@ -751,6 +801,7 @@
         n: n >= 2 ? Math.min(n, 40) : 0,
         level: pick.gradeOnly && !gradeOnly ? 0 : level,
         ...(gradeOnly && level ? { gradeOnly: true } : {}),
+        ...(pick.d5 === true && level === 1 && !gradeOnly && supportsD5(g, o.id) ? { d5: true } : {}),
         ...(pick.legacyOpen && o.id === 'fracopen' && n > 36 && level < 0 ? { legacyOpen: true } : {}),
         ...(table ? { upto } : {}),
         rows: [...new Set(rows)].sort((a, b) => a - b),
@@ -761,7 +812,7 @@
 
   // The link form of a selection: add,times.n20.hard.r6-7-8.x20
   const formatPicks = picks => picks.map(p => {
-    const level = p.level < 0 ? '.easy' : p.level > 0 ? '.hard' : '';
+    const level = p.level < 0 ? '.easy' : p.level > 0 ? (p.d5 ? '.d5' : '.hard') : '';
     // Older keys for long Easy sets must reproduce the repeated questions they printed.
     const extra = p.id === 'fracopen' && p.n > 36 && p.level < 0 && !p.gradeOnly && !p.legacyOpen;
     return p.id + (p.n ? '.n' + p.n : '') + (p.gradeOnly ? level.slice(0, 2) : level) + (extra ? '.more' : '') +
@@ -772,7 +823,8 @@
     return normalize(String(text).slice(0, 2000).split(',').map(entry => {
       const [id, ...flags] = entry.split('.'), pick = { id };
       for (const flag of flags) {
-        if (['e', 'h', 'easy', 'hard'].includes(flag)) {
+        if (['e', 'h', 'easy', 'hard'].includes(flag) || (flag === 'd5' && supportsD5(g, id))) {
+          pick.d5 = flag === 'd5';
           pick.level = flag.startsWith('e') ? -1 : 1;
           pick.gradeOnly = flag.length === 1;
         } else if (/^x\d{1,2}$/.test(flag)) pick.upto = Number(flag.slice(1));
@@ -852,11 +904,12 @@
     const chosen = new Map(normalize(picks, g).map(pick => [pick.id, pick]));
     return offer(g).filter(o => chosen.has(o.id)).map(o => {
       const pick = chosen.get(o.id), topic = TOPICS[o.id], want = pick.n || count;
-      const grade = topic.g.includes(o.base + pick.level) ? o.base + pick.level : o.base;
+      const grade = !pick.d5 && topic.g.includes(o.base + pick.level) ? o.base + pick.level : o.base;
       // Old .e/.h links on printed keys only changed the grade. Keep their exact random draws.
       const tune = grade === o.base || topic.rows || topic.tune;
       const level = !pick.gradeOnly && tune ? pick.level : 0;
       const options = { rows: pick.rows.length ? pick.rows : null, upto: pick.upto || 10, easy: level < 0, hard: level > 0 };
+      if (pick.d5) options.d5 = true;
       if (pick.legacyOpen) options.legacyOpen = true;
       const R = random(seed ^ hash(o.id)), seen = new Set(), problems = [];
       // shortcut: allow repeats after bounded retries, enumerate small tables if uniqueness becomes mandatory.
@@ -876,5 +929,5 @@
     });
   }
 
-  return { TOPICS, DEFAULTS, PRESETS, AREAS, topicsFor, offer, normalize, formatPicks, parsePicks, mark, markScale, sheet };
+  return { TOPICS, DEFAULTS, PRESETS, AREAS, topicsFor, offer, supportsD5, normalize, formatPicks, parsePicks, mark, markScale, sheet };
 });

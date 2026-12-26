@@ -53,10 +53,13 @@ function checkProblem(id, q, a, where) {
   }
   if (id === 'decforms') {
     const [num, words, sum] = filled.split(F.br);
+    assert(a.length === 2 && !words.split(', ').some(term => +term === 0), where);
     assert(near(+num, words.split(', ').reduce((total, term) => total + Number(term), 0)) && near(+num, value(sum)), where);
   }
   if (id === 'decseq') {
     const terms = filled.split(F.br).map(Number), step = terms[1] - terms[0];
+    const given = q.split(F.br).map((x, j) => x === '{?}' ? -1 : j).filter(j => j >= 0);
+    assert(terms.length === 6 && given[1] === given[0] + 1, where);
     assert(a.length === 4 && step && terms.every((t, j) => t >= 0 && near(t, terms[0] + step * j)), where);
   }
   if (id === 'decline') {
@@ -243,8 +246,89 @@ for (const grade of [5, 6]) for (const level of [-1, 0, 1]) {
   });
 }
 
-const decimalTest = sheet(5, parsePicks(PRESETS.decimals, 5), 2, 12345, F);
-assert.strictEqual(decimalTest.reduce((sum, s) => sum + s.points * s.problems.length, 0), 100);
+// Published standard and harder links must keep their original random draws.
+for (const [suffix, hash] of [
+  ['', '2c7d5db1c058cb7d3078d6a7491a43113206ffe0dcc01c33d0ae8d02fe504e2d'],
+  ['.h', '06dfe3d878e4ed6cc43b8f0b7821a7d7741d98138040733a11750a57d21a00f7'],
+  ['.hard', 'ce583912146a6adab9c71b696d7e3c6666d2cff4a0ffc701a113ccd100e9efb6'],
+]) {
+  const code = PRESETS.decimals.split(',').map(t => t + suffix).join(',');
+  const output = sheet(5, parsePicks(code, 5), 2, 54321, F);
+  assert.strictEqual(require('node:crypto').createHash('sha256').update(JSON.stringify(output)).digest('hex'), hash);
+}
+assert.strictEqual(formatPicks(parsePicks('decseq.d5,add.d5,decadd.d5,dec10.d5.easy,decfrac.d50', 5)), 'decseq.d5,add,decadd,dec10.easy,decfrac');
+assert.strictEqual(formatPicks(parsePicks('decseq.d5', 6)), 'decseq');
+
+for (const preset of [PRESETS.decimals, PRESETS.decimalsD]) {
+  const picks = parsePicks(preset, 5);
+  assert.strictEqual(formatPicks(picks), preset);
+  for (let seed = 10000; seed < 10100; seed++) {
+    const sections = sheet(5, picks, 2, seed, { ...F, examples: true, working: true });
+    assert.deepStrictEqual(sections.map(s => s.id), ['decplace', 'decforms', 'decseq', 'dec10', 'decfrac', 'decsum', 'decline']);
+    assert.deepStrictEqual(sections.map(s => s.problems.length), [10, 4, 8, 16, 24, 16, 3]);
+    assert.deepStrictEqual(sections.map(s => s.points * s.problems.length), [10, 8, 8, 16, 24, 16, 18]);
+    for (const { id, grade, example, problems } of sections) {
+      assert.strictEqual(grade, 5);
+      const tasks = [example, ...problems];
+      assert.strictEqual(new Set(tasks.map(p => p.key || p.q)).size, tasks.length, id);
+      for (const { q, a, working } of tasks) {
+        checkProblem(id, q, a, `${id} #${seed}: ${q}`);
+        if (working) {
+          const steps = working.split(' = ').map(value);
+          assert(steps.every(n => near(n, steps[0])), working);
+          if (id === 'decsum') assert(near(steps[0], +a[0]));
+          if (id === 'decseq') assert(near(steps[0], +q.split(F.br).filter(x => x !== '{?}')[1]));
+        }
+      }
+    }
+    if (preset !== PRESETS.decimalsD) continue;
+    const [places, forms, sequences, shifts, conversions, sums, lines] = sections.map(s => s.problems);
+    assert(places.some(p => /\.\[\d0\d\]/.test(p.q)));
+    assert.strictEqual(new Set(forms.map(p => p.q.split(F.br).findIndex(x => x !== '{?}'))).size, 3);
+    const steps = sequences.map(({ q }) => {
+      const [a, b] = q.split(F.br).filter(x => x !== '{?}');
+      return Math.round((b - a) * 1000);
+    });
+    assert(steps.some(n => n > 0 && n % 10) && steps.some(n => n < 0 && n % 10));
+    for (const op of [F.mul, F.div]) {
+      const tasks = shifts.filter(p => p.q.includes(op));
+      assert.strictEqual(tasks.length, 8);
+      assert.deepStrictEqual(new Set(tasks.map(p => +p.q.split(' ')[op === F.mul ? 0 : 2])), new Set([10, 100, 1000]));
+    }
+    assert(shifts.some(p => p.q.includes(F.div) && +p.a[0] < .1 && /\.\d{4}$/.test(p.a[0])));
+    for (const reverse of [false, true]) {
+      const tasks = conversions.filter(p => p.q.startsWith('(') === reverse);
+      assert.strictEqual(tasks.length, 12);
+      const fractions = tasks.map(p => (reverse ? p.q : p.a[0]).match(/\((\d+)\/(\d+)\)/));
+      assert.deepStrictEqual(new Set(fractions.map(m => +m[2])), new Set([10, 100, 1000]));
+      assert(fractions.some(([, n, d]) => +n > +d && n.includes('0')));
+    }
+    assert(sums.some(p => /^\d+ - \d+\.\d{3} /.test(p.q)));
+    assert(sums.some(p => p.q.includes('+') && +p.a[0] % 1 < parseFloat(p.q) % 1));
+    const sizes = lines.map(({ q, a, working }) => {
+      const [, ticks] = JSON.parse(q.split(' ')[0]);
+      const step = (a[1] - a[0]) / (ticks[1] - ticks[0]);
+      assert(Math.floor(a[0]) < Math.floor(a[5]) && near(step, value(working.split(' = ')[0])));
+      return Math.round(1000 * step);
+    });
+    assert.deepStrictEqual(new Set(sizes), new Set([1, 10]));
+  }
+}
+
+// These seeds previously gave away a solution via the inverse or a repeated row.
+for (const [id, seed] of [['dec10', 10121], ['decseq', 10190]]) {
+  const { problems, example } = sheet(5, parsePicks(PRESETS.decimalsD, 5), 2, seed, { ...F, examples: true }).find(s => s.id === id);
+  const facts = [example, ...problems].map(({ q, a }) => {
+    if (id === 'dec10') {
+      const [x, op, y] = q.split(' ');
+      return op === F.mul ? [x, y].join('/') : [y, a[0]].join('/');
+    }
+    let i = 0;
+    return q.replace(/\{\?\}/g, () => a[i++]).split(F.br).sort().join('/');
+  });
+  assert.strictEqual(new Set(facts).size, facts.length, id);
+}
+
 for (const id of ['fracopen', 'fracstory', 'decstory', 'decopen', 'fracproof', 'decline', 'decforms', 'decplace', 'decfrac']) {
   for (const level of TOPICS[id].kind === 'story' ? [-1, 0, 1] : [0]) {
     const batches = new Set();
